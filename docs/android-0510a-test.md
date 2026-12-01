@@ -14,6 +14,7 @@ and then with the Mac's GPU (`-gpu host`: Vulkan on an Apple M2 through MoltenVK
 - [3. The linear stage over MCP](#3-the-linear-stage-over-mcp)
 - [4. OpenGL ES and slow start-ups](#4-opengl-es-and-slow-start-ups)
 - [5. Not tested yet](#5-not-tested-yet)
+- [6. The mouse in a resizable window (#9)](#6-the-mouse-in-a-resizable-window-9)
 
 ## In short
 
@@ -119,3 +120,34 @@ the reply. An agent reading the text is unaffected.
 - Two fingers on a device. The emulator's `adb shell input` sends one finger; the two-finger pan
   in a sketch is covered by the test above.
 - OpenGL ES on a real GPU.
+
+## 6. The mouse in a resizable window (#9)
+
+[#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9) (coolManDam): in a Samsung DeX
+window that isn't maximized, the mouse pointer doesn't line up with what the app draws; maximized,
+it does. The app's own code can't shift the pointer: in a desktop window it moves its layout below
+the window's title bar (the safe-area inset from 0.40.0-rc.3b), and the pointer's position reaches
+it unchanged.
+
+On the emulator (Android 16, the Mac's GPU), with 0.51.0a in a resizable (freeform) window and the
+linear stage from section 3 open, a virtual USB mouse (Android's `uinput`, so Android draws its
+real pointer) went through menus, buttons, the wheel and both drag buttons, at three window sizes
+and while the window was resized. Each GIF is from the emulator's own screen recording, which keeps
+the pointer (Android's screen recorder leaves it out).
+
+**Every step landed where the pointer was:** the File, Sketch, Modify, Construct and Help menus
+opened under it, and their items lit up under it; tooltips (Fit, Home, Preferences) came up at
+the pointer; the wheel zoomed about the point under it; a middle drag moved the model with the
+pointer; a right drag orbited. So this emulator doesn't show #9. Its resizable windows have no
+title bar, though, unlike a DeX window, which is where the cause most likely is. It will be tried
+on a Galaxy Tab S12 in DeX.
+
+| Window | GIF |
+|---|---|
+| 1400 × 950 | ![Menus, buttons, zoom, pan and orbit in a 1400 x 950 window](screenshots/android/mouse-window-1400x950-emu-0510a.gif) |
+| 800 × 1360 | ![The same in a tall 800 x 1360 window](screenshots/android/mouse-window-800x1360-emu-0510a.gif) |
+| 2320 × 900 | ![The same in a wide 2320 x 900 window](screenshots/android/mouse-window-2320x900-emu-0510a.gif) |
+| Resized four times, to full size | ![The window resized to four sizes, hovering Preferences and Fit and panning at each](screenshots/android/mouse-window-resize-emu-0510a.gif) |
+
+Asked for the whole screen, Android placed the window 48 px down, below the status bar, so its
+bottom edge (the History bar) runs off the screen; the pointer still lined up there.
