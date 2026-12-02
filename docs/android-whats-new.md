@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.53.0a](#0530a): upstream 0.51.1 to 0.53.0
 - [0.51.0a](#0510a): upstream 0.49.0 to 0.51.0; in a sketch one finger draws the selection box (#8)
 - [0.48.1a](#0481a): upstream 0.46.0 to 0.48.1; tested with a linear stage built from plugins
 - [0.45.0b](#0450b): no more closing on a chamfer preview or after a while on Adreno phones
@@ -25,6 +26,22 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.53.0a
+
+**Upstream 0.51.1 to 0.53.0**: everything in upstream's release notes for
+[0.51.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.51.1),
+[0.51.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.51.2),
+[0.52.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.52.0) and
+[0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0).
+
+The port's own parts carry over: upstream redrew the drop-down menus, so a finger dragging a long
+drop-down scrolls it again; upstream redrew the crash reports as cards, so **Save a copy** is now
+inside an opened report.
+
+Designs saved by 0.53.0a are format 76 and don't open in earlier port releases.
+
+Tested: [android-0530a-test.md](android-0530a-test.md), on the emulator.
 
 ## 0.51.0a
 

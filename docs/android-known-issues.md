@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.51.0a** (upstream's 0.51.0). Next:
-**0.51.0b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.53.0a** (upstream's 0.53.0). Next:
+**0.53.0b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -21,7 +21,7 @@ doesn't, and the reverse.
 | Issue | Seen on | Work-around today | Plan |
 |---|---|---|---|
 | **In a Samsung DeX window the mouse pointer can be off from what it points at** ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9)); maximized, it lines up. The emulator's resizable windows don't show it at any size ([the test](android-0510a-test.md#6-the-mouse-in-a-resizable-window-9)), but they have no title bar, unlike DeX. | Samsung DeX, 0.51.0a (reported) | Maximize the window | Reproduce it on a Galaxy Tab S12 in DeX and measure the offset |
-| **0.51.0a hasn't been tried on a phone or tablet, or on OpenGL ES on a real GPU.** It was tested on the Android emulator. There it also ran on OpenGL ES (ANGLE over SwiftShader, all in software): it drew the model and its windows without errors, but each touch took about 2.7 s. | Android emulator, 0.51.0a | If the view or its edges look wrong, **Report a bug** in the app | Test on a Galaxy Z Fold and Galaxy Tab, and on OpenGL ES with a debug build |
+| **0.53.0a hasn't been tried on a phone or tablet, or on OpenGL ES on a real GPU.** It was tested on the Android emulator (0.51.0a also on OpenGL ES there, in software: it drew the model and its windows without errors, but each touch took about 2.7 s). | Android emulator, 0.53.0a | If the view or its edges look wrong, **Report a bug** in the app | Test on a Galaxy Z Fold and Galaxy Tab, and on OpenGL ES with a debug build |
 | **A launch with the screen off can be stopped as not responding on a slow GPU.** Compiling the view's shaders on the emulator's software Vulkan took longer than Android's 5 s, so Android stopped the app; the start-up guard then moved the next launch to OpenGL ES, as it is meant to. | Android emulator (software Vulkan), 0.51.0a | Start the app with the screen on; to go back to Vulkan, clear the app's data | Compile the shaders off the window thread on Android, or tell an ANR from graphics that don't start |
 | **On a slow device a drag that starts slowly counts as a long press.** With the emulator drawing in software, a finger that stayed still a moment before moving showed "Nothing to select here" (the long-press pick) instead of drawing the selection box. | Android emulator (software Vulkan), 0.51.0a | Start moving at once | Find whether the long press is timed by frames, and time it by the touch instead |
 | **A plugin runs only from a folder named after its id.** Gears 0.10.0's zip unpacks to `gears-0.10.0`; an agent that runs it from there (`plugin.inspect`) is refused until it is renamed `gears`. Installing through Settings › Plugins isn't affected. | Android emulator, 0.48.1a | Rename the folder to the plugin's id | Upstream's rule: suggest the plugin ship its folder under its id |
