@@ -200,7 +200,7 @@ the port's:
 |---|---|---|
 | Agents' commands, timed batches too, compute off the window thread | `apps/solidcraft-android/src/lib.rs` (`agent_off_thread = true`), `crates/ui-egui/src/control_job.rs` (`Steps::ms`), `control.rs` (`ahead_timings`) | `a_timed_batch_computes_off_the_window_thread`, `an_agent_design_change_computes_off_the_window_thread` |
 | One MCP session's long call doesn't hold up another | `apps/solidcraft-android/src/mcp_http.rs` (port-only) | `a_long_call_holds_up_only_its_own_session` |
-| A finger scrolls a tall drop-down | `crates/ui-kit/src/ribbon.rs` (`menu_row`, `grid_cell`) | `a_finger_scrolls_a_tall_drop_down` |
+| A finger scrolls a tall drop-down | `crates/ui-kit/src/menu_popup.rs` (the rows of a drop-down) | `a_finger_scrolls_a_tall_drop_down` |
 | The viewport shader compiles on OpenGL ES; bodies on the CPU where the driver dies compiling the evaluation | `crates/viewport-gpu/src/view.rs`, `tess_guard.rs` | `the_gl_viewport_shader_has_no_invariant_fragment_input`, `tess_guard` |
 | Designs saved by port releases up to 0.40.0-rc.3b open | `crates/doc/src/format.rs` (`port_retired::take`), `port_retired.rs` | `port_retired`, `design_corpus` |
 

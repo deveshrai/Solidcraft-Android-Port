@@ -36,6 +36,10 @@ On Android (experimental): `cd apps/solidcraft-android/android && ./gradlew asse
 `cargo install cargo-ndk` and `rustup target add aarch64-linux-android x86_64-linux-android`; see
 [android.md](android.md).
 
+The release web build uses Cargo's `web-release` profile (root `Cargo.toml`), which builds most
+crates for size so that the WebAssembly file is smaller to download. The geometry, sketch solver
+and drawing crates stay built for speed.
+
 To build the documentation, put `mdbook` on `PATH` and run `cargo xtask book`
 from the repository root. This command generates the command reference and
 screenshots before building the book into `target/book`. A fresh checkout needs

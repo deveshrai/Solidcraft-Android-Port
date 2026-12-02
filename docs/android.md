@@ -241,7 +241,7 @@ with the tests that prove each, is [`scripts/android-port-areas.json`](../script
 | `apps/solidcraft-android/src/lib.rs` | OK evaluates off the window thread (`apply_off_thread`, as the desktop app does), so a long feature doesn't trip Android's not-responding dialog |
 | `assets/locales/pending/android-port.json` (new) | The port's labels (the MCP server page, crash reports) in upstream's folder for unfolded strings |
 | `crates/doc/src/format.rs`, `port_retired.rs` (new) | Designs saved by port releases up to 0.40.0-rc.3b open: their retired helical-thread changes are known, and the threads become upstream's modelled threads, their values kept in the design's metadata |
-| `crates/ui-kit/src/ribbon.rs` | A finger's drag scrolls a tall drop-down instead of picking a row up to pin |
+| `crates/ui-kit/src/menu_popup.rs` | A finger's drag scrolls a tall drop-down instead of picking a row up to pin |
 | `crates/ui-egui/src/navigation_bar_view.rs`, `touch_pick.rs` (new) | The view bar's crosshair button: a finger picks small edges and faces |
 | `crates/ui-egui/src/toolbar.rs` | The title bar shows the port's version with its letter |
 | `crates/viewport-gpu/src/view.rs`, `Cargo.toml`, `lib.rs`, `tess_guard.rs` (new) | The viewport shader without `@invariant` on OpenGL ES; bodies built on the CPU where the driver dies compiling the evaluation shader (Adreno) |
