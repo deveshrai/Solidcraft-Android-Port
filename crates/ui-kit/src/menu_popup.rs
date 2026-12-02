@@ -206,15 +206,12 @@ fn draw_level(
         let extra = secondary_width + number_width;
         let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), row_height(item)), Sense::hover());
         let primary = Rect::from_min_max(rect.min, pos2((rect.right() - extra).max(rect.left()), rect.bottom()));
-        // A finger's drag scrolls the list instead, or a touch screen could never reach the rows
-        // below the window's bottom (SolidCraft Android port); the pin still pins.
-        let draggable = item.draggable && !ui.input(|i| i.any_touches());
         let response = ui.interact(
             primary,
             item.widget_id.unwrap_or_else(|| ui.make_persistent_id(("entry", &item.id, index))),
-            if draggable && item.enabled {
+            if item.draggable && item.enabled {
                 Sense::click_and_drag()
-            } else if draggable {
+            } else if item.draggable {
                 Sense::drag()
             } else if item.enabled {
                 Sense::click()
@@ -222,6 +219,11 @@ fn draw_level(
                 Sense::hover()
             },
         );
+        // A finger's drag scrolls the list instead, or a touch screen could never reach the rows
+        // below the window's bottom (SolidCraft Android port); the pin still pins.
+        if item.draggable && response.dragged() && ui.input(|i| i.any_touches()) {
+            ui.scroll_with_delta_animation(vec2(0.0, response.drag_delta().y), egui::style::ScrollAnimation::none());
+        }
         row.highlighted |= !keyboard && response.hovered();
         match &item.detail {
             Some(detail) => detail.paint(ui, item, rect, &response, row.highlighted),

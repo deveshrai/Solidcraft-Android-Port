@@ -6226,7 +6226,7 @@ version = "0.53.0"
 
 [[package]]
 name = "solidcraft-android"
-version = "0.51.0"
+version = "0.53.0"
 dependencies = [
  "android_logger",
  "eframe",

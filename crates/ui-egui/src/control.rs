@@ -520,12 +520,8 @@ fn batch(app: &mut SolveApp, q: params::Batch) -> Outcome {
         let _ = app.run("edit.restore_checkpoint", json!({"checkpoint": id, "forget": true}));
     }
     let total = ahead_timings(app, &mut rows).unwrap_or_else(|| clock.ms());
-    let mut reply = with_timings(
-        failing_before.add_to(&app.session, json!({"completed": results.len(), "results": results, "undone": 0})),
-        timed,
-        rows,
-        total,
-    );
+    let mut reply =
+        with_timings(failing_before.add_to(&app.session, json!({"completed": results.len(), "results": results, "undone": 0})), timed, rows, total);
     if timed && app.ahead_step_ms.is_some() {
         reply["timings_measured"] = json!("off the window thread, as the batch computed");
     }

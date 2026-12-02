@@ -10086,7 +10086,14 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
             && crate::dim_view::accept_outside_click(app);
         // SolidCraft (Android port): a finger lifted from its crosshair clicks there.
         let aim_released = crate::touch_pick::released(app).is_some();
-        if (resp.clicked() || aim_released) && !ink_color_pick && !held && !reference_pick && !dim_accept && !joint_handle_pointer && !app.viewport.draw_drag_handled {
+        if (resp.clicked() || aim_released)
+            && !ink_color_pick
+            && !held
+            && !reference_pick
+            && !dim_accept
+            && !joint_handle_pointer
+            && !app.viewport.draw_drag_handled
+        {
             if crate::browser_canvas::click(app, &proj, p, add) {
                 // Calibrate Canvas: the click sets Point A or B on the image (#9108); Trace Region: it picks a
                 // region, Ctrl+click one more (#20798).

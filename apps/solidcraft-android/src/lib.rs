@@ -180,15 +180,6 @@ mod android {
         }
     }
 
-    /// egui-wgpu is about to start a step of getting the graphics device and the surface up: the
-    /// crash journal keeps it, and the adapter once it is picked.
-    fn startup_step(step: &'static str, detail: &str) {
-        if step == eframe::egui_wgpu::STEP_ADAPTER_CHOSEN {
-            solidcraft_engine::crash::set_environment(&format!("Renderer: {detail}"));
-        }
-        solidcraft_engine::crash::phase(step);
-    }
-
     /// Open, save and attach through the system's document pickers.
     fn services(documents: Option<&Rc<RefCell<Documents>>>) -> Services {
         let Some(documents) = documents else { return Services::default() };
@@ -198,18 +189,6 @@ mod android {
             pick_save: Some(Box::new(move |name: &str, _: &[&str]| save.borrow_mut().pick_save(name))),
             pick_file: Some(Box::new(move |_: &str, _: &[&str]| file.borrow_mut().pick_open())),
             ..Default::default()
-        }
-    }
-
-    /// The viewport scene's sample count: `samples` clamped by the backend's policy (GLES renders
-    /// 1x), or the largest the device has up to the default when it can't do that many. As the
-    /// desktop app's `scene_samples`.
-    fn scene_samples(backend: eframe::wgpu::Backend, samples: u32, supported: &[u32]) -> u32 {
-        let requested = eframe::egui_wgpu::effective_msaa_samples(backend, samples.max(1));
-        if requested <= 1 || supported.is_empty() || supported.contains(&requested) {
-            requested
-        } else {
-            supported.iter().copied().filter(|&n| n <= solidcraft_ui_egui::prefs::Prefs::default().msaa).max().unwrap_or(1)
         }
     }
 
@@ -242,7 +221,6 @@ mod android {
             };
             crashed = solidcraft_engine::crash::install(dir, build);
         }
-        eframe::egui_wgpu::set_startup_hook(startup_step);
         solidcraft_engine::crash::phase("window");
         let mut options = eframe::NativeOptions {
             android_app: Some(app),
@@ -297,7 +275,12 @@ mod android {
                 app.preferences.agent_off_thread = true;
                 if let Some(rs) = &cc.wgpu_render_state {
                     let info = rs.adapter.get_info();
-                    let samples = scene_samples(info.backend, u32::from(MSAA), &rs.msaa_supported);
+                    // The counts the device draws the scene's colour and depth with, and the rule
+                    // the desktop and web apps share (GLES draws 1x).
+                    let depth = eframe::egui_wgpu::depth_format_from_bits(DEPTH_BITS, STENCIL_BITS);
+                    let supported = solidcraft_ui_egui::gpu::supported_msaa_samples(&rs.adapter, &rs.device, rs.target_format, depth);
+                    let samples = solidcraft_ui_egui::gpu::scene_samples(info.backend, u32::from(MSAA), &supported);
+                    app.msaa_supported = supported;
                     log::info!("graphics: {:?} {} ({}), MSAA {samples}x", info.backend, info.name, info.driver);
                     solidcraft_engine::crash::phase("viewport pipelines (shader compile)");
                     app.set_wgpu_split(rs, DEPTH_BITS, STENCIL_BITS, samples);

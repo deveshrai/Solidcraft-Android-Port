@@ -2624,7 +2624,9 @@ fn record_command_menu_rows(app: &SolveApp, ui: &egui::Ui, rows: &[(ui_kit::Item
     let mut placed = Vec::new();
     for (item, response) in rows {
         let Some(command) = solidcraft_engine::find_command(&item.id) else { continue };
-        if response.drag_started() {
+        // A finger's drag scrolls the drop-down (ui_kit's menu rows) rather than picking the row up
+        // to pin (SolidCraft Android port).
+        if response.drag_started() && !ui.input(|i| i.any_touches()) {
             response.dnd_set_drag_payload(ui_kit::ReorderPayload { id: command.id.to_string(), from_menu: true });
         }
         if ui_kit::Menu::row_is_hot(response) {

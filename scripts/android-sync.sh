@@ -139,7 +139,22 @@ echo "vendor/winit $want is in use"
 # The quick checks first: a list, a skill or a registry problem shows in seconds, not after
 # the builds.
 step "Repository checks (layers, assets, lists, skills)"
-cargo xtask layers >/dev/null || fail "cargo xtask layers"
+# Upstream's kernel-coupling ratchet (new in 0.53) judges what the tree adds to `origin/main`;
+# after a merge that is the port before it, so every upstream addition would count. Judge the port
+# against the upstream commit it merged instead, then put origin/main back.
+judged=$(git merge-base HEAD "$UPSTREAM_REMOTE/$UPSTREAM_BRANCH" 2>/dev/null || true)
+origin_main=$(git rev-parse -q --verify refs/remotes/origin/main || true)
+if [ -n "$judged" ] && [ -n "$origin_main" ]; then
+    trap 'git update-ref refs/remotes/origin/main "$origin_main"' EXIT
+    git update-ref refs/remotes/origin/main "$judged"
+fi
+layers_ok=1
+cargo xtask layers >/dev/null || layers_ok=0
+if [ -n "$judged" ] && [ -n "$origin_main" ]; then
+    git update-ref refs/remotes/origin/main "$origin_main"
+    trap - EXIT
+fi
+[ "$layers_ok" = 1 ] || fail "cargo xtask layers"
 cargo xtask assets || fail "cargo xtask assets"
 cargo xtask lists || fail "cargo xtask lists: a list is out of order, or a port string clashes with upstream's"
 cargo xtask skills || fail "cargo xtask skills: AGENTS.md or a skill (the port's lines count toward upstream's size caps)"

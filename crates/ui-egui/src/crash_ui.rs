@@ -297,9 +297,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                             );
                             // SolidCraft Android port: no folder to open there, so an opened report leaves through
                             // the system's save picker (port issue #4).
-                            if expanded
-                                && ui_kit::icon_label_button(ui, tr!("crash.save_copy"), "export_tray", true, false).clicked()
-                            {
+                            if expanded && ui_kit::icon_label_button(ui, tr!("crash.save_copy"), "export_tray", true, false).clicked() {
                                 save = Some(r.id.clone());
                             }
                             if expanded {
