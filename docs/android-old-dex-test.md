@@ -71,9 +71,15 @@ On a Samsung device in DeX, with a mouse, in a window that isn't maximized:
 
 ## What we know
 
+No emulator runs Samsung DeX: Samsung's own testing guide uses a stock emulator with freeform
+windows at 160 dpi, as here. Real older DeX means a tester's device, or a device in Samsung's
+Remote Test Lab (a Samsung account; whether it has older tablets with DeX isn't known).
+
 | Device | Android | Window | Offset | Choice that lines up |
 |---|---|---|---|---|
 | Galaxy Tab S12, DeX on its screen | 17 | DeX | none (0.53.0a) | Not |
 | Galaxy Z Fold, DeX on a TV | 17 | DeX | none (0.53.0a, 0.57.0a; cross within 0.7 px) | Not |
 | Pixel Tablet emulator | 14 | freeform, 84 px title bar | none (0.57.0a, button edges within egui's hit margin) | Not |
+| Pixel Tablet emulator at DeX's desktop size (`wm size 1920x1080`, `wm density 160`) | 14 | freeform, about 42 px title bar | none (0.57.0b-test without DeX: File lights 2 to 3 px past each drawn edge, evenly) | Not |
+| Pixel Tablet emulator, 0.57.0b-test choices | 14 | freeform, 84 px title bar | Down, Not and Up each move clicks by 84 px (Down: Close answered a click 84 px above it) | (test of the shift) |
 | Galaxy Tab S7+ (#10) | 14 at most | DeX | reported | not yet tested |
