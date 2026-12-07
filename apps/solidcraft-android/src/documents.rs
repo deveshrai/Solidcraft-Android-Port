@@ -385,6 +385,11 @@ impl Documents {
         }
     }
 
+    /// Back reached the window as a key, not through the activity.
+    pub fn press_back(&mut self) {
+        self.back = true;
+    }
+
     /// Whether Back was pressed since the last call.
     pub fn take_back(&mut self) -> bool {
         std::mem::take(&mut self.back)

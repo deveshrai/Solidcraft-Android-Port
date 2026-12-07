@@ -95,6 +95,7 @@ mod android {
             || app.ui.palette_open
             || app.viewport.context_menu.is_some()
             || egui::Popup::is_any_open(ctx)
+            || solidcraft_ui_egui::ui_kit::Menu::any_open(ctx)
             || ctx.memory(|m| m.focused().is_some())
     }
 
@@ -134,6 +135,16 @@ mod android {
             {
                 raw.safe_area_insets = Some(egui::SafeAreaInsets(egui::epaint::MarginF32 { top, ..Default::default() }));
             }
+            // #11: before Android 16 (or without predictive back) Back is a key, and the window's
+            // input queue takes it before the activity's onBackPressed or back callback sees it.
+            let back = |e: &egui::Event| matches!(e, egui::Event::Key { key: egui::Key::BrowserBack, .. });
+            if raw.events.iter().any(|e| back(e) && matches!(e, egui::Event::Key { pressed: true, repeat: false, .. })) {
+                if let Some(d) = &self.documents {
+                    d.borrow_mut().press_back();
+                }
+                ctx.request_repaint();
+            }
+            raw.events.retain(|e| !back(e));
             if std::mem::take(&mut self.escape) {
                 for pressed in [true, false] {
                     raw.events.push(egui::Event::Key {
