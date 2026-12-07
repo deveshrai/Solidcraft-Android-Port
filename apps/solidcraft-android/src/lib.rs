@@ -18,6 +18,9 @@ mod mcp_host;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod mcp_http;
 // Plain functions, built (and tested) on every system.
+#[cfg(any(target_os = "android", test))]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+mod dex_test;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod insets;
 #[cfg(any(target_os = "android", test))]
@@ -66,6 +69,8 @@ mod android {
         escape: bool,
         /// The caption-bar inset egui was last given, in points (a DeX window's title bar).
         caption: Option<f32>,
+        /// 0.57.0b-test: the input moved by a DeX window's title bar (#9, #10).
+        dex: crate::dex_test::DexTest,
         /// Settings › MCP server.
         mcp: McpHost,
         /// The on-screen keyboard comes up for a tapped field, not for a window opening.
@@ -119,10 +124,14 @@ mod android {
             self.app.logic(ctx);
         }
         fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-            if let Some(d) = &self.documents
-                && let Some(top) = crate::insets::caption_inset(d.borrow().caption_top(), ctx.pixels_per_point(), &mut self.caption)
-            {
-                raw.safe_area_insets = Some(egui::SafeAreaInsets(egui::epaint::MarginF32 { top, ..Default::default() }));
+            if let Some(d) = &self.documents {
+                let d = d.borrow();
+                let caption_px = d.caption_top();
+                if let Some(top) = crate::insets::caption_inset(caption_px, ctx.pixels_per_point(), &mut self.caption) {
+                    raw.safe_area_insets = Some(egui::SafeAreaInsets(egui::epaint::MarginF32 { top, ..Default::default() }));
+                }
+                self.dex.update(d.sdk_int(), d.samsung_dex(), caption_px);
+                crate::dex_test::shift_events(&mut raw.events, self.dex.shift().points(self.caption.unwrap_or(0.0)));
             }
             if std::mem::take(&mut self.escape) {
                 for pressed in [true, false] {
@@ -147,6 +156,7 @@ mod android {
                 self.app.ui(&mut ui.new_child(egui::UiBuilder::new().max_rect(content)));
             }
             self.keyboard.frame(ui.ctx());
+            self.dex.ui(ui.ctx());
             // egui's Copy has no clipboard on Android: hand what it copied to the system's.
             if let Some(d) = &self.documents {
                 let copied: Vec<String> = ui.ctx().output(|o| {
@@ -296,7 +306,17 @@ mod android {
                 if fallback {
                     app.set_status("The last launch could not start its graphics, so this one uses OpenGL ES.", false);
                 }
-                Ok(Box::new(Shell { app, frames: 0, documents, escape: false, caption: None, mcp, keyboard: Default::default(), started }))
+                Ok(Box::new(Shell {
+                    app,
+                    frames: 0,
+                    documents,
+                    escape: false,
+                    caption: None,
+                    dex: Default::default(),
+                    mcp,
+                    keyboard: Default::default(),
+                    started,
+                }))
             }),
         );
         if let Err(e) = result {

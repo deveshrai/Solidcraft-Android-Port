@@ -394,6 +394,23 @@ impl Documents {
         top.unwrap_or(0)
     }
 
+    /// The Android version's API level (0 when it can't be read).
+    pub fn sdk_int(&self) -> i32 {
+        let activity = &self.activity;
+        let sdk = JavaVM::singleton()
+            .and_then(|vm| vm.attach_current_thread(|env| env.call_method(activity, jni_str!("sdkInt"), jni_sig!("()I"), &[])?.i()));
+        sdk.unwrap_or(0)
+    }
+
+    /// Whether the app is in Samsung DeX: 2 by Samsung's own setting, 1 in a window of its own on a
+    /// Samsung device otherwise, 0 neither.
+    pub fn samsung_dex(&self) -> i32 {
+        let activity = &self.activity;
+        let dex = JavaVM::singleton()
+            .and_then(|vm| vm.attach_current_thread(|env| env.call_method(activity, jni_str!("samsungDex"), jni_sig!("()I"), &[])?.i()));
+        dex.unwrap_or(0)
+    }
+
     /// Put `text` on the system clipboard.
     pub fn copy_text(&self, text: &str) {
         let text = text.to_string();

@@ -5,6 +5,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -87,6 +88,46 @@ public class SolidCraftActivity extends NativeActivity {
 
     public int captionTop() {
         return captionTop;
+    }
+
+    /** The Android version's API level (34 is Android 14). */
+    public int sdkInt() {
+        return Build.VERSION.SDK_INT;
+    }
+
+    /** Whether samsungDex() has written to the log why Samsung's DeX field couldn't be read. */
+    private boolean dexLogged;
+
+    /**
+     * Whether the app is in Samsung DeX: 2 when Samsung's Configuration.semDesktopModeEnabled
+     * equals its SEM_DESKTOP_MODE_ENABLED (DeX before One UI 8); 1 in a window of its own on a
+     * Samsung device otherwise (One UI 8+ runs DeX on Android's desktop windows and leaves the
+     * field off); 0 otherwise.
+     */
+    public int samsungDex() {
+        Configuration c = getResources().getConfiguration();
+        boolean samsung = "samsung".equalsIgnoreCase(Build.MANUFACTURER);
+        boolean window = samsung && Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode();
+        try {
+            Class<?> k = c.getClass();
+            if (k.getField("semDesktopModeEnabled").getInt(c) == k.getField("SEM_DESKTOP_MODE_ENABLED").getInt(c)) {
+                return 2;
+            }
+            return window ? 1 : 0;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (samsung && !dexLogged) {
+                dexLogged = true;
+                StringBuilder fields = new StringBuilder();
+                for (java.lang.reflect.Field f : c.getClass().getFields()) {
+                    String n = f.getName().toLowerCase(java.util.Locale.ROOT);
+                    if (n.contains("desktop") || n.contains("dex")) {
+                        fields.append(' ').append(f.getName());
+                    }
+                }
+                android.util.Log.i("SolidCraft", "dex test: no DeX field (" + e + "); fields:" + fields);
+            }
+            return window ? 1 : 0;
+        }
     }
 
     /** Started: on screen, in split screen or a pop-up window too. */
