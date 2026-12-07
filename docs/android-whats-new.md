@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.57.0a](#0570a): upstream 0.54.0 to 0.57.0 (part and assembly files, pen and touch); tested on a Galaxy Z Fold in DeX
 - [0.53.0a](#0530a): upstream 0.51.1 to 0.53.0
 - [0.51.0a](#0510a): upstream 0.49.0 to 0.51.0; in a sketch one finger draws the selection box (#8)
 - [0.48.1a](#0481a): upstream 0.46.0 to 0.48.1; tested with a linear stage built from plugins
@@ -26,6 +27,31 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.57.0a
+
+**Upstream 0.54.0 to 0.57.0**: everything in upstream's release notes for
+[0.54.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.54.0),
+[0.54.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.54.1),
+[0.55.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.55.0),
+[0.56.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.56.0) and
+[0.57.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.57.0): parts, assemblies and
+drawings as their own files, 3D notes, GD&T on drawings, much faster fillets, Insert Gear, and
+upstream's own pen and touch input with a number pad for values.
+
+The port's touch carries over: touchscreen navigation is still on by default, and its switch is now
+on upstream's **Pen & Touch** page in Settings.
+
+**An agent works on the design you opened again.** Since upstream 0.55, an agent connected to the
+MCP server was refused on a design opened through File › Open; it is no longer.
+
+Linked designs (a `.scasm` assembly with its `.scprt` parts) open from Android's picker without
+their linked files: see [android-known-issues.md](android-known-issues.md).
+
+Designs saved by 0.57.0a are format 81 and don't open in earlier port releases.
+
+Tested: [android-0570a-test.md](android-0570a-test.md), on a Galaxy Z Fold with DeX on a TV: the
+mouse lines up as the window moves and resizes (#9, #10), and a USB-C charger built over MCP.
 
 ## 0.53.0a
 

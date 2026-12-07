@@ -10,9 +10,9 @@ any Android device, on HP and Dell XPS Googlebooks.*
 
 **This is SolidCraft for Android and Googlebook OS.** It is upstream
 [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft), kept up to date with every
-upstream release (now **0.53.0**), as an app for Android phones, tablets and foldables, Samsung DeX,
+upstream release (now **0.57.0**), as an app for Android phones, tablets and foldables, Samsung DeX,
 and Googlebooks, Google's laptops whose Googlebook OS is Android-based. Current release:
-**0.53.0a** ([APKs](https://github.com/deveshrai/Solidcraft-Android-Port/releases/latest): arm64 for
+**0.57.0a** ([APKs](https://github.com/deveshrai/Solidcraft-Android-Port/releases/latest): arm64 for
 phones, tablets and Snapdragon Googlebooks; x86_64 for Intel Googlebooks).
 
 | Added in this port | What it gives you | Guide |
@@ -26,7 +26,11 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
-**New in 0.53.0a:** upstream's 0.51.1 to 0.53.0; a finger still scrolls a long drop-down, and a
+**New in 0.57.0a:** upstream's 0.54.0 to 0.57.0, with part and assembly files and upstream's own pen and
+touch input; touchscreen navigation is still on by default, now on the Pen & Touch page, and an agent works
+on a design you opened again. Tested on a Galaxy Z Fold in DeX with a USB-C charger built over MCP
+([the test](docs/android-0570a-test.md)).
+**In 0.53.0a:** upstream's 0.51.1 to 0.53.0; a finger still scrolls a long drop-down, and a
 crash report's **Save a copy** is inside the opened report ([the test](docs/android-0530a-test.md)).
 **In 0.51.0a:** upstream's 0.49.0 to 0.51.0; in a sketch, one finger dragged from empty space
 draws the selection box instead of turning the view, and two fingers still pan and zoom
