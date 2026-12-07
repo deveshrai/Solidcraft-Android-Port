@@ -19,6 +19,8 @@ mod mcp_host;
 mod mcp_http;
 // Plain functions, built (and tested) on every system.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
+mod exit_reasons;
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod insets;
 #[cfg(any(target_os = "android", test))]
 mod keyboard;
@@ -213,6 +215,12 @@ mod android {
         let error_file = app.external_data_path().or_else(|| data.clone()).map(|d| d.join(crate::startup::ERROR_FILE));
         let mut crashed = Vec::new();
         if let Some(dir) = data.as_ref().map(|d| d.join("crashes")) {
+            // How Android ended the runs before this one: one it closed on purpose (swiped away,
+            // freed for memory) is no crash, and one that crashed gets its cause (#11).
+            let exits: Vec<_> = crate::documents::exit_reasons(activity).iter().filter_map(|l| crate::exit_reasons::Exit::parse(l)).collect();
+            for done in crate::exit_reasons::apply(&dir, &exits) {
+                log::info!("crash reports: {done}");
+            }
             let build = solidcraft_engine::crash::Build {
                 // The port's own version (0.30.1a), as the title bar shows it.
                 version: PORT_VERSION,

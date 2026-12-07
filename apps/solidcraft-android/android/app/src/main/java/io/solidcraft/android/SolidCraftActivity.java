@@ -89,6 +89,31 @@ public class SolidCraftActivity extends NativeActivity {
         return captionTop;
     }
 
+    /**
+     * How the app's recent runs ended, as Android recorded them (Android 11+; empty before):
+     * "pid\treason\tstatus\tdescription" each, newest first. The reason is an ApplicationExitInfo
+     * REASON_*; the status is the signal for a native crash or a kill, the exit code otherwise.
+     */
+    public String[] exitReasons() {
+        if (Build.VERSION.SDK_INT < 30) {
+            return new String[0];
+        }
+        try {
+            android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
+            java.util.List<android.app.ApplicationExitInfo> exits = am.getHistoricalProcessExitReasons(getPackageName(), 0, 16);
+            String[] out = new String[exits.size()];
+            for (int i = 0; i < out.length; i++) {
+                android.app.ApplicationExitInfo e = exits.get(i);
+                CharSequence d = e.getDescription();
+                String text = d == null ? "" : d.toString().replaceAll("[\\t\\r\\n]+", " ");
+                out[i] = e.getPid() + "\t" + e.getReason() + "\t" + e.getStatus() + "\t" + text;
+            }
+            return out;
+        } catch (RuntimeException e) {
+            return new String[0];
+        }
+    }
+
     /** Started: on screen, in split screen or a pop-up window too. */
     private volatile boolean onScreen;
 

@@ -88,6 +88,31 @@ fn activity(raw: *mut std::ffi::c_void) -> jni::errors::Result<Global<JObject<'s
     })
 }
 
+/// How the app's recent runs ended, as Android recorded them (`exit_reasons::Exit::parse` reads
+/// each); empty before Android 11 or when they can't be read. `activity_ptr` is the activity's
+/// raw JNI reference.
+pub fn exit_reasons(activity_ptr: *mut std::ffi::c_void) -> Vec<String> {
+    let read = || -> jni::errors::Result<Vec<String>> {
+        let activity = activity(activity_ptr)?;
+        JavaVM::singleton()?.attach_current_thread(|env| -> jni::errors::Result<Vec<String>> {
+            let r = env.call_method(&activity, jni_str!("exitReasons"), jni_sig!("()[Ljava/lang/String;"), &[])?.l()?;
+            if r.is_null() {
+                return Ok(Vec::new());
+            }
+            let array = env.cast_local::<JObjectArray<JString>>(r)?;
+            let mut out = Vec::new();
+            for i in 0..array.len(env)? {
+                let s = array.get_element(env, i)?;
+                if !s.is_null() {
+                    out.push(s.try_to_string(env)?);
+                }
+            }
+            Ok(out)
+        })
+    };
+    read().map_err(|e| log::warn!("exit reasons: {e}")).unwrap_or_default()
+}
+
 fn string<'local>(env: &mut Env<'local>, s: &str) -> jni::errors::Result<JString<'local>> {
     env.new_string(s)
 }
