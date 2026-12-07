@@ -185,7 +185,7 @@ mod android {
         let Some(documents) = documents else { return Services::default() };
         let (open, save, file) = (documents.clone(), documents.clone(), documents.clone());
         Services {
-            pick_open: Some(Box::new(move |_: &[&str]| open.borrow_mut().pick_open())),
+            pick_open: Some(Box::new(move |_: &[solidcraft_ui_egui::OpenFilter]| open.borrow_mut().pick_open())),
             pick_save: Some(Box::new(move |name: &str, _: &[&str]| save.borrow_mut().pick_save(name))),
             pick_file: Some(Box::new(move |_: &str, _: &[&str]| file.borrow_mut().pick_open())),
             ..Default::default()

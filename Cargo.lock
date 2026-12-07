@@ -6269,6 +6269,28 @@ name = "solidcraft-3dx-client"
 version = "0.57.0"
 
 [[package]]
+name = "solidcraft-android"
+version = "0.57.0"
+dependencies = [
+ "android_logger",
+ "eframe",
+ "egui",
+ "getrandom 0.3.4",
+ "jni",
+ "libc",
+ "log",
+ "serde",
+ "serde_json",
+ "solidcraft-control",
+ "solidcraft-engine",
+ "solidcraft-mcp",
+ "solidcraft-ui-egui",
+ "solidcraft-ui-text",
+ "solidcraft-viewport-gpu",
+ "winit",
+]
+
+[[package]]
 name = "solidcraft-bookmarks"
 version = "0.57.0"
 dependencies = [
@@ -6293,28 +6315,6 @@ dependencies = [
  "solidcraft-kernel",
  "solidcraft-profile",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-android"
-version = "0.53.0"
-dependencies = [
- "android_logger",
- "eframe",
- "egui",
- "getrandom 0.3.4",
- "jni",
- "libc",
- "log",
- "serde",
- "serde_json",
- "solidcraft-control",
- "solidcraft-engine",
- "solidcraft-mcp",
- "solidcraft-ui-egui",
- "solidcraft-ui-text",
- "solidcraft-viewport-gpu",
- "winit",
 ]
 
 [[package]]

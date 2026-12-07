@@ -89,7 +89,7 @@
       ],
       "tests": [
         "solidcraft-doc --lib format port_retired",
-        "solidcraft-cli --test design_corpus"
+        "solidcraft-cli --test integration design_corpus::"
       ],
       "markers": [
         {
