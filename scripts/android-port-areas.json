@@ -1,47 +1,6 @@
 {
   "about": "The Android port's touch points in upstream SolidCraft: every upstream file the port changes belongs to one area, and each area names the tests that prove it still works after a merge. Read by scripts/android-port.py (docs/android-sync.md, 'How the port stays mergeable'). Files only the port has (apps/solidcraft-android, the port's docs, pending files) need no entry.",
-  "upstream_failures": [
-    {
-      "package": "solidcraft-ui-egui",
-      "test": "dialogs_thread::contribution_tests::contribution_metric_designation_rendering_preserves_authored_legacy_and_custom_text",
-      "why": "trips egui's debug assertion in the test harness; fails the same on a clean upstream checkout (0.22.0 to 0.25.1)"
-    },
-    {
-      "package": "solidcraft-ui-egui",
-      "test": "dialogs_thread::contribution_tests::contribution_thread_catalogue_is_parseable_and_rendering_keeps_custom_designations",
-      "why": "trips egui's debug assertion in the test harness; fails the same on a clean upstream checkout (0.22.0 to 0.25.1)"
-    },
-    {
-      "package": "solidcraft-ui-egui",
-      "test": "prefs::tests::origin_plane_names_change_only_the_names_shown",
-      "why": "egui's 'Time shouldn't move backwards' assertion in the test harness; fails the same on a clean upstream 0.30.1 checkout"
-    },
-    {
-      "package": "solidcraft-ui-egui",
-      "test": "prefs::tests::the_system_theme_leaves_the_window_to_follow_the_system",
-      "why": "egui's 'Dropped TexturesDelta with unapplied deltas' assertion in the test harness; fails the same on a clean upstream 0.30.1 checkout"
-    },
-    {
-      "package": "solidcraft-ui-egui",
-      "test": "brush_3d::tests::brush_saves_drags_after_an_uncovered_empty_click_in_the_same_frame",
-      "why": "egui's 'Dropped TexturesDelta with unapplied deltas' assertion in the test harness; fails the same on a clean upstream 0.53.0 checkout"
-    },
-    {
-      "package": "solidcraft-ui-egui",
-      "test": "drag_snap::tests::show_renders_icon_badge_and_selection_highlight_without_text_label",
-      "why": "egui's 'Dropped TexturesDelta with unapplied deltas' assertion, which aborts the test run; fails the same on a clean upstream 0.53.0 checkout"
-    },
-    {
-      "package": "solidcraft-ui-egui",
-      "test": "joint_drag::tests::a_part_on_a_ball_joint_turns_smoothly_when_dragged_near_the_joint",
-      "why": "the release leaves the ball 0.16 degrees from the last frame; fails the same on a clean upstream 0.53.0 checkout"
-    },
-    {
-      "package": "solidcraft-ui-egui",
-      "test": "prefs::tests::windows_smooth_window_drag_exists_where_available_for_scripts_and_the_row",
-      "why": "egui's 'Dropped TexturesDelta with unapplied deltas' assertion in the test harness; fails the same on a clean upstream 0.53.0 checkout"
-    }
-  ],
+  "upstream_failures": [],
   "areas": [
     {
       "name": "Touch input",

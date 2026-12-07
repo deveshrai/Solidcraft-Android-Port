@@ -35,6 +35,10 @@ the browser build, layers, assets, lists, skills, the registered upstream files 
 every port area's tests (touch input, design files including the saved-design corpus, the MCP
 server, crash reports, OpenGL ES, GPU tessellation, plugins).
 
+The eight tests listed under `upstream_failures` in `scripts/android-port-areas.json` (egui's
+texture and time checks in the test harness, a ball-joint drag) pass on a clean upstream 0.57.0
+checkout and in the port, so the list is empty.
+
 Designs saved by 0.57.0a are format 81, upstream's own: upstream's release notes say 80, but its
 0.57.0 tag carries one pending format change on top.
 
