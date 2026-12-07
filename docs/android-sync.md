@@ -187,7 +187,9 @@ cap, so when upstream grows a file the port adds to, shorten the port's lines. 0
 left 6 characters for the port's row, so the port also drops two upstream phrases there: "only
 `crates/kernel` uses truck" (truck is gone) and "Local `plan/` notes are optional." 0.41.0's
 left 6 again: the port drops "only `crates/kernel` uses truck" (0.41 has no truck dependency) and
-"; see `docs/layers.md`" from the Layering rule, and its row says "Android".
+"; see `docs/layers.md`" from the Layering rule, and its row says "Android". 0.57.0's left 1: the
+port drops "Only `crates/kernel` uses truck;" (no truck dependency) and "Hard rules and skill
+router.", and its crash-safety line names the three Android sites without their reasons.
 
 ### The port's marked fixes
 
