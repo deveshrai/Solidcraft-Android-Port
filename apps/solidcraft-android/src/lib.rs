@@ -77,10 +77,18 @@ mod android {
         started: Option<(std::path::PathBuf, Backend, bool)>,
     }
 
-    /// Whether Escape has something to close: Preferences, a dialog, a tool, a sketch being
-    /// edited, a menu or popup, or a field with the keyboard.
+    /// Whether Escape has something to close: the File page or a question on it, Preferences, a
+    /// dialog, a tool, a sketch being edited, a menu or popup, or a field with the keyboard.
     fn escape_closes(app: &SolveApp, ctx: &egui::Context) -> bool {
-        app.prefs_window.shell.open
+        // #11: Back on the File page left the app instead of closing the page.
+        app.home.open
+            || app.crashes.open
+            || app.help.menu
+            || app.issue_report.draft.is_some()
+            || app.mesh_units.is_some()
+            || app.import_options.is_some()
+            || app.recovery_discard_all
+            || app.prefs_window.shell.open
             || app.dialog.is_some()
             || app.tool.is_some()
             || app.session.active_sketch.is_some()
