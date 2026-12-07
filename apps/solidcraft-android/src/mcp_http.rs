@@ -117,6 +117,15 @@ pub fn lan_address() -> Option<IpAddr> {
     (!ip.is_loopback() && !ip.is_unspecified()).then_some(ip)
 }
 
+/// The files an agent's session may reach: its own `folder` and its scratch folder, as
+/// `solidcraft-cli mcp --allow-path` gives them, and the design open in the app. Upstream 0.55
+/// confines a server given a folder to it, and Android's picker opens a design into the app's
+/// private folder, so without following the open design an agent couldn't work on a design the
+/// person opened (android-mcp.md, Files).
+pub fn agent_scope(folder: std::path::PathBuf) -> solidcraft_engine::io::vfs::PathScope {
+    solidcraft_mcp::agent_scope_with(None, [folder]).with_follow_open_design(true)
+}
+
 /// A session: its own thread, which owns its MCP server and answers its calls in turn. A long
 /// tool call holds up only its own session's next call; the endpoint goes on taking connections,
 /// and answers other sessions, pings and `DELETE`s at once.
@@ -523,6 +532,18 @@ mod tests {
         assert_eq!(status, 200);
         let (status, _, _) = send(ep.port(), "POST", &[AUTH, s], &json!({"jsonrpc": "2.0", "id": 4, "method": "tools/list"}).to_string());
         assert_eq!(status, 404, "a closed session is gone");
+    }
+
+    #[test]
+    fn an_agent_reaches_its_folder_and_the_design_open_in_the_app() {
+        let folder = std::env::temp_dir().join("solidcraft-android-agent-scope-test");
+        std::fs::create_dir_all(&folder).unwrap();
+        let folder = std::fs::canonicalize(folder).unwrap();
+        let scope = agent_scope(folder.clone());
+        assert!(scope.roots().contains(&folder), "{:?}", scope.roots());
+        // A design opened through Android's picker is copied into the app's private folder, outside
+        // the agent's: the session still follows it, as android-mcp.md promises.
+        assert!(scope.follows_open_design());
     }
 
     #[test]

@@ -14,7 +14,7 @@ use solidcraft_ui_egui::SolveApp;
 use solidcraft_ui_egui::prefs::mcp_server::{McpServerPage, McpServerSettings};
 use solidcraft_ui_text::{format, tr};
 
-use crate::mcp_http::{Endpoint, MakeServer, Ready, lan_address, new_token};
+use crate::mcp_http::{Endpoint, MakeServer, Ready, agent_scope, lan_address, new_token};
 
 /// Where the settings are kept in eframe's storage.
 pub const STORAGE_KEY: &str = "android_mcp_server";
@@ -148,10 +148,10 @@ impl McpHost {
                 p
             }
         };
-        let folders = vec![self.folder.clone()];
+        let folder = self.folder.clone();
         let make: MakeServer = std::sync::Arc::new(move || {
             let remote = solidcraft_mcp::Remote::new(&format!("127.0.0.1:{control_port}"), None);
-            solidcraft_mcp::Server::new(Box::new(remote)).with_path_scope(Some(solidcraft_mcp::agent_scope_with(None, folders.clone())))
+            solidcraft_mcp::Server::new(Box::new(remote)).with_path_scope(Some(agent_scope(folder.clone())))
         });
         let ip = if w.network { Ipv4Addr::UNSPECIFIED } else { Ipv4Addr::LOCALHOST };
         Endpoint::start(SocketAddr::from((ip, w.port)), w.token.clone(), make, (self.on_screen)()).map_err(|e| {
