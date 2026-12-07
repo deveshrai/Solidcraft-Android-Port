@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.57.0c](#0570c): no crash report after Android closes the app; Back works before Android 16 (#11)
 - [0.57.0a](#0570a): upstream 0.54.0 to 0.57.0 (part and assembly files, pen and touch); tested on a Galaxy Z Fold in DeX
 - [0.53.0a](#0530a): upstream 0.51.1 to 0.53.0
 - [0.51.0a](#0510a): upstream 0.49.0 to 0.51.0; in a sketch one finger draws the selection box (#8)
@@ -27,6 +28,26 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.57.0c
+
+**No crash report when Android closed the app** ([#11](https://github.com/deveshrai/Solidcraft-Android-Port/issues/11)).
+A run not closed from inside the app was reported at the next start as an unclean exit, even
+when it was swiped away from recent apps, closed for memory in the background or force-stopped. Since
+Android 11 keeps why each run of an app ended, the next start now drops those reports, and a real
+crash says its cause (a native signal such as SIGSEGV, a Java exception, or Android stopping it as not
+responding) instead of "between commands".
+
+**Back works before Android 16** (#11). Back did nothing on Android 12 to 15: the key went to the
+app's window, which dropped it, before Android's Back handling could see it. Back now closes what is
+on screen, as Escape does (the File page, the File menu, a crash report, a question, Settings, a
+tool), and with nothing open leaves the app as Home does. On Android 16 and later Back goes
+through Android's Back callback, as before.
+
+0.57.0b is the test build for #9 and #10 only ([0.57.0b-test](https://github.com/deveshrai/Solidcraft-Android-Port/releases/tag/v0.57.0b-test-android)),
+so this release is c. Its upstream is still 0.57.0, and designs are still format 81.
+
+Tested: [android-0570c-test.md](android-0570c-test.md), on the Android 14 emulator.
 
 ## 0.57.0a
 

@@ -26,7 +26,10 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
-**New in 0.57.0a:** upstream's 0.54.0 to 0.57.0, with part and assembly files and upstream's own pen and
+**New in 0.57.0c:** swiping the app away or Android closing it is no longer reported as a crash,
+a real crash says its cause, and Back works again before Android 16 ([#11](https://github.com/deveshrai/Solidcraft-Android-Port/issues/11),
+[the test](docs/android-0570c-test.md)).
+**In 0.57.0a:** upstream's 0.54.0 to 0.57.0, with part and assembly files and upstream's own pen and
 touch input; touchscreen navigation is still on by default, now on the Pen & Touch page, and an agent works
 on a design you opened again. Tested on a Galaxy Z Fold in DeX with a USB-C charger built over MCP
 ([the test](docs/android-0570a-test.md)).
