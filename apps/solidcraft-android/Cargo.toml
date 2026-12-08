@@ -22,6 +22,12 @@ neg_cmp_op_on_partial_ord = "allow"
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["solidcore"]
+# solidcore, the kernel we ship, as the desktop app turns it on: since upstream 0.58 the workspace
+# takes the kernel without it, and each app root asks for it (docs/design/kernel-layer.md §3).
+solidcore = ["solidcraft-engine/solidcore", "solidcraft-mcp/solidcore"]
+
 # The MCP server on the network (src/mcp_http.rs), built and tested on every system.
 [dependencies]
 solidcraft-engine = { workspace = true }

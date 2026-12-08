@@ -282,11 +282,13 @@ mod android {
             let build = solidcraft_engine::crash::Build {
                 // The port's own version (0.30.1a), as the title bar shows it.
                 version: PORT_VERSION,
-                commit: solidcraft_ui_egui::help::COMMIT,
-                built: solidcraft_ui_egui::help::BUILD_DATE,
+                commit: env!("SOLIDCRAFT_SHORT_COMMIT"),
+                built: env!("SOLIDCRAFT_BUILD_DATE"),
             };
             crashed = solidcraft_engine::crash::install(dir, build);
         }
+        // Help › About and bug reports name the build, as the desktop app's do.
+        solidcraft_ui_egui::help::set_build(env!("SOLIDCRAFT_SHORT_COMMIT"), env!("SOLIDCRAFT_BUILD_DATE"));
         solidcraft_engine::crash::phase("window");
         let mut options = eframe::NativeOptions {
             android_app: Some(app),
