@@ -113,18 +113,17 @@
     },
     {
       "name": "OpenGL ES",
-      "why": "The viewport shader compiles on OpenGL ES (the fallback for GPUs whose Vulkan fails, port issue #4): no `invariant` on a fragment input, which naga writes and GLES refuses",
+      "why": "The viewport shader compiles on OpenGL ES (the fallback for GPUs whose Vulkan fails, port issue #4): no `invariant` on a fragment input, which naga writes and GLES refuses. Upstream 0.58 fixed it for OpenGL (gl_shader.rs); the port's test checks GLSL ES 3.00, which upstream's doesn't",
       "files": [
-        "crates/viewport-gpu/Cargo.toml",
         "crates/viewport-gpu/src/view.rs"
       ],
       "tests": [
-        "solidcraft-viewport-gpu --lib the_gl_viewport_shader_has_no_invariant_fragment_input shader_is_valid"
+        "solidcraft-viewport-gpu --lib the_gl_viewport_shader_has_no_invariant_fragment_input opengl_fragment_shaders_omit_invariant_frag_coord shader_is_valid"
       ],
       "markers": [
         {
           "file": "crates/viewport-gpu/src/view.rs",
-          "pattern": "port: naga writes `invariant gl_FragCoord`",
+          "pattern": "SolidCraft Android port: the viewport shader as OpenGL ES 3.0 gets it",
           "count": 1
         }
       ]
