@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.58.2a](#0582a): upstream 0.58.0 to 0.58.2 (annotations on the model, designs from other versions open at once); no black window at a cold start
 - [0.57.0c](#0570c): no crash report after Android closes the app; Back works before Android 16 (#11)
 - [0.57.0a](#0570a): upstream 0.54.0 to 0.57.0 (part and assembly files, pen and touch); tested on a Galaxy Z Fold in DeX
 - [0.53.0a](#0530a): upstream 0.51.1 to 0.53.0
@@ -28,6 +29,24 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.58.2a
+
+**Upstream 0.58.0 to 0.58.2**: everything in upstream's release notes for
+[0.58.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.58.0),
+[0.58.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.58.1) and
+[0.58.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.58.2): annotations on the 3D
+model (the Annotate tab), review markups, continuity you choose for lofts and fillets, a Wedge
+primitive, and designs saved by another version open at once and rebuild beside the window.
+
+**No black window at a cold start.** The first start after the app was closed showed a black window
+until the 3D view's shaders had compiled, up to about 15 s on the emulator. They now compile beside
+the window, as in upstream's desktop app: the app draws at once, and the 3D view joins it when they
+are ready.
+
+Designs saved by 0.58.2a are format 83 and don't open in earlier port releases.
+
+Tested: [android-0582a-test.md](android-0582a-test.md), on the Android 14 emulator.
 
 ## 0.57.0c
 
