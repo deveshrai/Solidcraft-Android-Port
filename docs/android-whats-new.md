@@ -46,7 +46,8 @@ are ready.
 
 Designs saved by 0.58.2a are format 83 and don't open in earlier port releases.
 
-Tested: [android-0582a-test.md](android-0582a-test.md), on the Android 14 emulator.
+Tested: [android-0582a-test.md](android-0582a-test.md), on the Android 14 and 16 emulators, with the
+cassette and the linear stage built over MCP.
 
 ## 0.57.0c
 
