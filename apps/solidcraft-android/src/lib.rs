@@ -75,6 +75,30 @@ mod android {
         /// The app's folder, the graphics this launch started on, and whether that was a fallback:
         /// told once a frame is on screen (`startup::drew`).
         started: Option<(std::path::PathBuf, Backend, bool)>,
+        /// The 3D view's shaders compiling beside the window, until they are in use.
+        gpu: Option<GpuJob>,
+    }
+
+    /// The 3D view's shader compile on a thread of its own, as the desktop app's (#1210): in the
+    /// app's creator the window stayed black until it was done, about 10 s at a cold start on the
+    /// emulator. Meanwhile the start page works and the view says it is being prepared.
+    struct GpuJob {
+        job: solidcraft_ui_egui::starting::Worker<solidcraft_ui_egui::WgpuBuilt>,
+        rs: eframe::egui_wgpu::RenderState,
+        /// What a crash report says of the graphics once the view is ready.
+        environment: String,
+    }
+
+    fn build_view(rs: &eframe::egui_wgpu::RenderState, samples: u32, gpu_meshing: bool) -> solidcraft_ui_egui::WgpuBuilt {
+        let built = SolveApp::build_wgpu_split(rs, DEPTH_BITS, STENCIL_BITS, samples, gpu_meshing);
+        solidcraft_ui_egui::gpu::install_picture_renderer(rs);
+        built
+    }
+
+    fn view_ready(app: &mut SolveApp, rs: &eframe::egui_wgpu::RenderState, built: solidcraft_ui_egui::WgpuBuilt, environment: &str) {
+        app.adopt_wgpu(rs, built);
+        solidcraft_ui_egui::prefs::check_msaa(app, u32::from(MSAA));
+        solidcraft_engine::crash::set_environment(environment);
     }
 
     /// Whether Escape has something to close: the File page or a question on it, Preferences, a
@@ -101,7 +125,22 @@ mod android {
 
     impl eframe::App for Shell {
         fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-            if self.frames < 2 {
+            if let Some(gpu) = self.gpu.take() {
+                use solidcraft_ui_egui::starting::Poll;
+                match gpu.job.poll() {
+                    Poll::Running => self.gpu = Some(gpu),
+                    Poll::Done(built) => view_ready(&mut self.app, &gpu.rs, built, &gpu.environment),
+                    // The compile panicked: the view says it can't draw, rather than staying empty.
+                    Poll::Failed => {
+                        self.app.gpu_unavailable();
+                        solidcraft_engine::capture::coming(false);
+                    }
+                }
+            }
+            // The launch counts as started (the start-up guard) once the view's pipelines are in
+            // use and a frame is on screen: a driver that dies compiling them still moves the next
+            // launch to OpenGL ES.
+            if self.frames < 2 && self.gpu.is_none() {
                 self.frames += 1;
                 ctx.request_repaint();
                 if self.frames == 2 {
@@ -300,6 +339,7 @@ mod android {
                 // shows the command computing with a Stop button, and answers `pending` and
                 // inspection meanwhile.
                 app.preferences.agent_off_thread = true;
+                let mut gpu = None;
                 if let Some(rs) = &cc.wgpu_render_state {
                     let info = rs.adapter.get_info();
                     // The counts the device draws the scene's colour and depth with, and the rule
@@ -310,20 +350,27 @@ mod android {
                     app.msaa_supported = supported;
                     log::info!("graphics: {:?} {} ({}), MSAA {samples}x", info.backend, info.name, info.driver);
                     solidcraft_engine::crash::phase("viewport pipelines (shader compile)");
-                    app.set_wgpu_split(rs, DEPTH_BITS, STENCIL_BITS, samples);
-                    solidcraft_ui_egui::gpu::install_picture_renderer(rs);
-                    solidcraft_ui_egui::prefs::check_msaa(&mut app, u32::from(MSAA));
-                    solidcraft_engine::crash::set_environment(&format!(
-                        "Renderer: {:?} {} ({}), MSAA {samples}x",
-                        info.backend, info.name, info.driver
-                    ));
+                    let environment = format!("Renderer: {:?} {} ({}), MSAA {samples}x", info.backend, info.name, info.driver);
+                    // Pictures drawn off the window thread wait for the renderer the compile installs.
+                    solidcraft_engine::capture::coming(true);
+                    app.viewport.gpu_preparing = true;
+                    let (job_rs, gpu_meshing) = (rs.clone(), !app.cpu_meshing);
+                    match solidcraft_ui_egui::starting::Worker::spawn("viewport pipelines", cc.egui_ctx.clone(), move || {
+                        build_view(&job_rs, samples, gpu_meshing)
+                    }) {
+                        Ok(job) => gpu = Some(GpuJob { job, rs: rs.clone(), environment }),
+                        Err(e) => {
+                            log::warn!("viewport pipelines: no thread for them ({e}); compiling on the window's thread");
+                            view_ready(&mut app, rs, build_view(rs, samples, gpu_meshing), &environment);
+                        }
+                    }
                 }
                 // Crashes since the last start, as on the desktop: Help › Crash Reports has them.
                 solidcraft_ui_egui::crash_ui::announce(&mut app, &crashed);
                 if fallback {
                     app.set_status("The last launch could not start its graphics, so this one uses OpenGL ES.", false);
                 }
-                Ok(Box::new(Shell { app, frames: 0, documents, escape: false, caption: None, mcp, keyboard: Default::default(), started }))
+                Ok(Box::new(Shell { app, frames: 0, documents, escape: false, caption: None, mcp, keyboard: Default::default(), started, gpu }))
             }),
         );
         if let Err(e) = result {
