@@ -121,6 +121,10 @@ mod android {
             || egui::Popup::is_any_open(ctx)
             || solidcraft_ui_egui::ui_kit::Menu::any_open(ctx)
             || ctx.memory(|m| m.focused().is_some())
+            // Any of the kit's windows (About, Keyboard Shortcuts, Messages, Connect AI
+            // assistants…): each publishes its rect while drawn, and the registry still holds
+            // last frame's here, before the app's frame clears it.
+            || solidcraft_ui_egui::scenario::rect_of("dialog:window").is_some()
     }
 
     impl eframe::App for Shell {
@@ -315,6 +319,9 @@ mod android {
                 solidcraft_ui_egui::fonts::load_system_fonts_in_background(&cc.egui_ctx);
                 // No updates or agent services: the host has none to offer.
                 let documents = data.as_deref().and_then(|d| Documents::new(d, activity)).map(|d| Rc::new(RefCell::new(d)));
+                if let Some(d) = &documents {
+                    d.borrow().wake_on_results(cc.egui_ctx.clone());
+                }
                 // Requests from the MCP server's sessions, through the loopback control channel.
                 let (control, requests) = std::sync::mpsc::channel();
                 let mut app = SolveApp::new(Session::default(), services(documents.as_ref())).with_control(requests);

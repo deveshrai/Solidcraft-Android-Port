@@ -385,6 +385,30 @@ impl Documents {
         }
     }
 
+    /// Wake the window for each result Java posts: the app draws nothing while idle, so a Back
+    /// through the activity's callback (Android 17 on a Pixel 9) waited for the next touch.
+    pub fn wake_on_results(&self, ctx: egui::Context) {
+        let activity = JavaVM::singleton()
+            .and_then(|vm| vm.attach_current_thread(|env| -> jni::errors::Result<Global<JObject<'static>>> { env.new_global_ref(&self.activity) }));
+        let activity = match activity {
+            Ok(a) => a,
+            Err(e) => return log::error!("documents: no waker: {e}"),
+        };
+        let wait = move || -> jni::errors::Result<bool> {
+            JavaVM::singleton()?.attach_current_thread(|env| -> jni::errors::Result<bool> {
+                env.call_method(&activity, jni_str!("waitForResult"), jni_sig!("()Z"), &[])?.z()
+            })
+        };
+        let spawned = std::thread::Builder::new().name("results waker".into()).spawn(move || {
+            while wait().map_err(|e| log::error!("documents: waitForResult: {e}")).unwrap_or(false) {
+                ctx.request_repaint();
+            }
+        });
+        if let Err(e) = spawned {
+            log::error!("documents: no waker: {e}");
+        }
+    }
+
     /// Back reached the window as a key, not through the activity.
     pub fn press_back(&mut self) {
         self.back = true;

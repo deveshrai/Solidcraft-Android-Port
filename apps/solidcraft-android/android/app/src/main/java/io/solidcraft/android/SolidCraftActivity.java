@@ -26,6 +26,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,7 +36,8 @@ import java.util.regex.Pattern;
  * Java: the system's document pickers (Storage Access Framework) and copying between their
  * content:// documents and files the engine reads and writes (apps/solidcraft-android/src/documents.rs).
  *
- * Rust calls pickOpen/pickSave/copyTo and polls takeResult for what came of them; each result is
+ * Rust calls pickOpen/pickSave/copyTo and polls takeResult for what came of them (a thread of its
+ * waits in waitForResult to wake the window, which draws nothing while idle); each result is
  * {kind, ...}: {"picked", uri, name}, {"cancelled"}, {"opened", path}, {"copied", path},
  * {"error", message}, {"back"}.
  *
@@ -50,6 +52,8 @@ public class SolidCraftActivity extends NativeActivity {
     /** Copies run here, one at a time and in order, off the UI thread. */
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ConcurrentLinkedQueue<String[]> results = new ConcurrentLinkedQueue<>();
+    /** A permit for each result posted: waitForResult takes them. */
+    private final Semaphore posted = new Semaphore(0);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,7 +71,7 @@ public class SolidCraftActivity extends NativeActivity {
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> results.add(new String[] {"back"}));
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> post(new String[] {"back"}));
         }
         hideSystemBars();
         if (Build.VERSION.SDK_INT >= 30) {
@@ -189,7 +193,7 @@ public class SolidCraftActivity extends NativeActivity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        results.add(new String[] {"back"});
+        post(new String[] {"back"});
     }
 
     /** Leave the app as Home does, keeping it and its designs as they are. */
@@ -227,8 +231,8 @@ public class SolidCraftActivity extends NativeActivity {
         try {
             startActivityForResult(i, request);
         } catch (RuntimeException e) {
-            results.add(new String[] {"error", "No document picker: " + e.getMessage()});
-            results.add(new String[] {"cancelled"});
+            post(new String[] {"error", "No document picker: " + e.getMessage()});
+            post(new String[] {"cancelled"});
         }
     }
 
@@ -237,7 +241,7 @@ public class SolidCraftActivity extends NativeActivity {
         super.onActivityResult(request, result, data);
         Uri uri = data == null ? null : data.getData();
         if (result != RESULT_OK || uri == null) {
-            results.add(new String[] {"cancelled"});
+            post(new String[] {"cancelled"});
             return;
         }
         // Keep access across restarts, so a design opened again from the recent list still saves
@@ -255,7 +259,7 @@ public class SolidCraftActivity extends NativeActivity {
         if (request == SAVE) {
             uri = keepExtension(uri, saveName);
         }
-        results.add(new String[] {"picked", uri.toString(), displayName(uri)});
+        post(new String[] {"picked", uri.toString(), displayName(uri)});
     }
 
     /**
@@ -305,7 +309,7 @@ public class SolidCraftActivity extends NativeActivity {
                     try (InputStream in = new FileInputStream(path); OutputStream out = cr.openOutputStream(u, "wt")) {
                         pipe(in, out);
                     }
-                    results.add(new String[] {"copied", path});
+                    post(new String[] {"copied", path});
                 } else {
                     File f = new File(path);
                     File tmp = new File(f.getParentFile(), "." + f.getName() + ".part");
@@ -315,10 +319,10 @@ public class SolidCraftActivity extends NativeActivity {
                     if (!tmp.renameTo(f)) {
                         throw new IOException("could not place " + f.getName());
                     }
-                    results.add(new String[] {"opened", path});
+                    post(new String[] {"opened", path});
                 }
             } catch (IOException | RuntimeException e) {
-                results.add(new String[] {"error", (toDocument ? "Saving " : "Opening ") + new File(path).getName() + ": " + e.getMessage(), path});
+                post(new String[] {"error", (toDocument ? "Saving " : "Opening ") + new File(path).getName() + ": " + e.getMessage(), path});
             }
         });
     }
@@ -336,5 +340,25 @@ public class SolidCraftActivity extends NativeActivity {
     /** The oldest result not yet taken, or null. */
     public String[] takeResult() {
         return results.poll();
+    }
+
+    private void post(String[] result) {
+        results.add(result);
+        posted.release();
+    }
+
+    /**
+     * Blocks until a result is posted, for a Rust thread that then wakes the window: a Back or a
+     * finished copy would otherwise wait for the next touch. False when the thread is interrupted.
+     */
+    public boolean waitForResult() {
+        try {
+            posted.acquire();
+            posted.drainPermits();
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 }
