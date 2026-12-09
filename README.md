@@ -10,9 +10,9 @@ any Android device, on HP and Dell XPS Googlebooks.*
 
 **This is SolidCraft for Android and Googlebook OS.** It is upstream
 [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft), kept up to date with every
-upstream release (now **0.58.2**), as an app for Android phones, tablets and foldables, Samsung DeX,
+upstream release (now **0.59.0**), as an app for Android phones, tablets and foldables, Samsung DeX,
 and Googlebooks, Google's laptops whose Googlebook OS is Android-based. Current release:
-**0.58.2a** ([APKs](https://github.com/deveshrai/Solidcraft-Android-Port/releases/latest): arm64 for
+**0.59.0a** ([APKs](https://github.com/deveshrai/Solidcraft-Android-Port/releases/latest): arm64 for
 phones, tablets and Snapdragon Googlebooks; x86_64 for Intel Googlebooks).
 
 | Added in this port | What it gives you | Guide |
@@ -26,7 +26,10 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
-**New in 0.58.2a:** upstream's 0.58.0 to 0.58.2, with annotations on the 3D model, and designs
+**New in 0.59.0a:** upstream's 0.58.3 and 0.59.0, with a sketch line's, arc's or circle's size
+typed after a tap, Break View in drawings and lofts to a point; Back works on Android 17 and closes
+every window, one per press; tested on a Pixel 9 ([the test](docs/android-0590a-test.md)).
+**In 0.58.2a:** upstream's 0.58.0 to 0.58.2, with annotations on the 3D model, and designs
 saved by another version opening at once; the window no longer stays black at a cold start while the
 3D view's shaders compile ([the test](docs/android-0582a-test.md)).
 **In 0.57.0c:** swiping the app away or Android closing it is no longer reported as a crash,

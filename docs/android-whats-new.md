@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.59.0a](#0590a): upstream 0.58.3 and 0.59.0 (tap a sketch line's size to type it, Break View, lofts to a point); Back works on Android 17; tested on a Pixel 9
 - [0.58.2a](#0582a): upstream 0.58.0 to 0.58.2 (annotations on the model, designs from other versions open at once); no black window at a cold start
 - [0.57.0c](#0570c): no crash report after Android closes the app; Back works before Android 16 (#11)
 - [0.57.0a](#0570a): upstream 0.54.0 to 0.57.0 (part and assembly files, pen and touch); tested on a Galaxy Z Fold in DeX
@@ -29,6 +30,31 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.59.0a
+
+**Upstream 0.58.3 and 0.59.0**: everything in upstream's release notes for
+[0.58.3](https://github.com/tangency-labs/solidcraft/releases/tag/v0.58.3) and
+[0.59.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.59.0). In a sketch, tap a
+selected line, arc or circle with a finger or pen to type its size; with a pen, each Line stroke
+draws one segment. Pen & Touch has a reorderable pen wheel. Drawings have Break View; lofts can end
+at a point, with up to 16 guide rails; construction axes and planes can be edited; STEP import and
+repair are better, and Shell is up to 3.4× faster. There is a Basque translation.
+
+**Back works on Android 17.** On a Pixel 9 with Android 17, Back did nothing until the next touch:
+Android hands Back to the app's back callback there, and the app, which draws nothing while idle,
+only saw it at its next frame. Back now wakes the app at once.
+
+**Back closes every window.** Back closed the File page, menus, crash reports, Settings and tools,
+but left the app with About or Messages still open. It now closes any of the app's windows, one per
+press, and leaves the app only when nothing is open. On Android 16, where one
+press can arrive twice, it counts once.
+
+Designs saved by 0.59.0a are format 84 and don't open in earlier port releases. Designs from 0.58
+rebuild their fillets and booleans once, beside the window, when first opened.
+
+Tested: [android-0590a-test.md](android-0590a-test.md), on a Pixel 9 (Android 17) and the Android 16
+emulator, with the cassette and the linear stage built over MCP on both.
 
 ## 0.58.2a
 

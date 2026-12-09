@@ -7,7 +7,7 @@ upstream release.
 
 ![The port and upstream](screenshots/android/hero-port-vs-upstream.png)
 
-Current: **port 0.58.2a**, against **upstream 0.58.2** ([what's new](android-whats-new.md)). This page is
+Current: **port 0.59.0a**, against **upstream 0.59.0** ([what's new](android-whats-new.md)). This page is
 kept up to date with each port release ([keeping this page current](#keeping-this-page-current)).
 
 - [At a glance](#at-a-glance)
@@ -20,7 +20,7 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 
 ## At a glance
 
-| | Upstream 0.58.2 | Port 0.58.2a |
+| | Upstream 0.59.0 | Port 0.59.0a |
 |---|---|---|
 | Platforms | Windows, macOS, Linux, web | All of upstream's, **plus Android and Googlebook OS**: phones, tablets, foldables, Samsung DeX, Googlebooks (an arm64 APK, and an x86_64 one for Intel Googlebooks) |
 | Modelling | Everything: sketches, the solver, every feature and workspace, exact modelled threads, plugins | The same, unchanged |
@@ -31,7 +31,7 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 | Files | Native file dialogs; a design in one file, or linked part, assembly and drawing files | Android's file picker: device, SD card, Google Drive, any storage app; a linked design opens without its linked files ([known issues](android-known-issues.md)) |
 | Graphics | Vulkan, Metal, DirectX, OpenGL; Windows retries other APIs | Vulkan or OpenGL ES; a launch that can't start makes the next one use OpenGL ES; the viewport shader compiles on OpenGL ES; bodies are built on the CPU on Adreno, whose compiler crashes on the GPU tessellation shader |
 | Crash reports | Kept, shown at the next start, Report… drafts an issue upstream | The same, plus **Save a copy** through Android's picker; Report… drafts it on the port's tracker |
-| Design file format | 83 | 83: upstream's own |
+| Design file format | 84 | 84: upstream's own |
 
 ## What the port adds
 
@@ -51,7 +51,7 @@ Everything below is about running SolidCraft on Android; the modelling is upstre
   drive the app from Termux on the same device or from a computer on the same Wi-Fi. Every tool is
   upstream's own MCP server; the port adds the network transport (MCP Streamable HTTP with a bearer
   token). Guide: [android-mcp.md](android-mcp.md); a live test: [android-mcp-live-test.md](android-mcp-live-test.md).
-- **Android behaviour:** Back closes what is open; the on-screen keyboard for fields; the layout
+- **Android behaviour:** Back closes what is open, one window per press; the on-screen keyboard for fields; the layout
   follows rotation, folding and phone screens; the system bars are hidden so a tablet's taskbar
   doesn't cover the app; OK and agents' commands run long features off the window thread, so
   Android doesn't show "not responding".
