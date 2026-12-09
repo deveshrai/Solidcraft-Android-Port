@@ -7,6 +7,8 @@
 
 // The desktop app's loopback control server, unchanged: the MCP server's sessions reach the app
 // through it, as `solidcraft-cli mcp` reaches the desktop app.
+#[cfg(any(target_os = "android", test))]
+mod back;
 #[cfg(target_os = "android")]
 #[allow(dead_code)]
 #[path = "../../solidcraft/src/control_server.rs"]
@@ -121,10 +123,10 @@ mod android {
             || egui::Popup::is_any_open(ctx)
             || solidcraft_ui_egui::ui_kit::Menu::any_open(ctx)
             || ctx.memory(|m| m.focused().is_some())
-            // Any of the kit's windows (About, Keyboard Shortcuts, Messages, Connect AI
-            // assistants…): each publishes its rect while drawn, and the registry still holds
-            // last frame's here, before the app's frame clears it.
-            || solidcraft_ui_egui::scenario::rect_of("dialog:window").is_some()
+            // Any other of the kit's windows (About, Connect AI assistants…): each publishes its
+            // rect while drawn, and the registry still holds last frame's here, before the app's
+            // frame clears it. Messages has no Escape (only its ×), so Back closes it itself.
+            || solidcraft_ui_egui::scenario::rects("dialog:window").len() > usize::from(app.messages.open)
     }
 
     impl eframe::App for Shell {
@@ -159,10 +161,14 @@ mod android {
             // Before the app's logic, which takes a picker's answer this frame.
             if let Some(d) = &self.documents {
                 d.borrow_mut().tick(&mut self.app, ctx);
-                // Back: close what is open, as Escape; with nothing open, leave as Home does.
+                // Back: close what is open, as Escape (Messages last, as it has no Escape); with
+                // nothing open, leave as Home does.
                 if d.borrow_mut().take_back() {
                     if escape_closes(&self.app, ctx) {
                         self.escape = true;
+                        ctx.request_repaint();
+                    } else if self.app.messages.open {
+                        self.app.messages.open = false;
                         ctx.request_repaint();
                     } else {
                         d.borrow().to_background();

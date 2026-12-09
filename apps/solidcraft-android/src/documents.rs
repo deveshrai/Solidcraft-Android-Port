@@ -71,8 +71,8 @@ pub struct Documents {
     active: Instant,
     /// Errors to show in the status bar.
     messages: Vec<String>,
-    /// Back was pressed and is not handled yet.
-    back: bool,
+    /// Back presses not handled yet.
+    backs: crate::back::Backs,
 }
 
 /// The activity, as a reference that lives as long as the app. The activity glue only hands it out
@@ -134,7 +134,7 @@ impl Documents {
             checked: Instant::now(),
             active: Instant::now(),
             messages: Vec::new(),
-            back: false,
+            backs: crate::back::Backs::default(),
         };
         docs.load_links();
         Some(docs)
@@ -272,7 +272,7 @@ impl Documents {
         match field(0) {
             "picked" => self.picked(field(1), field(2)),
             "cancelled" => self.answer(None),
-            "back" => self.back = true,
+            "back" => self.backs.press(Instant::now()),
             "opened" => {
                 let path = PathBuf::from(field(1));
                 if let Some(l) = self.links.iter_mut().find(|l| l.path == path) {
@@ -411,12 +411,12 @@ impl Documents {
 
     /// Back reached the window as a key, not through the activity.
     pub fn press_back(&mut self) {
-        self.back = true;
+        self.backs.press(Instant::now());
     }
 
     /// Whether Back was pressed since the last call.
     pub fn take_back(&mut self) -> bool {
-        std::mem::take(&mut self.back)
+        self.backs.take()
     }
 
     /// Put the app in the background, as Home does.
