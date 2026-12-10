@@ -404,7 +404,7 @@ fn switching_from_a_sketch_to_a_feature_restores_partial_markers_and_sketch_chan
             std::thread::sleep(Duration::from_millis(10));
         }
         assert!(h.app.dialog.is_some());
-        h.app.session.selection = vec![solidcraft_engine::Sel::Axis { name: "X".into() }];
+        h.app.session.selection = vec![solidcraft_engine::Sel::Axis { name: "X".into(), feature: None }];
         *h.app.session.model.cache.lock().unwrap() = Default::default();
         let window = std::sync::Arc::new(solidcraft_engine::doc::progress::Progress::default());
         solidcraft_engine::doc::progress::watch(window.clone(), || crate::dialogs::cancel(&mut h.app));
@@ -413,7 +413,7 @@ fn switching_from_a_sketch_to_a_feature_restores_partial_markers_and_sketch_chan
         assert_eq!(h.app.session.model.state().bodies.len(), bodies);
         assert_eq!(h.app.session.doc.sketch(sketches[0]).unwrap(), &changed);
         assert_eq!((h.app.session.undo.len(), h.app.session.redo.len()), history);
-        assert_eq!(h.app.session.selection, vec![solidcraft_engine::Sel::Axis { name: "X".into() }]);
+        assert_eq!(h.app.session.selection, vec![solidcraft_engine::Sel::Axis { name: "X".into(), feature: None }]);
     }
 }
 
@@ -524,7 +524,7 @@ fn switching_from_a_sketch_to_a_feature_preserves_the_marker_through_cancel_and_
                 crate::dialogs::cancel(&mut h.app);
             }
             _ => {
-                let other = solidcraft_engine::Session::new(Default::default());
+                let other = solidcraft_engine_app::session_new(Default::default());
                 crate::documents::open_tab(&mut h.app, other).unwrap();
                 if next == "tab" {
                     h.frames(10);
@@ -690,6 +690,14 @@ fn a_timed_batch_computes_off_the_window_thread() {
     assert_eq!(rows.len(), 2, "{v}");
     assert!(rows.iter().all(|r| r["ms"].as_f64().is_some_and(|ms| ms >= 0.0)), "{v}");
     assert!(v["result"]["timings_measured"].is_string(), "{v}");
+    // A step the batch computes ahead past (a view change): each time stays with its own step.
+    let batch = ask(&tx, "engine.batch", json!({"timings": true, "commands": [hole(70.0), {"command": "view.fit", "params": {}}, hole(90.0)]}));
+    let v = reply_to(&mut h, &batch);
+    assert_eq!(v["ok"], true, "{v}");
+    let rows = v["result"]["timings"].as_array().cloned().unwrap_or_default();
+    let indices: Vec<_> = rows.iter().map(|r| r["index"].as_u64()).collect();
+    assert_eq!(indices, [Some(0), Some(1), Some(2)], "{v}");
+    assert!(rows.iter().all(|r| r["ms"].as_f64().is_some_and(|ms| ms >= 0.0)), "{v}");
 }
 
 /// #1989: an agent's design change computes off the window thread. The window keeps answering
@@ -1605,7 +1613,7 @@ fn plugin_package_for_worker_test(tag: &str) -> std::path::PathBuf {
 
 #[test]
 fn design_notifications_coalesce_a_burst_and_preserve_the_latest_token() {
-    let mut session = solidcraft_engine::Session::default();
+    let mut session = solidcraft_engine_app::session();
     let mut events = crate::plugin_events::State::default();
     let initial = session.design_token();
     events.observe(Some(initial), 0.0);
@@ -1652,7 +1660,7 @@ fn linked_file_notifications_retry_and_deliver_without_a_design_edit() {
         },
     );
     let source = root.join("part.sc");
-    let mut part = solidcraft_engine::Session::default();
+    let mut part = solidcraft_engine_app::session();
     part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
     part.execute("file.save", &json!({"path":source})).unwrap();
     let inserted = h.app.session.execute("component.insert_design", &json!({"path":source,"name":"Bracket"})).unwrap();
@@ -1832,7 +1840,7 @@ fn design_notifications_observe_undo_redo_document_switch_and_close() {
         events.observe(Some(app.session.design_token()), time);
         assert_eq!(events.take_due(time + 0.11), Some(Some(app.session.design_token())), "{command}");
     }
-    crate::documents::open_tab(&mut app, solidcraft_engine::Session::default()).unwrap();
+    crate::documents::open_tab(&mut app, solidcraft_engine_app::session()).unwrap();
     events.observe(Some(app.session.design_token()), 4.0);
     assert_eq!(events.take_due(4.11), Some(Some(app.session.design_token())));
     let active = app.docs.active;
@@ -2213,7 +2221,7 @@ fn plugin_inspections_reject_another_session_and_older_results() {
         assert_eq!(h.app.control_answering.len(), 1);
         h.app.apply_gate = None;
         let newer_root = if context == "tab" {
-            crate::documents::open_tab(&mut h.app, solidcraft_engine::Session::default()).unwrap();
+            crate::documents::open_tab(&mut h.app, solidcraft_engine_app::session()).unwrap();
             None
         } else {
             let newer_root = plugin_package_for_worker_test(&format!("inspect-new-{context}"));
@@ -2301,7 +2309,7 @@ fn stopping_a_plugin_at_the_window_warns_about_possible_file_writes() {
 
 #[test]
 fn cancelled_plugin_display_warmup_leaves_parallel_body_meshes_cold() {
-    let mut session = solidcraft_engine::Session::default();
+    let mut session = solidcraft_engine_app::session();
     for i in 0..17 {
         session.execute("solid.box", &json!({"length":1,"width":1,"height":1,"corner":[i*3,0,0]})).unwrap();
     }
@@ -2550,7 +2558,7 @@ fn form_cad_control_waiting_preparation_refuses_changed_sources_documents_and_pr
                 h.app.session.execute("form.prototype.set_vertices", &json!({"vertices":[0],"positions":[[p.x,p.y,p.z+1.0]]})).unwrap();
             }
             1 => {
-                h.app.session = solidcraft_engine::Session::default();
+                h.app.session = solidcraft_engine_app::session();
                 h.app
                     .session
                     .execute("form.prototype.create", &json!({"primitive":"face","dimensions":[8,8,1],"segments":[1,1,1],"levels":0}))
