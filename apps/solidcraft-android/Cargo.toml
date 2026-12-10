@@ -26,11 +26,13 @@ crate-type = ["cdylib", "rlib"]
 default = ["solidcore"]
 # solidcore, the kernel we ship, as the desktop app turns it on: since upstream 0.58 the workspace
 # takes the kernel without it, and each app root asks for it (docs/design/kernel-layer.md §3).
-solidcore = ["solidcraft-engine/solidcore", "solidcraft-mcp/solidcore"]
+solidcore = ["solidcraft-engine/solidcore", "solidcraft-engine-app/solidcore", "solidcraft-mcp/solidcore"]
 
 # The MCP server on the network (src/mcp_http.rs), built and tested on every system.
 [dependencies]
 solidcraft-engine = { workspace = true }
+# The command families in crates of their own (Cam), installed before the first command lookup.
+solidcraft-engine-app = { workspace = true }
 solidcraft-viewport-gpu = { workspace = true }
 solidcraft-mcp = { workspace = true }
 serde = { workspace = true }

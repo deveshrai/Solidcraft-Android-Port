@@ -478,8 +478,15 @@ mod tests {
     use super::*;
     use serde_json::{Value, json};
 
+    /// A server with no app behind it, every command family installed first: the app's `run`,
+    /// which installs them, is Android's only (upstream 0.60).
+    fn headless() -> MakeServer {
+        solidcraft_engine_app::install();
+        Arc::new(|| solidcraft_mcp::Server::new(Box::new(solidcraft_mcp::Headless::default())))
+    }
+
     fn endpoint() -> Endpoint {
-        let make: MakeServer = Arc::new(|| solidcraft_mcp::Server::new(Box::new(solidcraft_mcp::Headless::default())));
+        let make = headless();
         Endpoint::start("127.0.0.1:0".parse().unwrap(), "s3cret".into(), make, Arc::new(|| true)).unwrap()
     }
 
@@ -583,18 +590,13 @@ mod tests {
         let mut ep = endpoint();
         let port = ep.port();
         ep.stop();
-        let again = Endpoint::start(
-            SocketAddr::from(([127, 0, 0, 1], port)),
-            "t".into(),
-            Arc::new(|| solidcraft_mcp::Server::new(Box::new(solidcraft_mcp::Headless::default()))),
-            Arc::new(|| true),
-        );
+        let again = Endpoint::start(SocketAddr::from(([127, 0, 0, 1], port)), "t".into(), headless(), Arc::new(|| true));
         assert!(again.is_ok());
     }
 
     #[test]
     fn a_tool_call_while_the_app_is_off_screen_says_so_instead_of_hanging() {
-        let make: MakeServer = Arc::new(|| solidcraft_mcp::Server::new(Box::new(solidcraft_mcp::Headless::default())));
+        let make = headless();
         let shown = Arc::new(AtomicBool::new(false));
         let s = shown.clone();
         let ep = Endpoint::start("127.0.0.1:0".parse().unwrap(), "s3cret".into(), make, Arc::new(move || s.load(Ordering::Relaxed))).unwrap();
@@ -626,7 +628,7 @@ mod tests {
         let gate = Arc::new(AtomicBool::new(false));
         let g = gate.clone();
         // Not ready until the gate opens: a tool call in the first session waits.
-        let make: MakeServer = Arc::new(|| solidcraft_mcp::Server::new(Box::new(solidcraft_mcp::Headless::default())));
+        let make = headless();
         let ep = Endpoint::start("127.0.0.1:0".parse().unwrap(), "s3cret".into(), make, Arc::new(move || g.load(Ordering::Relaxed))).unwrap();
         let port = ep.port();
         let init = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}).to_string();

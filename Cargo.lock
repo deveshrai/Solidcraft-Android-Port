@@ -6408,6 +6408,7 @@ dependencies = [
  "serde_json",
  "solidcraft-control",
  "solidcraft-engine",
+ "solidcraft-engine-app",
  "solidcraft-mcp",
  "solidcraft-ui-egui",
  "solidcraft-ui-text",

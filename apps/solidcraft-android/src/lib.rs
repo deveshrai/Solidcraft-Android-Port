@@ -264,6 +264,9 @@ mod android {
 
     pub fn run(app: AndroidApp) {
         android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("SolidCraft"));
+        // The command families that live in crates of their own, before the first command lookup:
+        // without them the first lookup stops the app (upstream 0.60).
+        solidcraft_engine_app::install();
         // The app's own folder: crash reports and eframe's settings live there.
         let data = app.internal_data_path();
         // The MCP agent's files: where a file manager or USB can reach them, when there is such a place.
