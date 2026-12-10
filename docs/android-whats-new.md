@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.60.0a](#0600a): upstream 0.60.0 (Assemble mode, joints that capture position, faster fillets and shells, Extrude To Next)
 - [0.59.0a](#0590a): upstream 0.58.3 and 0.59.0 (tap a sketch line's size to type it, Break View, lofts to a point); Back works on Android 17; tested on a Pixel 9
 - [0.58.2a](#0582a): upstream 0.58.0 to 0.58.2 (annotations on the model, designs from other versions open at once); no black window at a cold start
 - [0.57.0c](#0570c): no crash report after Android closes the app; Back works before Android 16 (#11)
@@ -30,6 +31,29 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.60.0a
+
+**Upstream 0.60.0**: everything in upstream's
+[release notes](https://github.com/tangency-labs/solidcraft/releases/tag/v0.60.0). Joints capture a
+part's position where you make them, and Assemble mode drags parts; slow fillets are 37 to 48%
+faster and hard shells up to 32%; Extrude has To Next, and To / From Object take a construction
+plane or point; many booleans, fillets and shells that failed now build; cable routes build a cable
+body; Break View works on round parts; DXF and SVG sketch import keep what was drawn.
+
+**Upstream's new start-up step.** Upstream 0.60 moves Cam's commands into a crate of their own,
+which each program installs first thing. The Android app does too: the port's checks found that
+without it, the app would have closed at its first command.
+
+**A timed MCP batch keeps each step's time with its step**, now that upstream computes a batch's
+design changes ahead past the steps that leave the design as it is.
+
+Designs saved by 0.60.0a are format 85 and don't open in earlier port releases. Designs from 0.59
+rebuild their fillets, booleans, shells, lofts, splits and imports once, beside the window, when
+first opened.
+
+Tested: [android-0600a-test.md](android-0600a-test.md), on the Android 16 emulator, with the
+cassette and the linear stage built over MCP; not yet on a real device.
 
 ## 0.59.0a
 

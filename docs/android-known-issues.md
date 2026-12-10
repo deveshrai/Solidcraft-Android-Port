@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.59.0a** (upstream's 0.59.0). Next:
-**0.59.0b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.60.0a** (upstream's 0.60.0). Next:
+**0.60.0b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -21,7 +21,7 @@ doesn't, and the reverse.
 | Issue | Seen on | Work-around today | Plan |
 |---|---|---|---|
 | **In a Samsung DeX window the mouse pointer can be off from what it points at** ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9), [#10](https://github.com/deveshrai/Solidcraft-Android-Port/issues/10)); maximized, it lines up. Not reproduced yet: on a Galaxy Tab S12 in DeX (0.53.0a) and a Galaxy Z Fold with DeX on a TV (0.53.0a and 0.57.0a), a mouse swept over a button lands within about 1.5 px as the window opens, moves, resizes and is maximized and restored, and on 0.53.0a points clicked in a sketch land within 1 px ([the test](android-0570a-test.md#3-on-a-galaxy-z-fold-in-dex)). | Samsung DeX, 0.51.0a (reported; a Galaxy Tab S7+ in #10) | Maximize the window | Find the device, One UI version or display scaling it needs: the questions in #10 |
-| **0.59.0a was tried on one real device, a Pixel 9.** By finger and over MCP on a Pixel 9 (Android 17, a Mali GPU, so bodies built on the GPU), and on the Android 16 emulator; 0.57.0a was tested on a Galaxy Z Fold in DeX, with a mouse and over MCP. Not tried: a tablet in the hand, DeX on this release, an Adreno GPU, or OpenGL ES on a real GPU. Two-finger pan and pinch need a person: adb sends one finger. | Pixel 9 and Android 16 emulator, 0.59.0a | If the view or its edges look wrong, **Report a bug** in the app | Test with a finger on a Galaxy Tab, and on OpenGL ES with a debug build |
+| **0.60.0a has been tried only on the emulator.** On the Android 16 emulator, by Back, crash reports and over MCP ([the test](android-0600a-test.md)); 0.59.0a was tested by finger and over MCP on a Pixel 9 (Android 17, a Mali GPU), and 0.57.0a on a Galaxy Z Fold in DeX. Not tried on 0.60.0a: any real device, upstream's Assemble mode by finger, a tablet in the hand, DeX, an Adreno GPU, or OpenGL ES on a real GPU. Two-finger pan and pinch need a person: adb sends one finger. | Android 16 emulator, 0.60.0a | If the view or its edges look wrong, **Report a bug** in the app | Test with a finger on a Galaxy Tab, and on OpenGL ES with a debug build |
 | **A linked design opens without its linked files.** Upstream 0.57's assemblies (`.scasm`) link part files (`.scprt`) beside them; Android's picker gives the app the one file picked, not its folder, so the assembly's components show a missing link (they keep the model saved with the assembly). | Galaxy Z Fold, 0.57.0a | Before moving a linked design to the device, **File › Package** it on the computer (upstream 0.54: the design and everything it links in one `.sc`), and open that | Ask Android for the folder's files (a folder picker) when a design links others |
 | **A mouse double-click on a file in Android's picker doesn't open it** in DeX on a TV; a double-click on a folder does, and a tap on the file does. | Galaxy Z Fold with DeX on a TV, 0.57.0a | Tap the file | See whether it is the picker's (Android's) or the mouse's timing |
 | **On a slow device a drag that starts slowly counts as a long press.** With the emulator drawing in software, a finger that stayed still a moment before moving showed "Nothing to select here" (the long-press pick) instead of drawing the selection box. | Android emulator (software Vulkan), 0.51.0a | Start moving at once | Find whether the long press is timed by frames, and time it by the touch instead |
