@@ -120,6 +120,8 @@ mod android {
             || app.session.active_sketch.is_some()
             || app.ui.palette_open
             || app.viewport.context_menu.is_some()
+            // A held finger's Select Other list (Escape closes it in the toolbar's Escape chain).
+            || solidcraft_ui_egui::select_other::is_open(app)
             || egui::Popup::is_any_open(ctx)
             || solidcraft_ui_egui::ui_kit::Menu::any_open(ctx)
             || ctx.memory(|m| m.focused().is_some())
