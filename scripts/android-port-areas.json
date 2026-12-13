@@ -4,7 +4,7 @@
   "areas": [
     {
       "name": "Touch input",
-      "why": "Upstream's touch navigation (one finger orbits, two pan, a pinch zooms), on by default on Android, also with a dialog open, leaving a finger on sketch geometry or a handle to the view and, in a sketch, one finger's drag to the selection box (#8); the view bar's crosshair button lets a finger pick; a finger drags a dialog's arrows and scrolls a drop-down; the patched winit gives the mouse and keyboard",
+      "why": "Upstream's touch navigation (one finger orbits, two pan, a pinch zooms), on by default on Android, also with a dialog open, leaving a finger on sketch geometry or a handle to the view and, in a sketch, one finger's drag to the selection box (#8); the view bar's crosshair button lets a finger pick; a finger drags a dialog's arrows and scrolls a drop-down; the patched winit gives the mouse and keyboard, and says which pointer is a pen (its barrel buttons, pressure and tilt) so upstream's pen handling works (#5, #12)",
       "files": [
         "crates/ui-egui/src/navigation.rs",
         "crates/ui-egui/src/navigation_bar_view.rs",
@@ -13,18 +13,25 @@
         "crates/ui-egui/src/toolbar.rs",
         "crates/ui-egui/src/extrude_edit_tests.rs",
         "vendor/winit/src/platform_impl/android/mod.rs",
+        "vendor/winit/src/platform/android.rs",
         "crates/ui-kit/src/menu_popup.rs",
         "crates/ui-egui/src/prefs.rs",
         "crates/ui-egui/src/prefs/fields/pen.rs"
       ],
       "tests": [
-        "solidcraft-ui-egui --lib one_finger_drag_orbits two_fingers_pan_and_pinch a_tap_selects pinch_gesture a_tap_picks_a_profile a_finger_on_the_arrow_stem a_finger_scrolls_a_tall_drop_down the_crosshair_button_lets_a_finger_pick a_finger_drags_sketch_geometry a_finger_box_selects_in_a_sketch"
+        "solidcraft-ui-egui --lib one_finger_drag_orbits two_fingers_pan_and_pinch a_tap_selects pinch_gesture a_tap_picks_a_profile a_finger_on_the_arrow_stem a_finger_scrolls_a_tall_drop_down the_crosshair_button_lets_a_finger_pick a_finger_drags_sketch_geometry a_finger_box_selects_in_a_sketch",
+        "solidcraft-android --lib pointers::"
       ],
       "markers": [
         {
           "file": "vendor/winit/src/platform_impl/android/mod.rs",
           "pattern": "// SolidCraft: ",
-          "count": 6
+          "count": 10
+        },
+        {
+          "file": "vendor/winit/src/platform/android.rs",
+          "pattern": "// SolidCraft: what Android said about the pointer",
+          "count": 1
         },
         {
           "file": "crates/ui-kit/src/menu_popup.rs",

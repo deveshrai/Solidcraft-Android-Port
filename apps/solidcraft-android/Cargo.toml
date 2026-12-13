@@ -61,6 +61,9 @@ android_logger = { version = "0.15", default-features = false }
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
-# The keyboard gate's tests (src/keyboard.rs) run egui on every system.
+# The keyboard gate's tests (src/keyboard.rs) run egui on every system; the pointer reader's
+# (src/pointers.rs) winit's events and the app's input stream.
 [dev-dependencies]
 egui = { workspace = true }
+solidcraft-ui-egui = { workspace = true }
+winit = "0.30"

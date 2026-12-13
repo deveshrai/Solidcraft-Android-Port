@@ -28,6 +28,8 @@ mod insets;
 mod keyboard;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod names;
+#[cfg(any(target_os = "android", test))]
+mod pointers;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod startup;
 // Thread-local keys past Android's limit (build.rs wraps std's key calls into it).
@@ -74,6 +76,10 @@ mod android {
         mcp: McpHost,
         /// The on-screen keyboard comes up for a tapped field, not for a window opening.
         keyboard: crate::keyboard::KeyboardGate,
+        /// The window's pointer events with their source (a pen as a pen), for the next frame.
+        pointers: crate::pointers::AndroidPointers,
+        /// The scale egui last drew at, for the pointer events between frames.
+        pixels_per_point: f32,
         /// The app's folder, the graphics this launch started on, and whether that was a fallback:
         /// told once a frame is on screen (`startup::drew`).
         started: Option<(std::path::PathBuf, Backend, bool)>,
@@ -207,7 +213,15 @@ mod android {
                     });
                 }
             }
-            self.app.raw_input_hook(raw);
+            self.pixels_per_point = ctx.pixels_per_point();
+            self.app.raw_input_hook_with_input(ctx, raw, self.pointers.take());
+        }
+        /// Every pointer event goes to the raw input stream, with what Android said about its
+        /// pointer (the patched winit, while it delivers the event); painting stays eframe's call.
+        fn repaint_on_window_event(&mut self, event: &winit::event::WindowEvent) -> Option<bool> {
+            let details = winit::platform::android::pointer_details().map(crate::pointers::Details::from);
+            self.pointers.note(event, details, self.pixels_per_point);
+            None
         }
         fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
             // Below a desktop window's caption bar (the safe-area inset set in raw_input_hook):
@@ -390,7 +404,20 @@ mod android {
                 if fallback {
                     app.set_status("The last launch could not start its graphics, so this one uses OpenGL ES.", false);
                 }
-                Ok(Box::new(Shell { app, frames: 0, documents, escape: false, caption: None, mcp, keyboard: Default::default(), started, gpu }))
+                let pixels_per_point = cc.egui_ctx.pixels_per_point();
+                Ok(Box::new(Shell {
+                    app,
+                    frames: 0,
+                    documents,
+                    escape: false,
+                    caption: None,
+                    mcp,
+                    keyboard: Default::default(),
+                    pointers: Default::default(),
+                    pixels_per_point,
+                    started,
+                    gpu,
+                }))
             }),
         );
         if let Err(e) = result {

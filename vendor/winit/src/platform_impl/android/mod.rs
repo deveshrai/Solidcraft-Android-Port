@@ -29,6 +29,72 @@ use crate::window::{
 
 mod keycodes;
 
+// SolidCraft: the pointer behind the window event being delivered (`pointer_details`), set around
+// each callback a `MotionEvent` makes.
+thread_local! {
+    static POINTER: Cell<Option<crate::platform::android::PointerDetails>> = const { Cell::new(None) };
+}
+
+pub(crate) fn pointer_details() -> Option<crate::platform::android::PointerDetails> {
+    POINTER.with(Cell::get)
+}
+
+/// What Android says about `pointer`, with the buttons `buttons` held.
+fn details(
+    pointer: &android_activity::input::Pointer<'_>,
+    buttons: ButtonState,
+    contact: bool,
+) -> crate::platform::android::PointerDetails {
+    use crate::platform::android::PointerTool;
+    let tool = match pointer.tool_type() {
+        ToolType::Finger => PointerTool::Finger,
+        ToolType::Stylus => PointerTool::Stylus,
+        ToolType::Eraser => PointerTool::Eraser,
+        ToolType::Mouse => PointerTool::Mouse,
+        ToolType::Palm => PointerTool::Palm,
+        _ => PointerTool::Unknown,
+    };
+    let pen = matches!(tool, PointerTool::Stylus | PointerTool::Eraser);
+    let (tilt, orientation) =
+        (pointer.axis_value(Axis::Tilt), pointer.axis_value(Axis::Orientation));
+    crate::platform::android::PointerDetails {
+        tool,
+        id: pointer.pointer_id() as u64,
+        barrel: pen && (buttons.stylus_primary() || buttons.secondary()),
+        side: pen && (buttons.stylus_secondary() || buttons.teriary()),
+        contact,
+        pressure: pointer.pressure(),
+        // A pen without tilt reports both as 0: that is no reading.
+        tilt: (pen && (tilt != 0.0 || orientation != 0.0)).then_some((tilt, orientation)),
+    }
+}
+
+/// A pen's barrel buttons as mouse buttons: the first the right button, the second the middle.
+fn pen_buttons(held: ButtonState) -> ButtonState {
+    let mut bits = 0;
+    if held.stylus_primary() || held.secondary() {
+        bits |= ndk_bits::SECONDARY;
+    }
+    if held.stylus_secondary() || held.teriary() {
+        bits |= ndk_bits::TERTIARY;
+    }
+    ButtonState(bits)
+}
+
+/// `AMOTION_EVENT_BUTTON_*`, as `ButtonState` reads them.
+mod ndk_bits {
+    pub const SECONDARY: u32 = 1 << 1;
+    pub const TERTIARY: u32 = 1 << 2;
+}
+
+/// Deliver `event` with `pointer` as the pointer behind it.
+fn with_pointer<R>(pointer: crate::platform::android::PointerDetails, deliver: impl FnOnce() -> R) -> R {
+    POINTER.with(|p| p.set(Some(pointer)));
+    let r = deliver();
+    POINTER.with(|p| p.set(None));
+    r
+}
+
 pub(crate) use crate::cursor::{
     NoCustomCursor as PlatformCustomCursor, NoCustomCursor as PlatformCustomCursorSource,
 };
@@ -149,6 +215,9 @@ pub struct EventLoop<T: 'static> {
     // held, so a mouse is reported as one (cursor, buttons, wheel) instead of as a finger.
     modifiers: crate::keyboard::ModifiersState,
     mouse_buttons: ButtonState,
+    // SolidCraft: a pen touched down with a barrel button held: until it lifts it is reported as
+    // that button's click (a right-click for the first), as a browser reports one, not as a touch.
+    pen_button_contact: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -200,6 +269,7 @@ impl<T: 'static> EventLoop<T> {
             combining_accent: None,
             modifiers: Default::default(),
             mouse_buttons: ButtonState(0),
+            pen_button_contact: false,
         })
     }
 
@@ -391,8 +461,37 @@ impl<T: 'static> EventLoop<T> {
                 let mouse = motion_event.pointer_count() > 0
                     && motion_event.pointer_at_index(0).tool_type() == ToolType::Mouse;
                 if mouse {
-                    self.handle_mouse_event(motion_event, device_id, callback);
+                    let pointer = motion_event.pointer_at_index(0);
+                    let buttons = motion_event.button_state();
+                    with_pointer(details(&pointer, buttons, false), || {
+                        self.handle_mouse_event(motion_event, device_id, false, callback)
+                    });
                     return input_status;
+                }
+                // SolidCraft: a lone pen touching down with a barrel button held is that button's
+                // click until it lifts.
+                if motion_event.pointer_count() == 1 {
+                    let pointer = motion_event.pointer_at_index(0);
+                    let pen = matches!(pointer.tool_type(), ToolType::Stylus | ToolType::Eraser);
+                    let buttons = motion_event.button_state();
+                    let action = motion_event.action();
+                    let barrel = buttons.stylus_primary()
+                        || buttons.secondary()
+                        || buttons.stylus_secondary()
+                        || buttons.teriary();
+                    if pen && action == MotionAction::Down && barrel {
+                        self.pen_button_contact = true;
+                    }
+                    if pen && self.pen_button_contact {
+                        let lifted = matches!(action, MotionAction::Up | MotionAction::Cancel);
+                        with_pointer(details(&pointer, buttons, !lifted), || {
+                            self.handle_mouse_event(motion_event, device_id, true, callback)
+                        });
+                        if lifted {
+                            self.pen_button_contact = false;
+                        }
+                        return input_status;
+                    }
                 }
 
                 let phase = match motion_event.action() {
@@ -420,6 +519,11 @@ impl<T: 'static> EventLoop<T> {
                         };
 
                     for pointer in pointers {
+                        let contact = !matches!(
+                            phase,
+                            event::TouchPhase::Ended | event::TouchPhase::Cancelled
+                        );
+                        let about = details(&pointer, motion_event.button_state(), contact);
                         let location =
                             PhysicalPosition { x: pointer.x() as _, y: pointer.y() as _ };
                         trace!(
@@ -436,7 +540,7 @@ impl<T: 'static> EventLoop<T> {
                                 force: Some(Force::Normalized(pointer.pressure() as f64)),
                             }),
                         };
-                        callback(event, self.window_target());
+                        with_pointer(about, || callback(event, self.window_target()));
                     }
                 }
             },
@@ -519,11 +623,14 @@ impl<T: 'static> EventLoop<T> {
     }
 
     // SolidCraft: a mouse event as the cursor's position, the buttons that went down or up since
-    // the last one and the wheel, as winit reports a mouse on the desktop.
+    // the last one and the wheel, as winit reports a mouse on the desktop. `pen`: a pen touching
+    // with a barrel button held, whose buttons are the barrel's (the first the right button, the
+    // second the middle one); it leaves when it lifts.
     fn handle_mouse_event<F>(
         &mut self,
         motion_event: &MotionEvent<'_>,
         device_id: event::DeviceId,
+        pen: bool,
         callback: &mut F,
     ) where
         F: FnMut(event::Event<T>, &RootAEL),
@@ -558,8 +665,10 @@ impl<T: 'static> EventLoop<T> {
         }
         // Every button whose state changed, from the state the event carries (a cancelled
         // gesture lets go of them all).
-        let now = if action == MotionAction::Cancel {
+        let now = if action == MotionAction::Cancel || (pen && action == MotionAction::Up) {
             ButtonState(0)
+        } else if pen {
+            pen_buttons(motion_event.button_state())
         } else {
             motion_event.button_state()
         };
@@ -577,6 +686,9 @@ impl<T: 'static> EventLoop<T> {
                     if is { event::ElementState::Pressed } else { event::ElementState::Released };
                 send(event::WindowEvent::MouseInput { device_id, state, button }, self);
             }
+        }
+        if pen && matches!(action, MotionAction::Up | MotionAction::Cancel) {
+            send(event::WindowEvent::CursorLeft { device_id }, self);
         }
     }
 

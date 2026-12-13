@@ -1,6 +1,59 @@
+diff -ruN a/src/platform/android.rs b/src/platform/android.rs
+--- a/src/platform/android.rs	2026-12-14 03:24:18
++++ b/src/platform/android.rs	2026-12-14 03:24:18
+@@ -116,6 +116,49 @@
+     }
+ }
+ 
++// SolidCraft: what Android said about the pointer behind the window event being delivered, which
++// winit's `Touch` and mouse events leave out: the tool, its buttons and its angle.
++
++/// The tool a pointer event came from, as Android's `MotionEvent` names it.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum PointerTool {
++    Finger,
++    Stylus,
++    /// A pen's eraser end, or a stylus held upside down.
++    Eraser,
++    Mouse,
++    Palm,
++    Unknown,
++}
++
++/// The pointer behind a window event, from its `MotionEvent`.
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub struct PointerDetails {
++    pub tool: PointerTool,
++    /// The pointer's id, as `Touch::id` reports it.
++    pub id: u64,
++    /// The stylus's first barrel button is held (`BUTTON_STYLUS_PRIMARY`, or `BUTTON_SECONDARY`
++    /// as older pens report it).
++    pub barrel: bool,
++    /// The stylus's second barrel button is held (`BUTTON_STYLUS_SECONDARY`, or
++    /// `BUTTON_TERTIARY`).
++    pub side: bool,
++    /// The pen tip touches the screen (a hovering pen reports none).
++    pub contact: bool,
++    /// 0..=1, as Android scales it.
++    pub pressure: f32,
++    /// Radians from the screen's normal (0 upright), with the direction the pen leans
++    /// (`AXIS_ORIENTATION`, radians clockwise from the screen's up); `None` for a finger, a mouse,
++    /// or a pen that reports neither.
++    pub tilt: Option<(f32, f32)>,
++}
++
++/// The pointer behind the window event being delivered now; `None` outside a pointer event's
++/// delivery, or for an event that didn't come from a `MotionEvent`.
++pub fn pointer_details() -> Option<PointerDetails> {
++    crate::platform_impl::pointer_details()
++}
++
+ /// Additional methods on [`WindowAttributes`] that are specific to Android.
+ pub trait WindowAttributesExtAndroid {}
+ 
 diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
---- a/src/platform_impl/android/mod.rs	2026-10-20 13:48:02
-+++ b/src/platform_impl/android/mod.rs	2026-10-20 13:48:02
+--- a/src/platform_impl/android/mod.rs	2026-12-14 03:24:18
++++ b/src/platform_impl/android/mod.rs	2026-12-14 03:24:18
 @@ -6,7 +6,9 @@
  use std::sync::{mpsc, Arc, Mutex};
  use std::time::{Duration, Instant};
@@ -12,7 +65,80 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
  use android_activity::{
      AndroidApp, AndroidAppWaker, ConfigurationRef, InputStatus, MainEvent, Rect,
  };
-@@ -143,6 +145,10 @@
+@@ -27,6 +29,72 @@
+ 
+ mod keycodes;
+ 
++// SolidCraft: the pointer behind the window event being delivered (`pointer_details`), set around
++// each callback a `MotionEvent` makes.
++thread_local! {
++    static POINTER: Cell<Option<crate::platform::android::PointerDetails>> = const { Cell::new(None) };
++}
++
++pub(crate) fn pointer_details() -> Option<crate::platform::android::PointerDetails> {
++    POINTER.with(Cell::get)
++}
++
++/// What Android says about `pointer`, with the buttons `buttons` held.
++fn details(
++    pointer: &android_activity::input::Pointer<'_>,
++    buttons: ButtonState,
++    contact: bool,
++) -> crate::platform::android::PointerDetails {
++    use crate::platform::android::PointerTool;
++    let tool = match pointer.tool_type() {
++        ToolType::Finger => PointerTool::Finger,
++        ToolType::Stylus => PointerTool::Stylus,
++        ToolType::Eraser => PointerTool::Eraser,
++        ToolType::Mouse => PointerTool::Mouse,
++        ToolType::Palm => PointerTool::Palm,
++        _ => PointerTool::Unknown,
++    };
++    let pen = matches!(tool, PointerTool::Stylus | PointerTool::Eraser);
++    let (tilt, orientation) =
++        (pointer.axis_value(Axis::Tilt), pointer.axis_value(Axis::Orientation));
++    crate::platform::android::PointerDetails {
++        tool,
++        id: pointer.pointer_id() as u64,
++        barrel: pen && (buttons.stylus_primary() || buttons.secondary()),
++        side: pen && (buttons.stylus_secondary() || buttons.teriary()),
++        contact,
++        pressure: pointer.pressure(),
++        // A pen without tilt reports both as 0: that is no reading.
++        tilt: (pen && (tilt != 0.0 || orientation != 0.0)).then_some((tilt, orientation)),
++    }
++}
++
++/// A pen's barrel buttons as mouse buttons: the first the right button, the second the middle.
++fn pen_buttons(held: ButtonState) -> ButtonState {
++    let mut bits = 0;
++    if held.stylus_primary() || held.secondary() {
++        bits |= ndk_bits::SECONDARY;
++    }
++    if held.stylus_secondary() || held.teriary() {
++        bits |= ndk_bits::TERTIARY;
++    }
++    ButtonState(bits)
++}
++
++/// `AMOTION_EVENT_BUTTON_*`, as `ButtonState` reads them.
++mod ndk_bits {
++    pub const SECONDARY: u32 = 1 << 1;
++    pub const TERTIARY: u32 = 1 << 2;
++}
++
++/// Deliver `event` with `pointer` as the pointer behind it.
++fn with_pointer<R>(pointer: crate::platform::android::PointerDetails, deliver: impl FnOnce() -> R) -> R {
++    POINTER.with(|p| p.set(Some(pointer)));
++    let r = deliver();
++    POINTER.with(|p| p.set(None));
++    r
++}
++
+ pub(crate) use crate::cursor::{
+     NoCustomCursor as PlatformCustomCursor, NoCustomCursor as PlatformCustomCursorSource,
+ };
+@@ -143,6 +211,13 @@
      cause: StartCause,
      ignore_volume_keys: bool,
      combining_accent: Option<char>,
@@ -20,19 +146,23 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +    // held, so a mouse is reported as one (cursor, buttons, wheel) instead of as a finger.
 +    modifiers: crate::keyboard::ModifiersState,
 +    mouse_buttons: ButtonState,
++    // SolidCraft: a pen touched down with a barrel button held: until it lifts it is reported as
++    // that button's click (a right-click for the first), as a browser reports one, not as a touch.
++    pen_button_contact: bool,
  }
  
  #[derive(Debug, Clone, PartialEq)]
-@@ -192,6 +198,8 @@
+@@ -192,6 +267,9 @@
              cause: StartCause::Init,
              ignore_volume_keys: attributes.ignore_volume_keys,
              combining_accent: None,
 +            modifiers: Default::default(),
 +            mouse_buttons: ButtonState(0),
++            pen_button_contact: false,
          })
      }
  
-@@ -376,6 +384,16 @@
+@@ -376,6 +454,45 @@
              InputEvent::MotionEvent(motion_event) => {
                  let window_id = window::WindowId(WindowId);
                  let device_id = event::DeviceId(DeviceId(motion_event.device_id()));
@@ -43,13 +173,60 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +                let mouse = motion_event.pointer_count() > 0
 +                    && motion_event.pointer_at_index(0).tool_type() == ToolType::Mouse;
 +                if mouse {
-+                    self.handle_mouse_event(motion_event, device_id, callback);
++                    let pointer = motion_event.pointer_at_index(0);
++                    let buttons = motion_event.button_state();
++                    with_pointer(details(&pointer, buttons, false), || {
++                        self.handle_mouse_event(motion_event, device_id, false, callback)
++                    });
 +                    return input_status;
++                }
++                // SolidCraft: a lone pen touching down with a barrel button held is that button's
++                // click until it lifts.
++                if motion_event.pointer_count() == 1 {
++                    let pointer = motion_event.pointer_at_index(0);
++                    let pen = matches!(pointer.tool_type(), ToolType::Stylus | ToolType::Eraser);
++                    let buttons = motion_event.button_state();
++                    let action = motion_event.action();
++                    let barrel = buttons.stylus_primary()
++                        || buttons.secondary()
++                        || buttons.stylus_secondary()
++                        || buttons.teriary();
++                    if pen && action == MotionAction::Down && barrel {
++                        self.pen_button_contact = true;
++                    }
++                    if pen && self.pen_button_contact {
++                        let lifted = matches!(action, MotionAction::Up | MotionAction::Cancel);
++                        with_pointer(details(&pointer, buttons, !lifted), || {
++                            self.handle_mouse_event(motion_event, device_id, true, callback)
++                        });
++                        if lifted {
++                            self.pen_button_contact = false;
++                        }
++                        return input_status;
++                    }
 +                }
  
                  let phase = match motion_event.action() {
                      MotionAction::Down | MotionAction::PointerDown => {
-@@ -423,6 +441,9 @@
+@@ -402,6 +519,11 @@
+                         };
+ 
+                     for pointer in pointers {
++                        let contact = !matches!(
++                            phase,
++                            event::TouchPhase::Ended | event::TouchPhase::Cancelled
++                        );
++                        let about = details(&pointer, motion_event.button_state(), contact);
+                         let location =
+                             PhysicalPosition { x: pointer.x() as _, y: pointer.y() as _ };
+                         trace!(
+@@ -418,11 +540,14 @@
+                                 force: Some(Force::Normalized(pointer.pressure() as f64)),
+                             }),
+                         };
+-                        callback(event, self.window_target());
++                        with_pointer(about, || callback(event, self.window_target()));
+                     }
                  }
              },
              InputEvent::KeyEvent(key) => {
@@ -59,7 +236,7 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
                  match key.key_code() {
                      // Flag keys related to volume as unhandled. While winit does not have a way for
                      // applications to configure what keys to flag as handled,
-@@ -481,6 +502,84 @@
+@@ -481,6 +606,92 @@
          input_status
      }
  
@@ -80,11 +257,14 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +    }
 +
 +    // SolidCraft: a mouse event as the cursor's position, the buttons that went down or up since
-+    // the last one and the wheel, as winit reports a mouse on the desktop.
++    // the last one and the wheel, as winit reports a mouse on the desktop. `pen`: a pen touching
++    // with a barrel button held, whose buttons are the barrel's (the first the right button, the
++    // second the middle one); it leaves when it lifts.
 +    fn handle_mouse_event<F>(
 +        &mut self,
 +        motion_event: &MotionEvent<'_>,
 +        device_id: event::DeviceId,
++        pen: bool,
 +        callback: &mut F,
 +    ) where
 +        F: FnMut(event::Event<T>, &RootAEL),
@@ -119,8 +299,10 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +        }
 +        // Every button whose state changed, from the state the event carries (a cancelled
 +        // gesture lets go of them all).
-+        let now = if action == MotionAction::Cancel {
++        let now = if action == MotionAction::Cancel || (pen && action == MotionAction::Up) {
 +            ButtonState(0)
++        } else if pen {
++            pen_buttons(motion_event.button_state())
 +        } else {
 +            motion_event.button_state()
 +        };
@@ -139,12 +321,15 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +                send(event::WindowEvent::MouseInput { device_id, state, button }, self);
 +            }
 +        }
++        if pen && matches!(action, MotionAction::Up | MotionAction::Cancel) {
++            send(event::WindowEvent::CursorLeft { device_id }, self);
++        }
 +    }
 +
      pub fn run<F>(mut self, event_handler: F) -> Result<(), EventLoopError>
      where
          F: FnMut(event::Event<T>, &event_loop::ActiveEventLoop),
-@@ -1138,4 +1237,15 @@
+@@ -1138,4 +1349,15 @@
      pub fn monitor(&self) -> MonitorHandle {
          self.monitor.clone()
      }

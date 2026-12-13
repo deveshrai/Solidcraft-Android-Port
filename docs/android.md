@@ -185,8 +185,9 @@ next start. Only files inside the folder are ever linked; names from providers a
 eframe gets its window and input from winit. winit 0.30's Android backend reported every motion
 event as a touch and never reported modifier keys, so a mouse acted as a finger (no hover, no
 right or middle button, no wheel) and Ctrl/Shift/Alt shortcuts never matched.
-`vendor/winit` is winit 0.30.13 with a patch to `src/platform_impl/android/mod.rs` only (the
-other platforms are untouched); the same patch is kept on its own in
+`vendor/winit` is winit 0.30.13 with a patch to its Android files only,
+`src/platform_impl/android/mod.rs` and `src/platform/android.rs` (the other platforms are
+untouched); the same patch is kept on its own in
 `apps/solidcraft-android/patches/winit-android-input.patch` to re-apply to a newer winit:
 
 - A motion event whose pointer is a mouse (tool type mouse, which includes a touchpad driving
@@ -197,8 +198,33 @@ other platforms are untouched); the same patch is kept on its own in
 - Key and motion events report `ModifiersChanged` from their meta state when Shift, Ctrl, Alt
   or Meta changed, before the event they modify.
 
+- While it delivers a motion event's window events, winit tells which pointer is behind them
+  (`winit::platform::android::pointer_details`): the tool (finger, stylus, eraser, mouse), the
+  pointer's id, the stylus's barrel buttons, whether it touches, its pressure and its tilt. winit's
+  own `Touch` has none of that.
+- A lone stylus that touches down with a barrel button held is reported until it lifts as that
+  button's click where the pen is (the first button the right one, the second the middle one),
+  then `CursorLeft`, as a browser reports one, not as a touch.
+
 With that, a mouse and keyboard reach egui exactly as on the desktop, and everything else (the
 navigation presets, selection, menus, shortcuts) is the shared code, unchanged.
+
+### Pens: upstream's input stream
+
+Upstream keeps a raw pointer stream beside egui's events, with each pointer's source (mouse, pen,
+eraser, touch; `docs/input-sources.md`), and its pen handling reads it: what each pen button does
+(Settings › Pen; a pen with one barrel button right-clicks with it until another job is set), the
+pen wheel a pen's right-click opens, and a pen's taps and strokes. The web app fills it from the
+browser's pointer events. The Android app fills it in `src/pointers.rs` from every window event
+(`App::repaint_on_window_event`) and winit's `pointer_details`, as the desktop's
+`winit_pointers.rs` does, and hands it over before each frame (`raw_input_hook_with_input`):
+
+- a stylus is a pen, its eraser end the eraser, with the tip's contact, the barrel buttons (the
+  web's right and middle bits), the pressure while it touches, and its angle where the pen
+  reports one (altitude from Android's tilt, azimuth from its orientation);
+- the pen's touches are named a pen's, so with a tool or a dialog open the pen draws and picks
+  and doesn't turn the view; with nothing open it still orbits as a finger does;
+- fingers and the mouse are what they were.
 
 ### Touch: `navigation::handle`
 

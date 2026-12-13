@@ -116,6 +116,49 @@ impl ActiveEventLoopExtAndroid for ActiveEventLoop {
     }
 }
 
+// SolidCraft: what Android said about the pointer behind the window event being delivered, which
+// winit's `Touch` and mouse events leave out: the tool, its buttons and its angle.
+
+/// The tool a pointer event came from, as Android's `MotionEvent` names it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PointerTool {
+    Finger,
+    Stylus,
+    /// A pen's eraser end, or a stylus held upside down.
+    Eraser,
+    Mouse,
+    Palm,
+    Unknown,
+}
+
+/// The pointer behind a window event, from its `MotionEvent`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PointerDetails {
+    pub tool: PointerTool,
+    /// The pointer's id, as `Touch::id` reports it.
+    pub id: u64,
+    /// The stylus's first barrel button is held (`BUTTON_STYLUS_PRIMARY`, or `BUTTON_SECONDARY`
+    /// as older pens report it).
+    pub barrel: bool,
+    /// The stylus's second barrel button is held (`BUTTON_STYLUS_SECONDARY`, or
+    /// `BUTTON_TERTIARY`).
+    pub side: bool,
+    /// The pen tip touches the screen (a hovering pen reports none).
+    pub contact: bool,
+    /// 0..=1, as Android scales it.
+    pub pressure: f32,
+    /// Radians from the screen's normal (0 upright), with the direction the pen leans
+    /// (`AXIS_ORIENTATION`, radians clockwise from the screen's up); `None` for a finger, a mouse,
+    /// or a pen that reports neither.
+    pub tilt: Option<(f32, f32)>,
+}
+
+/// The pointer behind the window event being delivered now; `None` outside a pointer event's
+/// delivery, or for an event that didn't come from a `MotionEvent`.
+pub fn pointer_details() -> Option<PointerDetails> {
+    crate::platform_impl::pointer_details()
+}
+
 /// Additional methods on [`WindowAttributes`] that are specific to Android.
 pub trait WindowAttributesExtAndroid {}
 
