@@ -212,12 +212,12 @@ navigation presets, selection, menus, shortcuts) is the shared code, unchanged.
 ### Pens: upstream's input stream
 
 Upstream keeps a raw pointer stream beside egui's events, with each pointer's source (mouse, pen,
-eraser, touch; `docs/input-sources.md`), and its pen handling reads it: what each pen button does
-(Settings › Pen; a pen with one barrel button right-clicks with it until another job is set), the
-pen wheel a pen's right-click opens, and a pen's taps and strokes. The web app fills it from the
-browser's pointer events. The Android app fills it in `src/pointers.rs` from every window event
+eraser, touch; `docs/input-sources.md`), and its pen handling reads it: the pen wheel a pen's
+right-click opens, and a pen's taps and strokes. The web app fills it from the browser's pointer
+events. The Android app fills it in `src/pointers.rs` from every window event
 (`App::repaint_on_window_event`) and winit's `pointer_details`, as the desktop's
-`winit_pointers.rs` does, and hands it over before each frame (`raw_input_hook_with_input`):
+`winit_pointers.rs` does, and hands it over before each frame with the desktop's hook
+(`raw_input_hook_with_pointers`):
 
 - a stylus is a pen, its eraser end the eraser, with the tip's contact, the barrel buttons (the
   web's right and middle bits), the pressure while it touches, and its angle where the pen
@@ -225,6 +225,12 @@ browser's pointer events. The Android app fills it in `src/pointers.rs` from eve
 - the pen's touches are named a pen's, so with a tool or a dialog open the pen draws and picks
   and doesn't turn the view; with nothing open it still orbits as a finger does;
 - fingers and the mouse are what they were.
+
+Not the web's hook (`raw_input_hook_with_input`): it takes a pen's touches out of egui's input,
+since a browser sends the pen as a mouse too, and on Android those touches are all egui has of
+the pen, so a pen would box-select where it turns the view now. The web's hook is also where
+Settings › Pen's button jobs apply, so on Android a pen's buttons do what winit makes of them:
+the first barrel button right-clicks, the second middle-clicks.
 
 ### Touch: `navigation::handle`
 
