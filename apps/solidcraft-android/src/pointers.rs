@@ -108,7 +108,8 @@ pub struct AndroidPointers {
     buttons: u16,
     /// The touches down now, first first: the first is the primary one.
     touches: Vec<u64>,
-    /// Whether the cursor is a pen hovering, with no button held.
+    /// Whether the cursor is a pen above the screen, its button held or not: a click of the button
+    /// trembles too, and egui counts it a click only while it stays within a few points.
     pen_hovering: bool,
     /// Where egui's pointer was last let move to while the pen hovers.
     hover_anchor: Option<Pos2>,
@@ -176,7 +177,7 @@ impl AndroidPointers {
             WindowEvent::CursorMoved { position, .. } => {
                 let Some(pos) = points(position.x, position.y, pixels_per_point) else { return };
                 self.cursor = Some(pos);
-                self.pen_hovering = pen.is_some_and(|(d, _)| !d.contact) && self.buttons == 0;
+                self.pen_hovering = pen.is_some_and(|(d, _)| !d.contact);
                 self.frame.push(pointer(Phase::Move, pos, self.buttons, None));
             }
             WindowEvent::CursorEntered { .. } => {
@@ -193,7 +194,7 @@ impl AndroidPointers {
             WindowEvent::MouseInput { state, button, .. } => {
                 let bits = button_bits(*button);
                 let pressed = *state == ElementState::Pressed;
-                self.pen_hovering = false;
+                self.pen_hovering = pen.is_some_and(|(d, _)| !d.contact);
                 if let Some((bit, _)) = bits {
                     if pressed {
                         self.buttons |= bit;
@@ -401,6 +402,15 @@ mod tests {
         p.note(&moved(46.0, 20.0), hovering, 1.0);
         assert!(kept(&mut p, [46.0, 20.0]), "a real move");
         assert_eq!(p.take().events.len(), 4, "the stream has every move");
+        // Its button clicked while it hovers: the tremble during the click stays out too, so the
+        // click stays a click and not a short right-drag.
+        let barrel = Some(pen(9, false, true));
+        let right = |state| WindowEvent::MouseInput { device_id: DeviceId::dummy(), state, button: MouseButton::Right };
+        p.note(&right(ElementState::Pressed), barrel, 1.0);
+        p.note(&moved(48.0, 21.5), barrel, 1.0);
+        assert!(!kept(&mut p, [48.0, 21.5]), "a tremble with the button held");
+        p.note(&right(ElementState::Released), hovering, 1.0);
+        p.take();
         // The pen touches: its moves go through, and the next hover starts afresh.
         p.note(&touch(9, TouchPhase::Started, 46.0), Some(pen(9, true, false)), 1.0);
         assert!(kept(&mut p, [47.0, 20.0]));
