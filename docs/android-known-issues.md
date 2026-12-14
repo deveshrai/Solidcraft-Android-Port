@@ -66,8 +66,10 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 - **Each modelled thread in a part takes longer than the one before**, since upstream 0.60.1: the
   cassette's five tapped holes take 5.8, 10.6, 15.3, 19.6 and 23.3 s on a Pixel 9 (0.59.0a: 4 to
   4.8 s each), and the whole cassette 163 s against 108 s
-  ([the test](android-0630a-test.md#6-threads-one-after-another)). The threads still build; to be
-  reported upstream.
+  ([the test](android-0630a-test.md#6-threads-one-after-another)). Upstream's own Mac app has it from
+  0.60.1 to 0.64.0; reported in upstream
+  [#27064](https://github.com/tangency-labs/solidcraft/issues/27064#issuecomment-7691606216). The
+  threads still build.
 
 - On this port's build Mac, 15 tests fail on a clean upstream 0.24.0 checkout exactly as on the port,
   so they are left to upstream. The app is unaffected.

@@ -117,15 +117,31 @@ and TechSquidTV's Extrusions 0.3.0) were copied to the agent folder for the run 
 
 ## 6. Threads one after another
 
-Since upstream 0.60.1, each modelled thread in a part takes longer than the one before: the
-cassette's five tapped holes take 5.8, 10.6, 15.3, 19.6 and 23.3 s on the Pixel 9 (0.60.1a: 3.8,
-8.3, 13.0, 17.4, 21.6 s; 0.59.0a: 4 to 4.8 s each). On the Mac, upstream 0.63.0's CLI makes the
-same five threads in a plate in 0.5, 1.1, 1.5, 1.9 and 2.4 s (0.60.1: 1.0 to 6.9 s), and rebuilds
-the whole cassette in 11 s (0.60.1: 30 s); the time grows with each thread there too. The time is
-in solidcore's face offsetting (`smlib_offset_faces`), and it grew with upstream's
+Since upstream 0.60.1, each modelled thread in a part adds more time over the one before than it
+did: the cassette's five tapped holes take 5.8, 10.6, 15.3, 19.6 and 23.3 s on the Pixel 9
+(0.60.1a: 3.8, 8.3, 13.0, 17.4, 21.6 s; 0.59.0a: 4 to 4.8 s each).
+
+Five modelled M2 threads in a plate, each in seconds, over MCP, once warm (the second and third of
+three runs, each in a new design):
+
+| Build | Threads 1–5 | All five |
+|---|---|---|
+| Port 0.58.2a, Galaxy Z Fold (Snapdragon) | 0.68, 1.00, 1.20, 1.40, 1.58 | 5.9 s |
+| Port 0.59.0a, the same | 0.64, 0.91, 1.11, 1.36, 1.59 | 5.6 s |
+| Port 0.60.0a, the same | 0.75, 1.02, 1.27, 1.47, 1.68 | 6.2 s |
+| Port 0.63.0a, the same | 0.63, 1.28, 2.02, 2.92, 4.01 | 10.9 s |
+| Upstream's Mac app 0.60.0 (downloaded, an M2) | 0.40, 0.55, 0.67, 0.79, 0.93 | 3.3 s |
+| Upstream's Mac app 0.60.1 | 0.41, 0.80, 1.14, 1.49, 1.84 | 5.7 s |
+| Upstream's Mac app 0.61.0, 0.62.0, 0.63.0, 0.64.0 | 0.41, 0.79, 1.12, 1.47, 1.80 | 5.6 s |
+
+Upstream's own app has it from 0.60.1, by the same ratio as the phone, so it's upstream's, not the
+port's. Upstream's command-line tool shows less of it (five threads: 0.60.0 6.7 s, 0.60.1 8.2 s,
+0.63.0 6.9 s). Among 0.60.1's changes is
 [#29739](https://github.com/tangency-labs/solidcraft/pull/29739) ("shell and offset edge mates
-intersect their surfaces on the kept workers"); without it, 0.60.1 rebuilt the cassette on the Mac
-faster than 0.60.0. In [known issues](android-known-issues.md).
+intersect their surfaces on the kept workers"), and the cassette's profile has most of its time in
+solidcore's face offsetting (`smlib_offset_faces`). Upstream tracks modelled threads that slow
+each other in [#27064](https://github.com/tangency-labs/solidcraft/issues/27064). In
+[known issues](android-known-issues.md).
 
 ## 7. Not tested
 
