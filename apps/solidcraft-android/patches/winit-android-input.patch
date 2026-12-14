@@ -1,6 +1,5 @@
-diff -ruN a/src/platform/android.rs b/src/platform/android.rs
 --- a/src/platform/android.rs	2026-12-14 03:24:18
-+++ b/src/platform/android.rs	2026-12-14 03:24:18
++++ b/src/platform/android.rs	2026-12-14 14:45:22
 @@ -116,6 +116,49 @@
      }
  }
@@ -51,9 +50,8 @@ diff -ruN a/src/platform/android.rs b/src/platform/android.rs
  /// Additional methods on [`WindowAttributes`] that are specific to Android.
  pub trait WindowAttributesExtAndroid {}
  
-diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 --- a/src/platform_impl/android/mod.rs	2026-12-14 03:24:18
-+++ b/src/platform_impl/android/mod.rs	2026-12-14 03:24:18
++++ b/src/platform_impl/android/mod.rs	2026-12-14 14:45:22
 @@ -6,7 +6,9 @@
  use std::sync::{mpsc, Arc, Mutex};
  use std::time::{Duration, Instant};
@@ -138,7 +136,7 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
  pub(crate) use crate::cursor::{
      NoCustomCursor as PlatformCustomCursor, NoCustomCursor as PlatformCustomCursorSource,
  };
-@@ -143,6 +211,13 @@
+@@ -143,6 +211,16 @@
      cause: StartCause,
      ignore_volume_keys: bool,
      combining_accent: Option<char>,
@@ -149,20 +147,24 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +    // SolidCraft: a pen touched down with a barrel button held: until it lifts it is reported as
 +    // that button's click (a right-click for the first), as a browser reports one, not as a touch.
 +    pen_button_contact: bool,
++    // SolidCraft: a pen hovering with a barrel button held: until the button is let go (or the pen
++    // goes out of range) it is reported as that button's click at the pointer.
++    pen_button_hover: bool,
  }
  
  #[derive(Debug, Clone, PartialEq)]
-@@ -192,6 +267,9 @@
+@@ -192,6 +270,10 @@
              cause: StartCause::Init,
              ignore_volume_keys: attributes.ignore_volume_keys,
              combining_accent: None,
 +            modifiers: Default::default(),
 +            mouse_buttons: ButtonState(0),
 +            pen_button_contact: false,
++            pen_button_hover: false,
          })
      }
  
-@@ -376,6 +454,45 @@
+@@ -376,6 +458,65 @@
              InputEvent::MotionEvent(motion_event) => {
                  let window_id = window::WindowId(WindowId);
                  let device_id = event::DeviceId(DeviceId(motion_event.device_id()));
@@ -194,6 +196,26 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +                    if pen && action == MotionAction::Down && barrel {
 +                        self.pen_button_contact = true;
 +                    }
++                    // SolidCraft: a barrel button clicked with the pen hovering is that button's
++                    // click at the pointer, from the press until it is let go.
++                    let hover = matches!(
++                        action,
++                        MotionAction::HoverEnter
++                            | MotionAction::HoverMove
++                            | MotionAction::HoverExit
++                            | MotionAction::ButtonPress
++                            | MotionAction::ButtonRelease
++                    );
++                    if pen && hover && !self.pen_button_contact && (barrel || self.pen_button_hover) {
++                        self.pen_button_hover = barrel && action != MotionAction::HoverExit;
++                        with_pointer(details(&pointer, buttons, false), || {
++                            self.handle_mouse_event(motion_event, device_id, true, callback)
++                        });
++                        return input_status;
++                    }
++                    if pen && action == MotionAction::Down {
++                        self.pen_button_hover = false;
++                    }
 +                    if pen && self.pen_button_contact {
 +                        let lifted = matches!(action, MotionAction::Up | MotionAction::Cancel);
 +                        with_pointer(details(&pointer, buttons, !lifted), || {
@@ -208,7 +230,7 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
  
                  let phase = match motion_event.action() {
                      MotionAction::Down | MotionAction::PointerDown => {
-@@ -402,6 +519,11 @@
+@@ -402,6 +543,11 @@
                          };
  
                      for pointer in pointers {
@@ -220,7 +242,7 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
                          let location =
                              PhysicalPosition { x: pointer.x() as _, y: pointer.y() as _ };
                          trace!(
-@@ -418,11 +540,14 @@
+@@ -418,11 +564,14 @@
                                  force: Some(Force::Normalized(pointer.pressure() as f64)),
                              }),
                          };
@@ -236,7 +258,7 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
                  match key.key_code() {
                      // Flag keys related to volume as unhandled. While winit does not have a way for
                      // applications to configure what keys to flag as handled,
-@@ -481,6 +606,92 @@
+@@ -481,6 +630,97 @@
          input_status
      }
  
@@ -277,7 +299,7 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +            callback(event::Event::WindowEvent { window_id, event }, this.window_target())
 +        };
 +        match action {
-+            MotionAction::HoverExit => {
++            MotionAction::HoverExit if !pen => {
 +                send(event::WindowEvent::CursorLeft { device_id }, self);
 +                return;
 +            },
@@ -299,7 +321,9 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +        }
 +        // Every button whose state changed, from the state the event carries (a cancelled
 +        // gesture lets go of them all).
-+        let now = if action == MotionAction::Cancel || (pen && action == MotionAction::Up) {
++        let now = if action == MotionAction::Cancel
++            || (pen && matches!(action, MotionAction::Up | MotionAction::HoverExit))
++        {
 +            ButtonState(0)
 +        } else if pen {
 +            pen_buttons(motion_event.button_state())
@@ -321,7 +345,10 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +                send(event::WindowEvent::MouseInput { device_id, state, button }, self);
 +            }
 +        }
-+        if pen && matches!(action, MotionAction::Up | MotionAction::Cancel) {
++        // A pen leaves when it lifts, and when its hover click is let go: it is a pointer only
++        // while a barrel button makes it one.
++        let let_go = now.0 == 0 && !matches!(action, MotionAction::Down | MotionAction::Move);
++        if pen && let_go {
 +            send(event::WindowEvent::CursorLeft { device_id }, self);
 +        }
 +    }
@@ -329,11 +356,10 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
      pub fn run<F>(mut self, event_handler: F) -> Result<(), EventLoopError>
      where
          F: FnMut(event::Event<T>, &event_loop::ActiveEventLoop),
-@@ -1138,4 +1349,15 @@
-     pub fn monitor(&self) -> MonitorHandle {
+@@ -1139,3 +1379,14 @@
          self.monitor.clone()
      }
-+}
+ }
 +
 +// SolidCraft: the modifier keys an Android meta state holds.
 +fn modifiers_from_meta(meta: MetaState) -> crate::keyboard::ModifiersState {
@@ -344,4 +370,4 @@ diff -ruN a/src/platform_impl/android/mod.rs b/src/platform_impl/android/mod.rs
 +    m.set(ModifiersState::ALT, meta.alt_on());
 +    m.set(ModifiersState::SUPER, meta.meta_on());
 +    m
- }
++}

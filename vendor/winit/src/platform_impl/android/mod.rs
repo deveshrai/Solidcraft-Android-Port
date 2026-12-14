@@ -218,6 +218,9 @@ pub struct EventLoop<T: 'static> {
     // SolidCraft: a pen touched down with a barrel button held: until it lifts it is reported as
     // that button's click (a right-click for the first), as a browser reports one, not as a touch.
     pen_button_contact: bool,
+    // SolidCraft: a pen hovering with a barrel button held: until the button is let go (or the pen
+    // goes out of range) it is reported as that button's click at the pointer.
+    pen_button_hover: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -270,6 +273,7 @@ impl<T: 'static> EventLoop<T> {
             modifiers: Default::default(),
             mouse_buttons: ButtonState(0),
             pen_button_contact: false,
+            pen_button_hover: false,
         })
     }
 
@@ -482,6 +486,26 @@ impl<T: 'static> EventLoop<T> {
                     if pen && action == MotionAction::Down && barrel {
                         self.pen_button_contact = true;
                     }
+                    // SolidCraft: a barrel button clicked with the pen hovering is that button's
+                    // click at the pointer, from the press until it is let go.
+                    let hover = matches!(
+                        action,
+                        MotionAction::HoverEnter
+                            | MotionAction::HoverMove
+                            | MotionAction::HoverExit
+                            | MotionAction::ButtonPress
+                            | MotionAction::ButtonRelease
+                    );
+                    if pen && hover && !self.pen_button_contact && (barrel || self.pen_button_hover) {
+                        self.pen_button_hover = barrel && action != MotionAction::HoverExit;
+                        with_pointer(details(&pointer, buttons, false), || {
+                            self.handle_mouse_event(motion_event, device_id, true, callback)
+                        });
+                        return input_status;
+                    }
+                    if pen && action == MotionAction::Down {
+                        self.pen_button_hover = false;
+                    }
                     if pen && self.pen_button_contact {
                         let lifted = matches!(action, MotionAction::Up | MotionAction::Cancel);
                         with_pointer(details(&pointer, buttons, !lifted), || {
@@ -643,7 +667,7 @@ impl<T: 'static> EventLoop<T> {
             callback(event::Event::WindowEvent { window_id, event }, this.window_target())
         };
         match action {
-            MotionAction::HoverExit => {
+            MotionAction::HoverExit if !pen => {
                 send(event::WindowEvent::CursorLeft { device_id }, self);
                 return;
             },
@@ -665,7 +689,9 @@ impl<T: 'static> EventLoop<T> {
         }
         // Every button whose state changed, from the state the event carries (a cancelled
         // gesture lets go of them all).
-        let now = if action == MotionAction::Cancel || (pen && action == MotionAction::Up) {
+        let now = if action == MotionAction::Cancel
+            || (pen && matches!(action, MotionAction::Up | MotionAction::HoverExit))
+        {
             ButtonState(0)
         } else if pen {
             pen_buttons(motion_event.button_state())
@@ -687,7 +713,10 @@ impl<T: 'static> EventLoop<T> {
                 send(event::WindowEvent::MouseInput { device_id, state, button }, self);
             }
         }
-        if pen && matches!(action, MotionAction::Up | MotionAction::Cancel) {
+        // A pen leaves when it lifts, and when its hover click is let go: it is a pointer only
+        // while a barrel button makes it one.
+        let let_go = now.0 == 0 && !matches!(action, MotionAction::Down | MotionAction::Move);
+        if pen && let_go {
             send(event::WindowEvent::CursorLeft { device_id }, self);
         }
     }

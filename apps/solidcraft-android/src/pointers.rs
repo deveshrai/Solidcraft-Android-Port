@@ -301,6 +301,25 @@ mod tests {
         assert_eq!(phases, vec![(Phase::Move, 0, None), (Phase::Down, 2, Some(2)), (Phase::Up, 0, Some(2)), (Phase::Leave, 0, None)]);
     }
 
+    /// A barrel button clicked with the pen hovering comes as a right-click too (the patched
+    /// winit): the pen's, with the barrel's bit and no tip or pressure, and it leaves when let go.
+    #[test]
+    fn a_barrel_click_while_hovering_is_the_pens_right_click() {
+        let mut p = AndroidPointers::default();
+        let held = Some(pen(7, false, true));
+        p.note(&WindowEvent::CursorEntered { device_id: DeviceId::dummy() }, held, 2.0);
+        p.note(&WindowEvent::CursorMoved { device_id: DeviceId::dummy(), position: PhysicalPosition::new(100.0, 60.0) }, held, 2.0);
+        p.note(&WindowEvent::MouseInput { device_id: DeviceId::dummy(), state: ElementState::Pressed, button: MouseButton::Right }, held, 2.0);
+        let let_go = Some(pen(7, false, false));
+        p.note(&WindowEvent::MouseInput { device_id: DeviceId::dummy(), state: ElementState::Released, button: MouseButton::Right }, let_go, 2.0);
+        p.note(&WindowEvent::CursorLeft { device_id: DeviceId::dummy() }, let_go, 2.0);
+        let f = p.take();
+        assert!(f.events.iter().all(|e| e.source == Source::Pen && e.id == 7 && e.sample.pressure.is_none()));
+        let down: Vec<_> = f.events.iter().filter(|e| e.phase == Phase::Down).map(|e| (e.buttons, e.button)).collect();
+        assert_eq!(down, vec![(2, Some(2))], "the barrel alone, no tip");
+        assert_eq!(f.events.last().map(|e| (e.phase, e.buttons)), Some((Phase::Leave, 0)));
+    }
+
     /// The eraser end is the eraser, its contact the eraser bit; a mouse stays the mouse.
     #[test]
     fn the_eraser_and_the_mouse() {
