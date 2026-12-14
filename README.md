@@ -10,14 +10,14 @@ any Android device, on HP and Dell XPS Googlebooks.*
 
 **This is SolidCraft for Android and Googlebook OS.** It is upstream
 [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft), kept up to date with every
-upstream release (now **0.63.0**), as an app for Android phones, tablets and foldables, Samsung DeX,
+upstream release (now **0.64.0**), as an app for Android phones, tablets and foldables, Samsung DeX,
 and Googlebooks, Google's laptops whose Googlebook OS is Android-based. Current release:
-**0.63.0a** ([APKs](https://github.com/deveshrai/Solidcraft-Android-Port/releases/latest): arm64 for
+**0.64.0a** ([APKs](https://github.com/deveshrai/Solidcraft-Android-Port/releases/latest): arm64 for
 phones, tablets and Snapdragon Googlebooks; x86_64 for Intel Googlebooks).
 
 | Added in this port | What it gives you | Guide |
 |---|---|---|
-| **Touch** | One finger orbits (in a sketch it draws the selection box), two pan, a pinch zooms, and a **crosshair** picks small edges and faces by finger; dialog arrows and long menus follow a finger; a pen's barrel button right-clicks | [Using it](docs/android-touch.md) |
+| **Touch** | One finger orbits (in a sketch it draws the selection box), two pan, a pinch zooms, and a **crosshair** picks small edges and faces by finger; dialog arrows and long menus follow a finger; a pen hovers as a mouse does, and its barrel button right-clicks | [Using it](docs/android-touch.md) |
 | **Desktop windows** | In Samsung DeX and on Googlebook OS the app runs in a window, with a mouse, trackpad and keyboard as on a computer | [Using it](docs/android-touch.md#mouse-and-keyboard) |
 | **Files** | Open, save, import and export through Android's picker: device, SD card, Google Drive | [Files](docs/android-touch.md#files) |
 | **MCP server on the network** | One switch in Settings: Claude Code in Termux on the device, or on a computer on the same Wi-Fi, models in the app while you watch | [MCP server](docs/android-mcp.md) |
@@ -26,7 +26,12 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
-**New in 0.63.0a:** upstream's 0.60.1 to 0.63.0, with parts lists in drawings, fast big
+**New in 0.64.0a:** upstream's 0.64.0, with center lines in drawings, welds over gaps and holes,
+and Onshape assemblies placed from STEP; a pen above the screen highlights and shows tooltips, and
+its button clicks there without touching, also for the OPPO pen, which sends its button as a key
+([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12)); tested on a Galaxy Z Fold
+([the test](docs/android-0640a-test.md)).
+**In 0.63.0a:** upstream's 0.60.1 to 0.63.0, with parts lists in drawings, fast big
 assemblies and fillets that keep the edge; a pen is a pen, and its barrel button opens the view's
 menu or the pen wheel, so a pen alone can delete ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12));
 tested with a Galaxy Tab's S Pen and a virtual pen on a Pixel 9 ([the test](docs/android-0630a-test.md)).

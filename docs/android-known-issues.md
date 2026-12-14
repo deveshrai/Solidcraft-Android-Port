@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.63.0a** (upstream's 0.63.0). Next:
-**0.63.0b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.64.0a** (upstream's 0.64.0). Next:
+**0.64.0b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -21,7 +21,7 @@ doesn't, and the reverse.
 | Issue | Seen on | Work-around today | Plan |
 |---|---|---|---|
 | **In a Samsung DeX window the mouse pointer can be off from what it points at** ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9), [#10](https://github.com/deveshrai/Solidcraft-Android-Port/issues/10)); maximized, it lines up. Not reproduced yet: on a Galaxy Tab S12 in DeX (0.53.0a) and a Galaxy Z Fold with DeX on a TV (0.53.0a and 0.57.0a), a mouse swept over a button lands within about 1.5 px as the window opens, moves, resizes and is maximized and restored, and on 0.53.0a points clicked in a sketch land within 1 px ([the test](android-0570a-test.md#3-on-a-galaxy-z-fold-in-dex)). | Samsung DeX, 0.51.0a (reported; a Galaxy Tab S7+ in #10) | Maximize the window | Find the device, One UI version or display scaling it needs: the questions in #10 |
-| **A pen's button counts only while the pen touches.** A side-button click with the pen hovering reaches Android but does nothing in the app; a tap with the button held is the right-click. A Galaxy Tab's S Pen and a virtual pen on a Pixel 9 opened the menu and the pen wheel and deleted with it ([the test](android-0630a-test.md#4b-a-real-s-pen-on-a-galaxy-tab)); other makers' pens (#12's OPPO) are untried. | Galaxy Tab SM-X840 and Pixel 9, 0.63.0a | Hold the button and tap | The next port release, on upstream's next: a side-button click while hovering is a right-click at the pointer; try #12's pen |
+| **The OPPO AI Pen's button is untried with the pen.** It comes as a keyboard key (F21), which 0.64.0a takes as the pen's button for 5 s after the pen was last above the screen; tested with a virtual key on a Galaxy Z Fold ([the test](android-0640a-test.md#4-the-pen-on-the-galaxy-z-fold)). | OPPO Find N6 (#12's log), 0.63.0a | On a Browser row, touch it with the pen and press the button: its menu opens (#12) | #12 tries 0.64.0a |
 | **Settings › Pen's button jobs don't apply.** On Android a pen's first barrel button right-clicks (the view's menu, or the pen wheel) and the second middle-clicks, whatever job is set: the jobs are applied by upstream's web input hook, which would make a pen box-select where it turns the view now ([why](android.md#pens-upstreams-input-stream)). Likewise Pencil mode's palm rejection, which upstream offers when a pen first touches. | 0.63.0a | Barrel button: right-click | Apply the jobs and Pencil mode without taking the pen's touches away |
 | **A linked design opens without its linked files.** Upstream 0.57's assemblies (`.scasm`) link part files (`.scprt`) beside them; Android's picker gives the app the one file picked, not its folder, so the assembly's components show a missing link (they keep the model saved with the assembly). | Galaxy Z Fold, 0.57.0a | Before moving a linked design to the device, **File › Package** it on the computer (upstream 0.54: the design and everything it links in one `.sc`), and open that | Ask Android for the folder's files (a folder picker) when a design links others |
 | **A mouse double-click on a file in Android's picker doesn't open it** in DeX on a TV; a double-click on a folder does, and a tap on the file does. | Galaxy Z Fold with DeX on a TV, 0.57.0a | Tap the file | See whether it is the picker's (Android's) or the mouse's timing |
@@ -122,6 +122,7 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 
 | Issue | Fixed in |
 |---|---|
+| A pen's button counted only while the pen touched: a click with the pen above the screen did nothing, a hovering pen highlighted nothing, and the OPPO AI Pen's button, sent as a key, was never seen ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12)) | 0.64.0a: a hovering pen is the pointer, its button there is the right-click, and F21 and Android's stylus button keys are the pen's button |
 | A pen alone couldn't delete: its barrel button never reached the app, so neither the view's menu nor the pen wheel opened ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12), [#5](https://github.com/deveshrai/Solidcraft-Android-Port/issues/5)) | 0.63.0a: a pen is reported as a pen, and its barrel button right-clicks |
 | Back sent the app to the background with Select Other's list still showing (a Galaxy Z Fold, 0.60.0a) | 0.63.0a: Back closes the list |
 | Back did nothing on Android 17 until the next touch (a Pixel 9): Android hands Back to the app's back callback there, and the app, idle, saw it only at its next frame | 0.59.0a: Back wakes the app ([android-0590a-test.md](android-0590a-test.md)) |

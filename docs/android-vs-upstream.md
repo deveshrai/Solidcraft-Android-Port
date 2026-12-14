@@ -7,7 +7,7 @@ upstream release.
 
 ![The port and upstream](screenshots/android/hero-port-vs-upstream.png)
 
-Current: **port 0.63.0a**, against **upstream 0.63.0** ([what's new](android-whats-new.md)). This page is
+Current: **port 0.64.0a**, against **upstream 0.64.0** ([what's new](android-whats-new.md)). This page is
 kept up to date with each port release ([keeping this page current](#keeping-this-page-current)).
 
 - [At a glance](#at-a-glance)
@@ -20,7 +20,7 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 
 ## At a glance
 
-| | Upstream 0.63.0 | Port 0.63.0a |
+| | Upstream 0.64.0 | Port 0.64.0a |
 |---|---|---|
 | Platforms | Windows, macOS, Linux, web | All of upstream's, **plus Android and Googlebook OS**: phones, tablets, foldables, Samsung DeX, Googlebooks (an arm64 APK, and an x86_64 one for Intel Googlebooks) |
 | Modelling | Everything: sketches, the solver, every feature and workspace, exact modelled threads, plugins | The same, unchanged |
@@ -44,7 +44,8 @@ Everything below is about running SolidCraft on Android; the modelling is upstre
 - **Mouse and keyboard as on the desktop:** a patched winit (`vendor/winit`) reports a mouse as a
   mouse, with hover, every button, the wheel and the right-click menu, and reports the modifier keys.
 - **A pen as a pen:** the same winit says which touch is a pen (its barrel buttons, pressure and
-  tilt), so upstream's pen handling sees it; the barrel button right-clicks, opening the pen wheel.
+  tilt), so upstream's pen handling sees it; a hovering pen is the pointer, and the barrel button
+  right-clicks, opening the pen wheel, also when the pen sends it as a key (the OPPO AI Pen).
 - **Desktop windows:** in Samsung DeX and on Googlebook OS the app runs in a window like any desktop
   app, its own top bar (File, Settings, the tabs, Report a bug) below the window's title bar.
 - **Files** through Android's file picker, mirrored to local copies, so Ctrl+S on a design opened

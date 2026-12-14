@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.64.0a](#0640a): upstream 0.64.0 (center lines in drawings, welds over gaps and holes, Onshape assemblies from STEP); a hovering pen highlights and its button works above the screen; the OPPO pen's button (#12)
 - [0.63.0a](#0630a): upstream 0.60.1 to 0.63.0 (parts lists in drawings, fast big assemblies, fillets that keep the edge); a pen's barrel button opens the menu and the pen wheel (#5, #12)
 - [0.60.0a](#0600a): upstream 0.60.0 (Assemble mode, joints that capture position, faster fillets and shells, Extrude To Next)
 - [0.59.0a](#0590a): upstream 0.58.3 and 0.59.0 (tap a sketch line's size to type it, Break View, lofts to a point); Back works on Android 17; tested on a Pixel 9
@@ -32,6 +33,29 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.64.0a
+
+**Upstream 0.64.0**: everything in upstream's
+[release notes](https://github.com/tangency-labs/solidcraft/releases/tag/v0.64.0). Drawings get a
+Center Line tool and renamable views, and a detail of a section view keeps its cut; a weld bead
+stops at a gap and a fillet weld builds over a hole; STEP import places Onshape assemblies as the
+file does; Hindi; many fillet, shell, offset and boolean fixes.
+
+**A pen hovers** ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12)). A pen
+above the screen is the pointer, as a mouse is: rows light up and tooltips show, and a click of its
+barrel button there, without touching, is the right-click: the pen wheel on the model, a row's menu
+in the Browser. A tool open never sees it as a touch. Before, only a tap with the button held
+counted.
+
+**A pen button sent as a key works** (#12). The OPPO AI Pen sends its button as a keyboard key
+(F21), not with the pen. Pressed while the pen is above the screen, or up to 5 seconds after, it is
+the right-click where the pen was. Android's own stylus button keys are taken the same way.
+
+Designs saved by 0.64.0a are format 91 and don't open in earlier port releases.
+
+Tested: [android-0640a-test.md](android-0640a-test.md), on a Galaxy Z Fold with a virtual pen and a
+virtual Bluetooth key sending F21. A real OPPO pen is for #12 to try.
 
 ## 0.63.0a
 

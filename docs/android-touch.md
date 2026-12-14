@@ -83,9 +83,14 @@ Asked for by [a2nr](https://github.com/a2nr) in
 
 A pen draws, taps and turns the view as a finger does, and its button opens menus:
 
-- **Tap with the barrel button held** (the button on the pen's side):
-  on the model the **pen wheel** opens at the tip, with what fits what is selected; **More** has
-  the whole menu, Delete among it. On a Browser row, or anywhere else, that row's menu opens.
+- **Hold the pen just above the screen** and it is the pointer, as a mouse is: rows light up
+  and tooltips show.
+- **Click the barrel button** (the button on the pen's side) with the pen above the screen, or
+  tap with it held: on the model the **pen wheel** opens there, with what fits what is selected;
+  **More** has the whole menu, Delete among it. On a Browser row, or anywhere else, that row's
+  menu opens. Above the screen a tool never takes the click as a touch.
+- A pen that sends its button as a keyboard key (the OPPO AI Pen sends F21) works the same while
+  the pen is above the screen, or up to 5 seconds after.
 - A pen's second button middle-clicks.
 - With a tool open the pen draws and picks without turning the view; fingers still turn it.
 

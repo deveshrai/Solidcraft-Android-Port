@@ -205,6 +205,12 @@ untouched); the same patch is kept on its own in
 - A lone stylus that touches down with a barrel button held is reported until it lifts as that
   button's click where the pen is (the first button the right one, the second the middle one),
   then `CursorLeft`, as a browser reports one, not as a touch.
+- A lone stylus hovering is the cursor (`CursorEntered`, `CursorMoved`, `CursorLeft` when it goes
+  out of range), and a barrel button pressed while it hovers is that button's click there.
+- A pen button that comes as a key (`KEYCODE_F21` from the OPPO AI Pen's Bluetooth device, and
+  Android's `STYLUS_BUTTON_*` keys) is the first or second barrel button at the pen's last place,
+  while the key is held, if the pen was seen in the last 5 s and isn't touching; otherwise it
+  stays a key.
 
 With that, a mouse and keyboard reach egui exactly as on the desktop, and everything else (the
 navigation presets, selection, menus, shortcuts) is the shared code, unchanged.
