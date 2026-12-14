@@ -8,6 +8,10 @@
 //! A pen reaches egui as a touch, as a finger does; a pen that touches down with a barrel button
 //! held reaches it as that button's click until it lifts (the patched winit), as a browser
 //! reports one.
+//!
+//! A hovering pen moves egui's pointer only once it has gone a few points
+//! ([`AndroidPointers::steady_hover`]): a hand holding a pen above the screen trembles, and egui
+//! shows a tooltip only while the pointer stays still.
 
 use std::time::Instant;
 
@@ -17,6 +21,9 @@ use winit::event::{ElementState, MouseButton, TouchPhase, WindowEvent};
 
 /// The mouse's id in the stream; touches and pens use Android's pointer ids.
 const MOUSE: i64 = -1;
+
+/// How far a hovering pen goes before egui's pointer follows it, in points.
+const HOVER_STEADY: f32 = 4.0;
 
 /// The tool behind an event, as Android names it.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
@@ -101,11 +108,23 @@ pub struct AndroidPointers {
     buttons: u16,
     /// The touches down now, first first: the first is the primary one.
     touches: Vec<u64>,
+    /// Whether the cursor is a pen hovering, with no button held.
+    pen_hovering: bool,
+    /// Where egui's pointer was last let move to while the pen hovers.
+    hover_anchor: Option<Pos2>,
 }
 
 impl Default for AndroidPointers {
     fn default() -> Self {
-        Self { frame: PointerFrame::default(), start: Instant::now(), cursor: None, buttons: 0, touches: Vec::new() }
+        Self {
+            frame: PointerFrame::default(),
+            start: Instant::now(),
+            cursor: None,
+            buttons: 0,
+            touches: Vec::new(),
+            pen_hovering: false,
+            hover_anchor: None,
+        }
     }
 }
 
@@ -157,6 +176,7 @@ impl AndroidPointers {
             WindowEvent::CursorMoved { position, .. } => {
                 let Some(pos) = points(position.x, position.y, pixels_per_point) else { return };
                 self.cursor = Some(pos);
+                self.pen_hovering = pen.is_some_and(|(d, _)| !d.contact) && self.buttons == 0;
                 self.frame.push(pointer(Phase::Move, pos, self.buttons, None));
             }
             WindowEvent::CursorEntered { .. } => {
@@ -165,6 +185,7 @@ impl AndroidPointers {
                 }
             }
             WindowEvent::CursorLeft { .. } => {
+                self.pen_hovering = false;
                 if let Some(pos) = self.cursor {
                     self.frame.push(pointer(Phase::Leave, pos, self.buttons, None));
                 }
@@ -172,6 +193,7 @@ impl AndroidPointers {
             WindowEvent::MouseInput { state, button, .. } => {
                 let bits = button_bits(*button);
                 let pressed = *state == ElementState::Pressed;
+                self.pen_hovering = false;
                 if let Some((bit, _)) = bits {
                     if pressed {
                         self.buttons |= bit;
@@ -184,6 +206,7 @@ impl AndroidPointers {
                 self.frame.push(pointer(phase, pos, self.buttons, bits.map(|(_, number)| number)));
             }
             WindowEvent::Touch(touch) => {
+                self.pen_hovering = false;
                 let Some(pos) = points(touch.location.x, touch.location.y, pixels_per_point) else { return };
                 let phase = match touch.phase {
                     TouchPhase::Started => Phase::Down,
@@ -226,12 +249,33 @@ impl AndroidPointers {
                 self.frame.push(e);
             }
             WindowEvent::Focused(false) => {
+                self.pen_hovering = false;
                 self.buttons = 0;
                 self.touches.clear();
                 self.frame.lost = true;
             }
             _ => {}
         }
+    }
+
+    /// Keep egui's pointer still while a hovering pen only trembles: a move less than
+    /// [`HOVER_STEADY`] from where the pointer last went is dropped from the frame's input. The
+    /// raw stream keeps every move.
+    pub fn steady_hover(&mut self, events: &mut Vec<egui::Event>) {
+        if !self.pen_hovering {
+            self.hover_anchor = None;
+            return;
+        }
+        events.retain(|e| match e {
+            egui::Event::PointerMoved(p) => match self.hover_anchor {
+                Some(anchor) if anchor.distance(*p) < HOVER_STEADY => false,
+                _ => {
+                    self.hover_anchor = Some(*p);
+                    true
+                }
+            },
+            _ => true,
+        });
     }
 
     /// The events since the last frame, once.
@@ -333,6 +377,40 @@ mod tests {
         assert!(f.events.iter().all(|e| e.source == Source::Pen && e.id == 9 && e.buttons == 0 && e.sample.pressure.is_none()));
         assert!(f.events.iter().all(|e| e.phase != Phase::Down), "a hover presses nothing");
         assert_eq!(f.events.last().map(|e| e.phase), Some(Phase::Leave));
+    }
+
+    /// A hovering pen's tremble leaves egui's pointer still, so a tooltip can open; a real move
+    /// still moves it, and a mouse or a touching pen is never held back. The raw stream keeps
+    /// every move.
+    #[test]
+    fn a_hovering_pens_tremble_leaves_the_pointer_still() {
+        let moved = |x: f64, y: f64| WindowEvent::CursorMoved { device_id: DeviceId::dummy(), position: PhysicalPosition::new(x, y) };
+        let kept = |p: &mut AndroidPointers, at: [f32; 2]| {
+            let mut events = vec![egui::Event::PointerMoved(egui::pos2(at[0], at[1]))];
+            p.steady_hover(&mut events);
+            !events.is_empty()
+        };
+        let mut p = AndroidPointers::default();
+        let hovering = Some(pen(9, false, false));
+        p.note(&moved(40.0, 20.0), hovering, 1.0);
+        assert!(kept(&mut p, [40.0, 20.0]), "the first place it hovers");
+        p.note(&moved(42.5, 21.0), hovering, 1.0);
+        assert!(!kept(&mut p, [42.5, 21.0]), "a tremble of under four points");
+        p.note(&moved(39.0, 18.0), hovering, 1.0);
+        assert!(!kept(&mut p, [39.0, 18.0]));
+        p.note(&moved(46.0, 20.0), hovering, 1.0);
+        assert!(kept(&mut p, [46.0, 20.0]), "a real move");
+        assert_eq!(p.take().events.len(), 4, "the stream has every move");
+        // The pen touches: its moves go through, and the next hover starts afresh.
+        p.note(&touch(9, TouchPhase::Started, 46.0), Some(pen(9, true, false)), 1.0);
+        assert!(kept(&mut p, [47.0, 20.0]));
+        p.note(&moved(47.0, 20.0), hovering, 1.0);
+        assert!(kept(&mut p, [47.0, 20.0]));
+        // A mouse is never held back.
+        let mouse = Details { tool: Tool::Mouse, tilt: None, ..pen(0, false, false) };
+        p.note(&moved(48.0, 20.0), Some(mouse), 1.0);
+        assert!(kept(&mut p, [48.0, 20.0]));
+        assert!(kept(&mut p, [48.5, 20.0]));
     }
 
     /// The eraser end is the eraser, its contact the eraser bit; a mouse stays the mouse.

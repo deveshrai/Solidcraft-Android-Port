@@ -340,6 +340,14 @@ impl Harness {
         self.run_raw(raw);
     }
 
+    /// SolidCraft (Android port): one frame through the desktop's hook, which the Android app
+    /// uses, with the platform's raw pointer events.
+    pub fn frame_with_pointers(&mut self, events: Vec<egui::Event>, input: crate::input_sources::PointerFrame) {
+        let mut raw = self.input(events);
+        self.app.raw_input_hook_with_pointers(&self.ctx, &mut raw, input);
+        self.run_raw(raw);
+    }
+
     /// One frame with what the platform says about its taps (a pen tip lifted, a finger down).
     pub fn frame_with_taps(&mut self, events: Vec<egui::Event>, taps: crate::pencil::PlatformTaps) {
         let mut raw = self.input(events);

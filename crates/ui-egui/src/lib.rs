@@ -6050,13 +6050,20 @@ impl SolveApp {
         // A pen tip that touched does the tools' work from then on; a pen hovering nearby doesn't.
         self.pen_seen |= input.events.iter().any(|e| e.is_pen() && e.phase == input_sources::Phase::Down);
         let taps = self.pointers.begin_frame(input, &raw.events);
-        // A bare tip's press gets more room to slide than a mouse click, from the frame it lands in
-        // to the frame it lifts in; then the old distance comes back. egui uses the same distance
-        // for a double click's nearness, so a pen's double tap gets the room too. The distance is
-        // egui's one setting for its one pointer, so while the pen is down a mouse or finger click
-        // gets it too, and so does anything else that reads it (Select Other's hold-still slop).
-        // Judging the tap from the pen contact's own travel would mean holding back its moves until
-        // it went 12 points, which would make every pen drag start late.
+        self.pen_tap_room(ctx);
+        pen_buttons::apply(self, raw);
+        self.raw_input_hook_with_taps(ctx, raw, taps);
+    }
+
+    /// A bare tip's press gets more room to slide than a mouse click, from the frame it lands in
+    /// to the frame it lifts in; then the old distance comes back. egui uses the same distance
+    /// for a double click's nearness, so a pen's double tap gets the room too. The distance is
+    /// egui's one setting for its one pointer, so while the pen is down a mouse or finger click
+    /// gets it too, and so does anything else that reads it (Select Other's hold-still slop).
+    /// Judging the tap from the pen contact's own travel would mean holding back its moves until
+    /// it went 12 points, which would make every pen drag start late. Read after
+    /// [`input_sources::Pointers::begin_frame`].
+    fn pen_tap_room(&mut self, ctx: &egui::Context) {
         let (pressing, after) = self.pointers.bare_tip_press(self.tip_pressing);
         self.tip_pressing = after;
         match (pressing, self.click_dist_before_pen) {
@@ -6072,8 +6079,6 @@ impl SolveApp {
             }
             _ => {}
         }
-        pen_buttons::apply(self, raw);
-        self.raw_input_hook_with_taps(ctx, raw, taps);
     }
 
     /// Take in the platform's raw pointer events without Pencil mode's filtering, which is for the
@@ -6088,6 +6093,9 @@ impl SolveApp {
         // A pen tip that touched does the tools' work from then on; a pen hovering nearby doesn't.
         self.pen_seen |= input.events.iter().any(|e| e.is_pen() && e.phase == input_sources::Phase::Down);
         let taps = self.pointers.begin_frame(input, &raw.events);
+        // SolidCraft (Android port): a pen's tap gets the web's room to slide here too; without
+        // it a real pen's tap in the Line tool, which slides a few points, drew a short segment.
+        self.pen_tap_room(ctx);
         pencil::pen_hold_menu(self, ctx, raw);
         self.raw_input_hook_with_pen_press(raw, taps.pen_release, taps.pen_press.filter(|_| !taps.lost), taps.lost);
         self.pen_line_input(&taps);
