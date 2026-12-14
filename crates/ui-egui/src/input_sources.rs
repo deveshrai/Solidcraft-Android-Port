@@ -1221,6 +1221,41 @@ mod tests {
         assert_eq!(ctx.options(|o| o.input_options.max_click_dist), default, "back after the held tap");
     }
 
+    /// SolidCraft (Android port): the desktop's hook, which the Android app uses, gives a bare
+    /// pen tip the same room: a real pen's tap slides a few points, and in the Line tool a tap
+    /// that egui took for a drag drew a short segment.
+    #[test]
+    fn a_pen_tap_may_slide_further_than_a_mouse_click_through_the_desktop_hook() {
+        let mut h = crate::scenario::Harness::new();
+        let ctx = h.ctx.clone();
+        let default = ctx.options(|o| o.input_options.max_click_dist);
+        let mut time = 10.0;
+        let mut tap = |h: &mut crate::scenario::Harness, by_pen: bool| {
+            let moved = P + vec2(10.0, 0.0);
+            let steps = [
+                (Event::PointerMoved(P), Phase::Move, 0, P),
+                (Event::PointerButton { pos: P, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE }, Phase::Down, 1, P),
+                (Event::PointerMoved(moved), Phase::Move, 1, moved),
+                (release(moved), Phase::Up, 0, moved),
+            ];
+            let mut clicked = false;
+            for (event, phase, buttons, at) in steps {
+                time += 0.02;
+                let pens = if by_pen { vec![pen(7, phase, at, buttons, true)] } else { vec![] };
+                let mut raw = egui::RawInput { time: Some(time), events: vec![event], ..Default::default() };
+                h.app.raw_input_hook_with_pointers(&ctx, &mut raw, frame(pens));
+                let mut out = ctx.run_ui(raw, |ui| clicked = ui.add_sized(ui.available_size(), egui::Button::new("tap")).clicked());
+                out.textures_delta.clear();
+            }
+            time += 1.0;
+            clicked
+        };
+        assert!(tap(&mut h, true), "a pen tap");
+        h.app.raw_input_hook_with_pointers(&ctx, &mut egui::RawInput::default(), PointerFrame::default());
+        assert_eq!(ctx.options(|o| o.input_options.max_click_dist), default, "the distance comes back after");
+        assert!(!tap(&mut h, false), "a mouse click that slides as far");
+    }
+
     /// A pen's features are known once it reports them, and a mouse or a finger adds none: a
     /// mouse's right button is not a barrel button.
     #[test]

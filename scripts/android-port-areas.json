@@ -17,10 +17,10 @@
         "crates/ui-kit/src/menu_popup.rs",
         "crates/ui-egui/src/prefs.rs",
         "crates/ui-egui/src/prefs/fields/pen.rs",
-        "crates/ui-egui/src/scenario.rs"
+        "crates/ui-egui/src/input_sources.rs"
       ],
       "tests": [
-        "solidcraft-ui-egui --lib one_finger_drag_orbits two_fingers_pan_and_pinch a_tap_selects pinch_gesture a_tap_picks_a_profile a_finger_on_the_arrow_stem a_finger_scrolls_a_tall_drop_down the_crosshair_button_lets_a_finger_pick a_finger_drags_sketch_geometry a_finger_box_selects_in_a_sketch a_sliding_pen_tap_through_the_desktop_hook_is_a_tap",
+        "solidcraft-ui-egui --lib one_finger_drag_orbits two_fingers_pan_and_pinch a_tap_selects pinch_gesture a_tap_picks_a_profile a_finger_on_the_arrow_stem a_finger_scrolls_a_tall_drop_down the_crosshair_button_lets_a_finger_pick a_finger_drags_sketch_geometry a_finger_box_selects_in_a_sketch a_pen_tap_may_slide_further_than_a_mouse_click",
         "solidcraft-android --lib pointers::"
       ],
       "markers": [

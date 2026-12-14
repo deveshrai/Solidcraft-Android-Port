@@ -45,8 +45,14 @@ file does; Hindi; many fillet, shell, offset and boolean fixes.
 **A pen hovers** ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12)). A pen
 above the screen is the pointer, as a mouse is: rows light up and tooltips show, and a click of its
 barrel button there, without touching, is the right-click: the pen wheel on the model, a row's menu
-in the Browser. A tool open never sees it as a touch. Before, only a tap with the button held
-counted.
+in the Browser. With a tool open the click is the tool's right-click: in the Line tool it ends the
+open chain, then the tool. Held and moved, the button turns the view. Before, only a tap with the
+button held counted. A hand's tremble no longer moves the pointer, so tooltips open, and a click
+stays a click.
+
+**A pen's tap is a tap.** A real pen's tap slides a few points; in the Line tool most S Pen taps
+drew a short segment, two points each. A pen tap now gets the 12 points of room upstream's web app
+gives it.
 
 **A pen button sent as a key works** (#12). The OPPO AI Pen sends its button as a keyboard key
 (F21), not with the pen. Pressed while the pen is above the screen, or up to 5 seconds after, it is
@@ -54,8 +60,9 @@ the right-click where the pen was. Android's own stylus button keys are taken th
 
 Designs saved by 0.64.0a are format 91 and don't open in earlier port releases.
 
-Tested: [android-0640a-test.md](android-0640a-test.md), on a Galaxy Z Fold with a virtual pen and a
-virtual Bluetooth key sending F21. A real OPPO pen is for #12 to try.
+Tested: [android-0640a-test.md](android-0640a-test.md), on a Galaxy Tab with its S Pen, on a Galaxy
+Z Fold and the emulator with a virtual pen, and with a virtual Bluetooth key sending F21. A real
+OPPO pen is for #12 to try.
 
 ## 0.63.0a
 

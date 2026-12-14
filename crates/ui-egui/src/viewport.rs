@@ -16518,53 +16518,6 @@ mod tests {
         }
     }
 
-    /// SolidCraft (Android port): a pen tap that slides a few points, as a real pen's does, is a
-    /// tap through the desktop's hook too (the Android app's), not a short segment: two taps in
-    /// the Line tool draw one line.
-    #[test]
-    fn a_sliding_pen_tap_through_the_desktop_hook_is_a_tap() {
-        use crate::input_sources::{Phase, PointerEvent, PointerFrame, Source};
-        // A pen tap as the Android app reports it: winit's touch, which egui-winit also makes a
-        // press, and the pen's own events in the raw stream.
-        fn android_pen_tap(h: &mut crate::scenario::Harness, from: Pos2, to: Pos2, id: u64) {
-            let touch = |phase, pos| egui::Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(id), phase, pos, force: Some(0.5) };
-            let button =
-                |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
-            let pen = |phase, at| {
-                let mut e = PointerEvent::new(Source::Pen, id as i64, phase, at, 0.0);
-                e.buttons = u16::from(phase != Phase::Up);
-                e.button = matches!(phase, Phase::Down | Phase::Up).then_some(0);
-                let mut frame = PointerFrame { events: vec![e], ..Default::default() };
-                frame.note_touch_source(egui::TouchId(id), Source::Pen);
-                frame
-            };
-            h.frame_with_pointers(
-                vec![egui::Event::PointerMoved(from), button(from, true), touch(egui::TouchPhase::Start, from)],
-                pen(Phase::Down, from),
-            );
-            h.frame_with_pointers(vec![egui::Event::PointerMoved(to), touch(egui::TouchPhase::Move, to)], pen(Phase::Move, to));
-            h.frame_with_pointers(vec![button(to, false), egui::Event::PointerGone, touch(egui::TouchPhase::End, to)], pen(Phase::Up, to));
-        }
-        let mut h = crate::scenario::Harness::new();
-        h.app.home.open = false;
-        h.app.preferences.touchscreen_navigation = true;
-        h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
-        h.call("ui.view", json!({"view":"top"}));
-        h.frames(3);
-        h.app.tool = crate::tools::Tool::for_command("sketch.line");
-        h.frames(2);
-        let [a, b] = [[0.0, 0.0, 0.0], [20.0, 0.0, 0.0]].map(|w| screen(&mut h, w));
-        let slide = vec2(8.0, 3.0);
-        android_pen_tap(&mut h, a, a + slide, 7);
-        android_pen_tap(&mut h, b, b + slide, 8);
-        h.frames(2);
-        let id = h.app.session.active_sketch.unwrap();
-        let state = h.app.session.world_state().unwrap();
-        let curves = state.sketches.iter().find(|s| s.feature == id).map_or(0, |s| s.sketch.curves.len());
-        assert_eq!(curves, 1, "two taps draw one line");
-        assert_eq!(h.app.tool.as_ref().map(|t| (t.cmd, t.pts.len())), Some(("sketch.line", 1)), "and the chain goes on from the second");
-    }
-
     #[test]
     fn a_pen_tap_on_model_snaps_without_sketch_ids_keeps_the_chain() {
         use solidcraft_engine::snap::SnapKind;

@@ -86,9 +86,14 @@ A pen draws, taps and turns the view as a finger does, and its button opens menu
 - **Hold the pen just above the screen** and it is the pointer, as a mouse is: rows light up
   and tooltips show.
 - **Click the barrel button** (the button on the pen's side) with the pen above the screen, or
-  tap with it held: on the model the **pen wheel** opens there, with what fits what is selected;
-  **More** has the whole menu, Delete among it. On a Browser row, or anywhere else, that row's
-  menu opens. Above the screen a tool never takes the click as a touch.
+  tap with it held: it is the right-click. With nothing open, on the model the **pen wheel**
+  opens there, with what fits what is selected; **More** has the whole menu, Delete among it. On
+  a Browser row, or anywhere else, that row's menu opens. With a tool open it is the tool's
+  right-click, as with a mouse: in the Line tool the first click ends the open chain, the next
+  ends the tool. Above the screen a tool never takes the click as a touch.
+- **Hold the barrel button and move** the pen above the screen to turn the view.
+- **In the Line tool**, two taps draw a line; a tap on an existing point carries the chain on
+  from it, and a tap on empty space ends the chain (upstream's pen drawing).
 - A pen that sends its button as a keyboard key (the OPPO AI Pen sends F21) works the same while
   the pen is above the screen, or up to 5 seconds after.
 - A pen's second button middle-clicks.

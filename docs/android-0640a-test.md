@@ -8,7 +8,8 @@ Android 17, inner screen) with a pen and a Bluetooth key made by Android's `uinp
 - [2. A hovering pen, and a pen button sent as a key](#2-a-hovering-pen-and-a-pen-button-sent-as-a-key)
 - [3. The checks](#3-the-checks)
 - [4. The pen on the Galaxy Z Fold](#4-the-pen-on-the-galaxy-z-fold)
-- [5. Not tested](#5-not-tested)
+- [5. The S Pen on a Galaxy Tab](#5-the-s-pen-on-a-galaxy-tab)
+- [6. Not tested](#6-not-tested)
 
 ## 1. The merge
 
@@ -75,7 +76,34 @@ first sees a pen.
 
 ![F21 after a hover over Origin: its menu](screenshots/android/pen-key-row-menu-fold-0640a.jpg)
 
-## 5. Not tested
+## 5. The S Pen on a Galaxy Tab
+
+A Galaxy Tab (SM-X840, Android 17) with its S Pen, each test recorded as a screen video beside the
+pen's input events (`getevent`), matched by the moments a tap or a click shows on screen. The first
+build passed hover, the hover click and the button held and moved; it showed three faults, each
+reproduced on the emulator with a virtual pen, fixed, and tested again on the tablet:
+
+| Fault | Cause | Fix |
+|---|---|---|
+| In the Line tool each pen tap placed two points close together, a short segment | An S Pen tap slides up to 27 px between touch and lift (14 taps measured, most 5 to 18 px). Upstream gives a bare tip 12 points of room in the web's input hook only; with egui's 6 the taps were drags, and upstream's pen path drew each as a segment | The room is one function both hooks call |
+| A tooltip needed the pen held unnaturally still | A pen above the screen drifts a few pixels all the time; egui opens a tooltip only while the pointer stays still | While the pen hovers, egui's pointer follows only once it has gone 4 points |
+| A side-button click in the Line tool turned the view a little instead of ending the chain | The pen trembled during the click, which egui took for a short right-drag | The same steadying goes on while the hovering pen's button is held |
+
+Again with the fixes:
+
+| Step | Result |
+|---|---|
+| 20 taps in the Line tool, sliding up to 18 px | Single points and clean lines; a tap on empty space ends the chain, as upstream's pen drawing does |
+| Hovering over Extrude, Hole, Fillet and Press Pull, held normally | Each tooltip opens within one or two seconds and stays |
+| A side-button click with nothing open | The pen wheel; a finger tap outside closes it |
+| Side-button clicks in the Line tool | The first ends the open chain, the next the tool; the view stays put |
+| The button held and the pen moved | The view turns |
+
+Seen and left as upstream's: a pen pressed outside the open wheel and dragged closes it and draws
+the selection box, as a mouse's click and drag outside a menu does
+([known issues](android-known-issues.md)).
+
+## 6. Not tested
 
 - A real OPPO AI Pen (#12): the test's key device sends what #12's log shows, but whether the
   pen's key and its hover arrive as they did there is for #12 to confirm.

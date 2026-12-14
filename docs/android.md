@@ -238,6 +238,16 @@ the pen, so a pen would box-select where it turns the view now. The web's hook i
 Settings › Pen's button jobs apply, so on Android a pen's buttons do what winit makes of them:
 the first barrel button right-clicks, the second middle-clicks.
 
+The app takes two of the web hook's pen steps itself:
+
+- **A pen tap's room.** A bare tip's press gets 12 points to slide and still click
+  (`SolveApp::pen_tap_room`, which both hooks call), as on the web. A real pen's tap slides a few
+  points (an S Pen's up to 27 px on a Galaxy Tab); with egui's 6 most taps in the Line tool were drags.
+- **A steady hover.** While a pen is above the screen, its button held or not, egui's pointer
+  follows it only once it has gone 4 points (`AndroidPointers::steady_hover`): a hand's tremble
+  would keep egui's tooltips from opening and turn a barrel click into a short right-drag. The raw
+  stream keeps every move.
+
 ### Touch: `navigation::handle`
 
 Every page with a camera goes through `crates/ui-egui/src/navigation.rs`, so touch is handled
