@@ -70,6 +70,10 @@ stylus. Every step with the pen alone, unless it says a finger:
 | A finger: Undo, a tap on a face, a drag | the body is back, the face is selected, the view turns |
 | `input mouse tap` on Create | the button lights and shows its tooltip (the tool sends no button, so no click) |
 
+After a cold start (the release build, after a force stop) the app draws a new design in seconds,
+with no black window. Back closes the Create menu, the Box dialog and, with a finger held on the box,
+Select Other's list; the app stays in front each time.
+
 ## 5. The cassette and the linear stage over MCP
 
 The release build, driven from the Mac through `adb forward` by
@@ -102,4 +106,4 @@ faster than 0.60.0. In [known issues](android-known-issues.md).
   `BTN_STYLUS2`); a Samsung S Pen or a Bluetooth pen may report its button differently.
 - A real mouse's click (adb's mouse sends no button) and DeX.
 - Two-finger pan and pinch: adb sends one finger.
-- A cold start, and Back through every window (the Select Other fix was tested on 0.60.1a).
+- Back through every window: only a menu, a dialog and Select Other's list were tried.
