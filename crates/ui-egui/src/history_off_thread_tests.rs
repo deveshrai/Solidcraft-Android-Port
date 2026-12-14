@@ -698,6 +698,16 @@ fn a_timed_batch_computes_off_the_window_thread() {
     let indices: Vec<_> = rows.iter().map(|r| r["index"].as_u64()).collect();
     assert_eq!(indices, [Some(0), Some(1), Some(2)], "{v}");
     assert!(rows.iter().all(|r| r["ms"].as_f64().is_some_and(|ms| ms >= 0.0)), "{v}");
+    // A batch that starts with a reading, which is answered ahead too: the design change after it
+    // keeps its own time, the time it computed.
+    let batch = ask(&tx, "engine.batch", json!({"timings": true, "commands": [{"command": "inspect.measure", "params": {}}, hole(10.0)]}));
+    let v = reply_to(&mut h, &batch);
+    assert_eq!(v["ok"], true, "{v}");
+    let rows = v["result"]["timings"].as_array().cloned().unwrap_or_default();
+    let indices: Vec<_> = rows.iter().map(|r| r["index"].as_u64()).collect();
+    assert_eq!(indices, [Some(0), Some(1)], "{v}");
+    assert!(rows[1]["ms"].as_f64().is_some_and(|ms| ms > 0.0), "{v}");
+    assert!(v["result"]["timings_measured"].is_string(), "{v}");
 }
 
 /// #1989: an agent's design change computes off the window thread. The window keeps answering
