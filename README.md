@@ -29,7 +29,7 @@ exact modelled threads, and since 0.41 **plugins**, the first of them
 **New in 0.63.0a:** upstream's 0.60.1 to 0.63.0, with parts lists in drawings, fast big
 assemblies and fillets that keep the edge; a pen is a pen, and its barrel button opens the view's
 menu or the pen wheel, so a pen alone can delete ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12));
-tested on a Pixel 9 with a virtual pen ([the test](docs/android-0630a-test.md)).
+tested with a Galaxy Tab's S Pen and a virtual pen on a Pixel 9 ([the test](docs/android-0630a-test.md)).
 **In 0.60.0a:** upstream's 0.60.0, with joints that capture a part's position, Assemble mode,
 faster fillets and shells, and Extrude To Next; tested on the Android 16 emulator
 ([the test](docs/android-0600a-test.md)).

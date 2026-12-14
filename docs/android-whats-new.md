@@ -63,7 +63,7 @@ cassette's five tapped holes take 6 to 23 s each on a Pixel 9 (in
 
 Designs saved by 0.63.0a are format 90 and don't open in earlier port releases.
 
-Tested: [android-0630a-test.md](android-0630a-test.md), on a Pixel 9 with a virtual pen, and
+Tested: [android-0630a-test.md](android-0630a-test.md), on a Pixel 9 with a virtual pen, a Galaxy Tab with its S Pen, and
 the cassette and the linear stage built over MCP.
 
 ## 0.60.0a

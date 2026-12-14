@@ -2,12 +2,14 @@
 
 0.63.0a is upstream SolidCraft 0.63.0 (from 0.60.0, through 0.60.1, 0.60.2, 0.61.0 and 0.62.0) with
 the port's changes, and a pen that is reported as a pen (#5, #12). It was tested on a Pixel 9
-(Android 17, Mali-G715), with a pen made by Android's `uinput` tool.
+(Android 17, Mali-G715), with a pen made by Android's `uinput` tool, and on a Galaxy Tab (SM-X840,
+Android 17) with its S Pen.
 
 - [1. The merge](#1-the-merge)
 - [2. A pen is a pen](#2-a-pen-is-a-pen)
 - [3. The checks](#3-the-checks)
 - [4. The pen on the Pixel 9](#4-the-pen-on-the-pixel-9)
+- [4b. A real S Pen on a Galaxy Tab](#4b-a-real-s-pen-on-a-galaxy-tab)
 - [5. The cassette and the linear stage over MCP](#5-the-cassette-and-the-linear-stage-over-mcp)
 - [6. Threads one after another](#6-threads-one-after-another)
 - [7. Not tested](#7-not-tested)
@@ -74,6 +76,31 @@ After a cold start (the release build, after a force stop) the app draws a new d
 with no black window. Back closes the Create menu, the Box dialog and, with a finger held on the box,
 Select Other's list; the app stays in front each time.
 
+## 4b. A real S Pen on a Galaxy Tab
+
+The release build on a Galaxy Tab (SM-X840, Android 17), landscape, with its S Pen in a person's
+hand. The pen (`sec_e-pen`) reports the side button as `BTN_STYLUS`, as the virtual pen did, and
+Samsung passed it to the app while the pen touched the screen (its recorded input showed the button
+held through each tap):
+
+| Step | Result |
+|---|---|
+| Side button held, tap on the box | the pen wheel opens at the tip; upstream's "Using a pen?" offer of Pencil mode shows |
+| More | the full menu |
+| Side button held, tap on Body1 in the Browser | the row's menu, with Delete |
+| Delete | the body is deleted |
+| Undo, then a pen drag on the empty view | the body is back; the view turns |
+| Side button clicked with the pen hovering, not touching | nothing (Samsung's Air Command didn't open either) |
+
+The button counts only while the pen touches, as on the Pixel: a click while hovering reaches
+Android but isn't a right-click in the app.
+
+![The pen wheel, opened by an S Pen's side button on the box](screenshots/android/spen-wheel-tab-0630a.jpg)
+
+![Body1's menu in the Browser, opened by the side button, with Delete](screenshots/android/spen-browser-delete-tab-0630a.jpg)
+
+![The wheel's More: the full menu](screenshots/android/spen-more-menu-tab-0630a.jpg)
+
 ## 5. The cassette and the linear stage over MCP
 
 The release build, driven from the Mac through `adb forward` by
@@ -102,8 +129,8 @@ faster than 0.60.0. In [known issues](android-known-issues.md).
 
 ## 7. Not tested
 
-- A real pen: the pen was a virtual one, with the buttons Linux reports (`BTN_STYLUS`,
-  `BTN_STYLUS2`); a Samsung S Pen or a Bluetooth pen may report its button differently.
-- A real mouse's click (adb's mouse sends no button) and DeX.
+- A pen with two buttons other than the virtual one, a Bluetooth pen, an eraser end, and other
+  makers' pens (OPPO's, #12).
+- A real mouse's click (adb's mouse sends no button), DeX, and an Adreno GPU.
 - Two-finger pan and pinch: adb sends one finger.
 - Back through every window: only a menu, a dialog and Select Other's list were tried.
