@@ -87,6 +87,23 @@ mod ndk_bits {
     pub const TERTIARY: u32 = 1 << 2;
 }
 
+/// SolidCraft: the `ButtonState` bit a pen's button sent as a key stands for: Android's stylus
+/// button keys, and `KEYCODE_F21` (334, Android 15), which OPPO's Bluetooth pen sends.
+fn pen_key_bit(keycode: u32) -> Option<u32> {
+    const F21: u32 = 334;
+    const STYLUS_BUTTON_PRIMARY: u32 = 308;
+    const STYLUS_BUTTON_SECONDARY: u32 = 309;
+    match keycode {
+        F21 | STYLUS_BUTTON_PRIMARY => Some(ndk_bits::SECONDARY),
+        STYLUS_BUTTON_SECONDARY => Some(ndk_bits::TERTIARY),
+        _ => None,
+    }
+}
+
+/// SolidCraft: how long after a pen was last seen its button, sent as a key, still clicks where
+/// it was: a pen's button press can take it out of hover range.
+const PEN_KEY_WINDOW: Duration = Duration::from_secs(5);
+
 /// Deliver `event` with `pointer` as the pointer behind it.
 fn with_pointer<R>(pointer: crate::platform::android::PointerDetails, deliver: impl FnOnce() -> R) -> R {
     POINTER.with(|p| p.set(Some(pointer)));
@@ -218,9 +235,12 @@ pub struct EventLoop<T: 'static> {
     // SolidCraft: a pen touched down with a barrel button held: until it lifts it is reported as
     // that button's click (a right-click for the first), as a browser reports one, not as a touch.
     pen_button_contact: bool,
-    // SolidCraft: a pen hovering with a barrel button held: until the button is let go (or the pen
-    // goes out of range) it is reported as that button's click at the pointer.
-    pen_button_hover: bool,
+    // SolidCraft: where a pen was last seen (hovering or touching), when, and what it was; whether
+    // it hovers now; and the barrel buttons held as keys (`pen_key`), as `ButtonState` bits.
+    pen_seen: Option<(PhysicalPosition<f64>, Instant, crate::platform::android::PointerDetails)>,
+    pen_hovering: bool,
+    pen_touching: bool,
+    pen_key_buttons: u32,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -273,7 +293,10 @@ impl<T: 'static> EventLoop<T> {
             modifiers: Default::default(),
             mouse_buttons: ButtonState(0),
             pen_button_contact: false,
-            pen_button_hover: false,
+            pen_seen: None,
+            pen_hovering: false,
+            pen_touching: false,
+            pen_key_buttons: 0,
         })
     }
 
@@ -486,8 +509,9 @@ impl<T: 'static> EventLoop<T> {
                     if pen && action == MotionAction::Down && barrel {
                         self.pen_button_contact = true;
                     }
-                    // SolidCraft: a barrel button clicked with the pen hovering is that button's
-                    // click at the pointer, from the press until it is let go.
+                    // SolidCraft: a hovering pen is the pointer, as a browser reports one: it
+                    // hovers, and a barrel button clicked is that button's click at the pointer,
+                    // from the press until it is let go.
                     let hover = matches!(
                         action,
                         MotionAction::HoverEnter
@@ -496,15 +520,18 @@ impl<T: 'static> EventLoop<T> {
                             | MotionAction::ButtonPress
                             | MotionAction::ButtonRelease
                     );
-                    if pen && hover && !self.pen_button_contact && (barrel || self.pen_button_hover) {
-                        self.pen_button_hover = barrel && action != MotionAction::HoverExit;
+                    if pen {
+                        let at = PhysicalPosition { x: pointer.x() as f64, y: pointer.y() as f64 };
+                        self.pen_seen = Some((at, Instant::now(), details(&pointer, buttons, false)));
+                        self.pen_hovering = hover && action != MotionAction::HoverExit;
+                        self.pen_touching =
+                            !hover && !matches!(action, MotionAction::Up | MotionAction::Cancel);
+                    }
+                    if pen && hover && !self.pen_button_contact {
                         with_pointer(details(&pointer, buttons, false), || {
                             self.handle_mouse_event(motion_event, device_id, true, callback)
                         });
                         return input_status;
-                    }
-                    if pen && action == MotionAction::Down {
-                        self.pen_button_hover = false;
                     }
                     if pen && self.pen_button_contact {
                         let lifted = matches!(action, MotionAction::Up | MotionAction::Cancel);
@@ -572,6 +599,14 @@ impl<T: 'static> EventLoop<T> {
                 // SolidCraft: modifiers come from the key event's meta state (Android has no
                 // separate modifier events), before the key they modify.
                 self.update_modifiers(key.meta_state(), callback);
+                // SolidCraft: a pen's button that comes as a key (a Bluetooth pen's) is the
+                // barrel button held, while the pen was just seen.
+                if let Some(bit) = pen_key_bit(u32::from(key.key_code())) {
+                    let device_id = event::DeviceId(DeviceId(key.device_id()));
+                    if self.pen_key(bit, key.action() == KeyAction::Down, device_id, callback) {
+                        return input_status;
+                    }
+                }
                 match key.key_code() {
                     // Flag keys related to volume as unhandled. While winit does not have a way for
                     // applications to configure what keys to flag as handled,
@@ -646,6 +681,64 @@ impl<T: 'static> EventLoop<T> {
         }
     }
 
+    // SolidCraft: a pen's button sent as a key (`pen_key_bit`) pressed or let go: the barrel's
+    // click where the pen was last seen, as for a barrel button held while hovering. `false`
+    // when it is not the pen's (no pen seen just now, or the pen touches): then it is a key.
+    fn pen_key<F>(
+        &mut self,
+        bit: u32,
+        down: bool,
+        device_id: event::DeviceId,
+        callback: &mut F,
+    ) -> bool
+    where
+        F: FnMut(event::Event<T>, &RootAEL),
+    {
+        let held = self.pen_key_buttons & bit != 0;
+        let Some((position, seen, about)) = self.pen_seen else { return held };
+        if down && (held || self.pen_touching || seen.elapsed() > PEN_KEY_WINDOW) {
+            return held;
+        }
+        if !down && !held {
+            return false;
+        }
+        self.pen_key_buttons = if down { self.pen_key_buttons | bit } else { self.pen_key_buttons & !bit };
+        let now = ButtonState(self.mouse_buttons.0 & !bit | (self.pen_key_buttons & bit));
+        let pressed = ButtonState(self.pen_key_buttons);
+        let about = crate::platform::android::PointerDetails {
+            barrel: pressed.secondary(),
+            side: pressed.teriary(),
+            contact: false,
+            ..about
+        };
+        let window_id = window::WindowId(WindowId);
+        with_pointer(about, || {
+            let mut send = |event, this: &Self| {
+                callback(event::Event::WindowEvent { window_id, event }, this.window_target())
+            };
+            if down && !self.pen_hovering {
+                send(event::WindowEvent::CursorEntered { device_id }, self);
+            }
+            send(event::WindowEvent::CursorMoved { device_id, position }, self);
+            let before = self.mouse_buttons;
+            self.mouse_buttons = now;
+            for (button, was, is) in [
+                (event::MouseButton::Right, before.secondary(), now.secondary()),
+                (event::MouseButton::Middle, before.teriary(), now.teriary()),
+            ] {
+                if was != is {
+                    let state =
+                        if is { event::ElementState::Pressed } else { event::ElementState::Released };
+                    send(event::WindowEvent::MouseInput { device_id, state, button }, self);
+                }
+            }
+            if !down && !self.pen_hovering && self.pen_key_buttons == 0 {
+                send(event::WindowEvent::CursorLeft { device_id }, self);
+            }
+        });
+        true
+    }
+
     // SolidCraft: a mouse event as the cursor's position, the buttons that went down or up since
     // the last one and the wheel, as winit reports a mouse on the desktop. `pen`: a pen touching
     // with a barrel button held, whose buttons are the barrel's (the first the right button, the
@@ -694,7 +787,7 @@ impl<T: 'static> EventLoop<T> {
         {
             ButtonState(0)
         } else if pen {
-            pen_buttons(motion_event.button_state())
+            ButtonState(pen_buttons(motion_event.button_state()).0 | self.pen_key_buttons)
         } else {
             motion_event.button_state()
         };
@@ -713,10 +806,9 @@ impl<T: 'static> EventLoop<T> {
                 send(event::WindowEvent::MouseInput { device_id, state, button }, self);
             }
         }
-        // A pen leaves when it lifts, and when its hover click is let go: it is a pointer only
-        // while a barrel button makes it one.
-        let let_go = now.0 == 0 && !matches!(action, MotionAction::Down | MotionAction::Move);
-        if pen && let_go {
+        // A pen leaves when it lifts or goes out of range, letting go of the keys held for it.
+        if pen && matches!(action, MotionAction::Up | MotionAction::Cancel | MotionAction::HoverExit) {
+            self.pen_key_buttons = 0;
             send(event::WindowEvent::CursorLeft { device_id }, self);
         }
     }

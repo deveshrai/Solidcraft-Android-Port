@@ -320,6 +320,21 @@ mod tests {
         assert_eq!(f.events.last().map(|e| (e.phase, e.buttons)), Some((Phase::Leave, 0)));
     }
 
+    /// A pen hovering with no button held is the pen's hover (the patched winit sends it as the
+    /// cursor): moves with no buttons and no pressure, and it leaves when it goes out of range.
+    #[test]
+    fn a_hovering_pen_is_the_pens_hover() {
+        let mut p = AndroidPointers::default();
+        let hovering = Some(pen(9, false, false));
+        p.note(&WindowEvent::CursorEntered { device_id: DeviceId::dummy() }, hovering, 1.0);
+        p.note(&WindowEvent::CursorMoved { device_id: DeviceId::dummy(), position: PhysicalPosition::new(40.0, 20.0) }, hovering, 1.0);
+        p.note(&WindowEvent::CursorLeft { device_id: DeviceId::dummy() }, hovering, 1.0);
+        let f = p.take();
+        assert!(f.events.iter().all(|e| e.source == Source::Pen && e.id == 9 && e.buttons == 0 && e.sample.pressure.is_none()));
+        assert!(f.events.iter().all(|e| e.phase != Phase::Down), "a hover presses nothing");
+        assert_eq!(f.events.last().map(|e| e.phase), Some(Phase::Leave));
+    }
+
     /// The eraser end is the eraser, its contact the eraser bit; a mouse stays the mouse.
     #[test]
     fn the_eraser_and_the_mouse() {
