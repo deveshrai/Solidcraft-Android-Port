@@ -177,3 +177,6 @@
 | docs/screenshots/android/spen-browser-delete-tab-0630a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Tab): Body1's menu in the Browser, opened with the S Pen's side button, with Delete | MIT OR Apache-2.0 |
 | docs/screenshots/android/spen-more-menu-tab-0630a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Tab): the full menu from the pen wheel's More | MIT OR Apache-2.0 |
 | docs/screenshots/android/spen-wheel-tab-0630a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Tab): the pen wheel, opened with the S Pen's side button on a box | MIT OR Apache-2.0 |
+| docs/screenshots/android/pen-hover-tooltip-fold-0640a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): Extrude's tooltip, shown with a pen hovering over it | MIT OR Apache-2.0 |
+| docs/screenshots/android/pen-key-row-menu-fold-0640a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): Origin's menu in the Browser, opened with a pen button sent as a key (F21) | MIT OR Apache-2.0 |
+| docs/screenshots/android/pen-key-wheel-fold-0640a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): the pen wheel, opened with a pen button sent as a key (F21) | MIT OR Apache-2.0 |
