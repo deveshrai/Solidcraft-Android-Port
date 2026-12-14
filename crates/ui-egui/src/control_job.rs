@@ -723,7 +723,15 @@ impl Steps {
         } else {
             (commands.iter().map(|(c, _)| label_for(language, c)).collect(), (0..commands.len()).collect())
         };
-        Arc::new(Steps { now: AtomicUsize::new(0), before: AtomicUsize::new(0), labels, at, total, ms: Default::default(), progress: Default::default() })
+        Arc::new(Steps {
+            now: AtomicUsize::new(0),
+            before: AtomicUsize::new(0),
+            labels,
+            at,
+            total,
+            ms: Default::default(),
+            progress: Default::default(),
+        })
     }
 
     /// What the chip says: the command running, and in a batch which step it is
