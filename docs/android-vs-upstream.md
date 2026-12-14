@@ -7,7 +7,7 @@ upstream release.
 
 ![The port and upstream](screenshots/android/hero-port-vs-upstream.png)
 
-Current: **port 0.60.0a**, against **upstream 0.60.0** ([what's new](android-whats-new.md)). This page is
+Current: **port 0.63.0a**, against **upstream 0.63.0** ([what's new](android-whats-new.md)). This page is
 kept up to date with each port release ([keeping this page current](#keeping-this-page-current)).
 
 - [At a glance](#at-a-glance)
@@ -20,13 +20,13 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 
 ## At a glance
 
-| | Upstream 0.60.0 | Port 0.60.0a |
+| | Upstream 0.63.0 | Port 0.63.0a |
 |---|---|---|
 | Platforms | Windows, macOS, Linux, web | All of upstream's, **plus Android and Googlebook OS**: phones, tablets, foldables, Samsung DeX, Googlebooks (an arm64 APK, and an x86_64 one for Intel Googlebooks) |
 | Modelling | Everything: sketches, the solver, every feature and workspace, exact modelled threads, plugins | The same, unchanged |
 | Plugins | Sandboxed WebAssembly plugins (first: [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears)), installed from a `.zip` | The same; the `.zip` comes through Android's file picker |
 | AI agents | MCP over stdio on the same computer (`solidcraft-cli mcp`), and the agent chat | Upstream's, **plus an MCP server on the network** (Settings › MCP server): Claude Code in Termux on the device, or on a computer on the same Wi-Fi; long calls answer "still running" and wait through `pending`, each session on its own thread, timed batches timed where they computed |
-| Touch | Pen and touch input (Settings › Pen & Touch): touchscreen navigation (orbit, pan, pinch), off by default; a number pad for values | Upstream's, touchscreen navigation on by default, also with a dialog open, and a finger drags sketch geometry; in a sketch one finger draws the selection box; tap to select, finger-dragged dialog arrows, finger-scrolled drop-downs, **a crosshair to pick small edges and faces by finger** (view bar) |
+| Touch | Pen and touch input (Settings › Pen & Touch): touchscreen navigation (orbit, pan, pinch), off by default; a number pad for values | Upstream's, touchscreen navigation on by default, also with a dialog open, and a finger drags sketch geometry; in a sketch one finger draws the selection box; tap to select, finger-dragged dialog arrows, finger-scrolled drop-downs, **a crosshair to pick small edges and faces by finger** (view bar); a pen is a pen, its barrel button a right-click (the pen wheel), though Settings › Pen's button jobs and Pencil mode's palm rejection don't apply |
 | Desktop windows | The operating system's | In a DeX or Googlebook OS window the app keeps below the window's title bar |
 | Files | Native file dialogs; a design in one file, or linked part, assembly and drawing files | Android's file picker: device, SD card, Google Drive, any storage app; a linked design opens without its linked files ([known issues](android-known-issues.md)) |
 | Graphics | Vulkan, Metal, DirectX, OpenGL; Windows retries other APIs | Vulkan or OpenGL ES; a launch that can't start makes the next one use OpenGL ES; the viewport shader compiles on OpenGL ES; bodies are built on the CPU on Adreno, whose compiler crashes on the GPU tessellation shader |
@@ -43,6 +43,8 @@ Everything below is about running SolidCraft on Android; the modelling is upstre
   camera-input path (`navigation::handle`). Guide: [android-touch.md](android-touch.md).
 - **Mouse and keyboard as on the desktop:** a patched winit (`vendor/winit`) reports a mouse as a
   mouse, with hover, every button, the wheel and the right-click menu, and reports the modifier keys.
+- **A pen as a pen:** the same winit says which touch is a pen (its barrel buttons, pressure and
+  tilt), so upstream's pen handling sees it; the barrel button right-clicks, opening the pen wheel.
 - **Desktop windows:** in Samsung DeX and on Googlebook OS the app runs in a window like any desktop
   app, its own top bar (File, Settings, the tabs, Report a bug) below the window's title bar.
 - **Files** through Android's file picker, mirrored to local copies, so Ctrl+S on a design opened

@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.60.0a** (upstream's 0.60.0). Next:
-**0.60.0b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.63.0a** (upstream's 0.63.0). Next:
+**0.63.0b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -21,7 +21,8 @@ doesn't, and the reverse.
 | Issue | Seen on | Work-around today | Plan |
 |---|---|---|---|
 | **In a Samsung DeX window the mouse pointer can be off from what it points at** ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9), [#10](https://github.com/deveshrai/Solidcraft-Android-Port/issues/10)); maximized, it lines up. Not reproduced yet: on a Galaxy Tab S12 in DeX (0.53.0a) and a Galaxy Z Fold with DeX on a TV (0.53.0a and 0.57.0a), a mouse swept over a button lands within about 1.5 px as the window opens, moves, resizes and is maximized and restored, and on 0.53.0a points clicked in a sketch land within 1 px ([the test](android-0570a-test.md#3-on-a-galaxy-z-fold-in-dex)). | Samsung DeX, 0.51.0a (reported; a Galaxy Tab S7+ in #10) | Maximize the window | Find the device, One UI version or display scaling it needs: the questions in #10 |
-| **0.60.0a has been tried only on the emulator.** On the Android 16 emulator, by Back, crash reports and over MCP ([the test](android-0600a-test.md)); 0.59.0a was tested by finger and over MCP on a Pixel 9 (Android 17, a Mali GPU), and 0.57.0a on a Galaxy Z Fold in DeX. Not tried on 0.60.0a: any real device, upstream's Assemble mode by finger, a tablet in the hand, DeX, an Adreno GPU, or OpenGL ES on a real GPU. Two-finger pan and pinch need a person: adb sends one finger. | Android 16 emulator, 0.60.0a | If the view or its edges look wrong, **Report a bug** in the app | Test with a finger on a Galaxy Tab, and on OpenGL ES with a debug build |
+| **0.63.0a's pen was a virtual one.** On a Pixel 9 (Android 17), a pen made by Android's `uinput` tool opened the menu and the pen wheel with its barrel button and deleted with them ([the test](android-0630a-test.md#4-the-pen-on-the-pixel-9)); a Samsung S Pen or a Bluetooth pen may report its button differently. Not tried on 0.63.0a: a real pen, a tablet, DeX, an Adreno GPU, OpenGL ES on a real GPU, a cold start. Two-finger pan and pinch need a person: adb sends one finger. | Pixel 9, 0.63.0a | If a pen's button does nothing, **Report a bug** in the app with the pen's make | Try it with the pens in #5 and #12 |
+| **Settings › Pen's button jobs don't apply.** On Android a pen's first barrel button right-clicks (the view's menu, or the pen wheel) and the second middle-clicks, whatever job is set: the jobs are applied by upstream's web input hook, which would make a pen box-select where it turns the view now ([why](android.md#pens-upstreams-input-stream)). Likewise Pencil mode's palm rejection, which upstream offers when a pen first touches. | 0.63.0a | Barrel button: right-click | Apply the jobs and Pencil mode without taking the pen's touches away |
 | **A linked design opens without its linked files.** Upstream 0.57's assemblies (`.scasm`) link part files (`.scprt`) beside them; Android's picker gives the app the one file picked, not its folder, so the assembly's components show a missing link (they keep the model saved with the assembly). | Galaxy Z Fold, 0.57.0a | Before moving a linked design to the device, **File › Package** it on the computer (upstream 0.54: the design and everything it links in one `.sc`), and open that | Ask Android for the folder's files (a folder picker) when a design links others |
 | **A mouse double-click on a file in Android's picker doesn't open it** in DeX on a TV; a double-click on a folder does, and a tap on the file does. | Galaxy Z Fold with DeX on a TV, 0.57.0a | Tap the file | See whether it is the picker's (Android's) or the mouse's timing |
 | **On a slow device a drag that starts slowly counts as a long press.** With the emulator drawing in software, a finger that stayed still a moment before moving showed "Nothing to select here" (the long-press pick) instead of drawing the selection box. | Android emulator (software Vulkan), 0.51.0a | Start moving at once | Find whether the long press is timed by frames, and time it by the touch instead |
@@ -61,6 +62,12 @@ solidcore, and they haven't been checked there yet.
 
 These come with upstream's code and fail the same way on a clean upstream checkout. They are
 reported or left to upstream, not patched in the port, so merges stay clean.
+
+- **Each modelled thread in a part takes longer than the one before**, since upstream 0.60.1: the
+  cassette's five tapped holes take 5.8, 10.6, 15.3, 19.6 and 23.3 s on a Pixel 9 (0.59.0a: 4 to
+  4.8 s each), and the whole cassette 163 s against 108 s
+  ([the test](android-0630a-test.md#6-threads-one-after-another)). The threads still build; to be
+  reported upstream.
 
 - On this port's build Mac, 15 tests fail on a clean upstream 0.24.0 checkout exactly as on the port,
   so they are left to upstream. The app is unaffected.
@@ -113,6 +120,8 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 
 | Issue | Fixed in |
 |---|---|
+| A pen alone couldn't delete: its barrel button never reached the app, so neither the view's menu nor the pen wheel opened ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12), [#5](https://github.com/deveshrai/Solidcraft-Android-Port/issues/5)) | 0.63.0a: a pen is reported as a pen, and its barrel button right-clicks |
+| Back sent the app to the background with Select Other's list still showing (a Galaxy Z Fold, 0.60.0a) | 0.63.0a: Back closes the list |
 | Back did nothing on Android 17 until the next touch (a Pixel 9): Android hands Back to the app's back callback there, and the app, idle, saw it only at its next frame | 0.59.0a: Back wakes the app ([android-0590a-test.md](android-0590a-test.md)) |
 | Back left the app with About or Messages still open; on Android 16 one press could count twice | 0.59.0a: Back closes any of the app's windows, one per press, and counts a press sent twice once |
 | A launch with the screen off could be stopped as not responding on a slow GPU (the emulator's software Vulkan, 0.51.0a), which moved the next launch to OpenGL ES | 0.58.2a compiles the view's shaders beside the window; on 0.59.0a a screen-off launch on software Vulkan drew with no ANR |

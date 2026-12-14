@@ -79,6 +79,18 @@ being edited or a sketch tool is on, a finger draws and drags as before.
 Asked for by [a2nr](https://github.com/a2nr) in
 [port issue #2](https://github.com/deveshrai/Solidcraft-Android-Port/issues/2). Added in port 0.28.0a.
 
+### A pen
+
+A pen draws, taps and turns the view as a finger does, and its button opens menus:
+
+- **Tap with the barrel button held** (the button on the pen's side):
+  on the model the **pen wheel** opens at the tip, with what fits what is selected; **More** has
+  the whole menu, Delete among it. On a Browser row, or anywhere else, that row's menu opens.
+- A pen's second button middle-clicks.
+- With a tool open the pen draws and picks without turning the view; fingers still turn it.
+
+Settings › Pen's button jobs don't apply on Android yet: the first button always right-clicks.
+
 ## Modelling by touch
 
 A block with a rounded edge, by finger only:

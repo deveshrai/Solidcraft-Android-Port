@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.63.0a](#0630a): upstream 0.60.1 to 0.63.0 (parts lists in drawings, fast big assemblies, fillets that keep the edge); a pen's barrel button opens the menu and the pen wheel (#5, #12)
 - [0.60.0a](#0600a): upstream 0.60.0 (Assemble mode, joints that capture position, faster fillets and shells, Extrude To Next)
 - [0.59.0a](#0590a): upstream 0.58.3 and 0.59.0 (tap a sketch line's size to type it, Break View, lofts to a point); Back works on Android 17; tested on a Pixel 9
 - [0.58.2a](#0582a): upstream 0.58.0 to 0.58.2 (annotations on the model, designs from other versions open at once); no black window at a cold start
@@ -31,6 +32,39 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.63.0a
+
+**Upstream 0.60.1 to 0.63.0**: everything in upstream's release notes for
+[0.60.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.60.1),
+[0.60.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.60.2),
+[0.61.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.61.0),
+[0.62.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.62.0) and
+[0.63.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.63.0). Drawings get parts
+lists, templates and sheets exported as SVG or PNG; big assemblies change, explode and solve in
+milliseconds; a fillet bigger than the face beside it keeps the edge; a design can save an STL, 3MF
+or STEP beside itself at every save; STEP export is twice as fast; IGES export.
+
+**A pen is a pen** ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12),
+[#5](https://github.com/deveshrai/Solidcraft-Android-Port/issues/5)). Android's pens reached the
+app as fingers, so a pen's button did nothing and a pen alone had no way to Delete. Now a tap with
+the barrel button held is a right-click: on the model it opens the pen wheel at the tip (More has
+the whole menu, with Delete), and on a Browser row its menu. The pen's pressure and tilt reach the
+app too, and with a tool open the pen draws without turning the view; with nothing open it still
+turns the view as a finger does. Settings › Pen's button jobs don't apply yet: the first button
+always right-clicks, the second middle-clicks.
+
+**Back closes Select Other's list**, which a held finger opens; it sent the app to the background
+with the list still showing.
+
+Each modelled thread in a part takes longer than the one before since upstream 0.60.1: the
+cassette's five tapped holes take 6 to 23 s each on a Pixel 9 (in
+[known issues](android-known-issues.md#upstreams-not-the-ports)).
+
+Designs saved by 0.63.0a are format 90 and don't open in earlier port releases.
+
+Tested: [android-0630a-test.md](android-0630a-test.md), on a Pixel 9 with a virtual pen, and
+the cassette and the linear stage built over MCP.
 
 ## 0.60.0a
 
