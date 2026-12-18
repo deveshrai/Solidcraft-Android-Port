@@ -7,7 +7,7 @@ upstream release.
 
 ![The port and upstream](screenshots/android/hero-port-vs-upstream.png)
 
-Current: **port 0.64.0a**, against **upstream 0.64.0** ([what's new](android-whats-new.md)). This page is
+Current: **port 0.67.1a**, against **upstream 0.67.1** ([what's new](android-whats-new.md)). This page is
 kept up to date with each port release ([keeping this page current](#keeping-this-page-current)).
 
 - [At a glance](#at-a-glance)
@@ -20,24 +20,25 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 
 ## At a glance
 
-| | Upstream 0.64.0 | Port 0.64.0a |
+| | Upstream 0.67.1 | Port 0.67.1a |
 |---|---|---|
 | Platforms | Windows, macOS, Linux, web | All of upstream's, **plus Android and Googlebook OS**: phones, tablets, foldables, Samsung DeX, Googlebooks (an arm64 APK, and an x86_64 one for Intel Googlebooks) |
 | Modelling | Everything: sketches, the solver, every feature and workspace, exact modelled threads, plugins | The same, unchanged |
 | Plugins | Sandboxed WebAssembly plugins (first: [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears)), installed from a `.zip` | The same; the `.zip` comes through Android's file picker |
-| AI agents | MCP over stdio on the same computer (`solidcraft-cli mcp`), and the agent chat | Upstream's, **plus an MCP server on the network** (Settings › MCP server): Claude Code in Termux on the device, or on a computer on the same Wi-Fi; long calls answer "still running" and wait through `pending`, each session on its own thread, timed batches timed where they computed |
-| Touch | Pen and touch input (Settings › Pen & Touch): touchscreen navigation (orbit, pan, pinch), off by default; a number pad for values | Upstream's, touchscreen navigation on by default, also with a dialog open, and a finger drags sketch geometry; in a sketch one finger draws the selection box; tap to select, finger-dragged dialog arrows, finger-scrolled drop-downs, **a crosshair to pick small edges and faces by finger** (view bar); a pen is a pen, its barrel button a right-click (the pen wheel), though Settings › Pen's button jobs and Pencil mode's palm rejection don't apply |
+| AI agents | MCP over stdio on the same computer (`solidcraft-cli mcp`), and the agent chat; code mode (`run_script`: one TypeScript program instead of many tool calls) | Upstream's, except code mode (its TypeScript runtime doesn't build for Android yet; commands and batches work), **plus an MCP server on the network** (Settings › MCP server): Claude Code in Termux on the device, or on a computer on the same Wi-Fi; long calls answer "still running" and wait through `pending`, each session on its own thread, timed batches timed where they computed |
+| Touch | Pen and touch input (Settings › Pen & Touch): touchscreen navigation (orbit, pan, pinch), off by default; a number pad for values | Upstream's, touchscreen navigation on by default, also with a dialog open, and a finger drags sketch geometry; in a sketch one finger draws the selection box; tap to select, finger-dragged dialog arrows, finger-scrolled drop-downs, **a crosshair to pick small edges and faces by finger** (view bar); **a two-finger tap right-clicks, a three-finger tap undoes**; a pen is a pen, its barrel button a right-click (the pen wheel), though Settings › Pen's button jobs and Pencil mode's palm rejection don't apply |
 | Desktop windows | The operating system's | In a DeX or Googlebook OS window the app keeps below the window's title bar |
 | Files | Native file dialogs; a design in one file, or linked part, assembly and drawing files | Android's file picker: device, SD card, Google Drive, any storage app; a linked design opens without its linked files ([known issues](android-known-issues.md)) |
 | Graphics | Vulkan, Metal, DirectX, OpenGL; Windows retries other APIs | Vulkan or OpenGL ES; a launch that can't start makes the next one use OpenGL ES; the viewport shader compiles on OpenGL ES; bodies are built on the CPU on Adreno, whose compiler crashes on the GPU tessellation shader |
 | Crash reports | Kept, shown at the next start, Report… drafts an issue upstream | The same, plus **Save a copy** through Android's picker; Report… drafts it on the port's tracker |
-| Design file format | 85 | 85: upstream's own |
+| Design file format | 95 | 95: upstream's own |
 
 ## What the port adds
 
 Everything below is about running SolidCraft on Android; the modelling is upstream's.
 
 - **Touch:** one finger orbits (in a sketch it draws the selection box), two fingers pan, a pinch zooms about the fingers, a tap selects,
+  a two-finger tap is the right-click (the menu, or a tool's finish) and a three-finger tap undoes,
   a finger drags a dialog's arrows and scrolls a tall drop-down, and the view bar's crosshair
   button picks small edges and faces a finger would cover. All of it goes through upstream's single
   camera-input path (`navigation::handle`). Guide: [android-touch.md](android-touch.md).
@@ -95,6 +96,9 @@ Kept honest, so nobody is surprised (the full list, with work-arounds and plans:
 [android-known-issues.md](android-known-issues.md)):
 
 - **Autosave recovery** isn't on Android yet: save your work.
+- **Code mode** (upstream 0.67's `run_script`, an agent's TypeScript program) isn't on Android:
+  its runtime, QuickJS through `rquickjs`, has no Android build yet. Agents send commands one at a
+  time or as a batch, as before.
 - **"Open with"** from other apps isn't there yet: use File › Open.
 - The **on-screen keyboard** covers the lower part of the screen, and the app doesn't move above
   it. A hardware keyboard avoids this.

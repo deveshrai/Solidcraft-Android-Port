@@ -17,7 +17,7 @@ phones, tablets and Snapdragon Googlebooks; x86_64 for Intel Googlebooks).
 
 | Added in this port | What it gives you | Guide |
 |---|---|---|
-| **Touch** | One finger orbits (in a sketch it draws the selection box), two pan, a pinch zooms, and a **crosshair** picks small edges and faces by finger; dialog arrows and long menus follow a finger; a pen hovers as a mouse does, and its barrel button right-clicks | [Using it](docs/android-touch.md) |
+| **Touch** | One finger orbits (in a sketch it draws the selection box), two pan, a pinch zooms, a **two-finger tap** right-clicks and a **three-finger tap** undoes, and a **crosshair** picks small edges and faces by finger; dialog arrows and long menus follow a finger; a pen hovers as a mouse does, and its barrel button right-clicks | [Using it](docs/android-touch.md) |
 | **Desktop windows** | In Samsung DeX and on Googlebook OS the app runs in a window, with a mouse, trackpad and keyboard as on a computer | [Using it](docs/android-touch.md#mouse-and-keyboard) |
 | **Files** | Open, save, import and export through Android's picker: device, SD card, Google Drive | [Files](docs/android-touch.md#files) |
 | **MCP server on the network** | One switch in Settings: Claude Code in Termux on the device, or on a computer on the same Wi-Fi, models in the app while you watch | [MCP server](docs/android-mcp.md) |
@@ -26,7 +26,15 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
-**New in 0.64.0a:** upstream's 0.64.0, with center lines in drawings, welds over gaps and holes,
+**New in 0.67.1a:** upstream's 0.65.0 to 0.67.1, with Living Hinge, section views in drawings,
+kernel work on every core and Split Body keeping one piece; a two-finger tap opens the menu of
+what is between the fingers (so a finger can delete) and ends a tool's chain, and a three-finger
+tap undoes ([#13](https://github.com/deveshrai/Solidcraft-Android-Port/issues/13),
+[#14](https://github.com/deveshrai/Solidcraft-Android-Port/issues/14),
+[#18](https://github.com/deveshrai/Solidcraft-Android-Port/issues/18)); tested on a Galaxy Z Fold
+with a virtual touchscreen, not yet with real fingers ([the test](docs/android-0671a-test.md)).
+Agents' code mode (upstream 0.67) isn't on Android yet.
+**In 0.64.0a:** upstream's 0.64.0, with center lines in drawings, welds over gaps and holes,
 and Onshape assemblies placed from STEP; a pen above the screen highlights and shows tooltips, and
 its button clicks there without touching, also for the OPPO pen, which sends its button as a key
 ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12)); tested on a Galaxy Z Fold
