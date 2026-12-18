@@ -23,5 +23,6 @@ serde_json = { workspace = true }
 # Windows, wasm). 32-bit Windows and FreeBSD have none, and generating them would add bindgen and
 # libclang, so there the TypeScript runtime is left out and `ts::TsRuntime::run` says so
 # (src/ts/unavailable.rs). Keep this list and the `cfg` in src/ts/mod.rs the same.
-[target.'cfg(not(any(all(target_os = "windows", target_arch = "x86"), target_os = "freebsd")))'.dependencies]
+# SolidCraft (Android port): Android is on the list too; rquickjs-sys has no bindings for it.
+[target.'cfg(not(any(all(target_os = "windows", target_arch = "x86"), target_os = "freebsd", target_os = "android")))'.dependencies]
 rquickjs = { workspace = true }

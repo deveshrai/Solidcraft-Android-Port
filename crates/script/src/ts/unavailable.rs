@@ -8,7 +8,12 @@ use crate::error::{ProfileError, ScriptError};
 use crate::{Outcome, Run};
 
 /// What a run says on these targets.
+#[cfg(not(target_os = "android"))]
 pub const UNAVAILABLE: &str = "TypeScript scripts aren't available on this platform (32-bit Windows and FreeBSD builds have no script runtime); use the 64-bit Windows, macOS or Linux build";
+/// SolidCraft (Android port): what a run says on Android.
+#[cfg(target_os = "android")]
+pub const UNAVAILABLE: &str =
+    "TypeScript scripts aren't available in SolidCraft for Android yet (it has no script runtime); send the commands one at a time or as a batch";
 
 /// A profile, checked, that refuses every run: there is no QuickJS on this target.
 pub struct TsRuntime {
