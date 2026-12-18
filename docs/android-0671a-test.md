@@ -87,6 +87,7 @@ the screen's 180° rotation; fingers land 80 px apart. Screenshots after each st
 | Sketch on the face, Line: two points, then a two-finger tap | One line; the chain ended, nothing added at the first finger (first build: a second segment to the first finger, fixed) |
 | A second two-finger tap | The Line tool ended |
 | Three-finger tap in the sketch | The line undone |
+| On the published APK: a line dimensioned to 42 mm, a two-finger tap on empty space, then one on the dimension | The Dimension tool ended; the dimension selected and its menu open (Repeat, Toggle Driven Dimension, Delete…); Delete removed it |
 | Two fingers moved 400 px together | The view panned by the fingers' travel; no menu, no point |
 | Two fingers spread from 150 to 650 px | The view zoomed about the point between them; no menu, no point |
 | One-finger taps throughout (ribbon tabs, OK, Create Sketch in the menu) | Each did what a tap does |
@@ -96,6 +97,6 @@ the screen's 180° rotation; fingers land 80 px apart. Screenshots after each st
 - **Real fingers**: they land and lift tens of milliseconds apart and roll a little, where the
   virtual ones were exact. #13, #14 and #18 are asked to try it; the 0.4 s and 16-point limits are
   the ones to tune from what they report.
-- A two-finger tap on a sketch dimension or constraint (its menu's Delete, #18), on a phone, and in
+- A two-finger tap on a sketch constraint, on a phone, and in
   DeX with a mouse (the mouse never makes a finger tap, so nothing should change).
 - Code mode, which isn't on Android.
