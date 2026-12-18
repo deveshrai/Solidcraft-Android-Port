@@ -31,6 +31,8 @@ trackpad, mouse and keyboard as on a computer.
 | Crosshair button (end of the view bar) | Turns crosshair picking on: one finger on the model then aims a crosshair above it, and lifting selects what it is on ([below](#picking-with-a-crosshair)) |
 | Two-finger drag | Pan the view with the fingers |
 | Pinch | Zoom about the point between the fingers |
+| Two-finger tap | The right-click, between the fingers: the menu of what is there (a face, an edge, a sketch line, a dimension, with Delete), or empty space's menu; in a tool, its right-click (the Line tool ends the chain, then the tool) |
+| Three-finger tap | Undo (as Ctrl+Z); in a text field, the field's own undo |
 | Drag a dialog's arrow | Change its value (Extrude distance, Fillet radius…) |
 | Drag a menu or dialog up or down | Scroll it: a ribbon menu taller than the screen (Model › Create runs past the bottom on a foldable) or a tall dialog. A mouse drags a menu row onto the ribbon to pin it instead |
 | Home button by the axis triad | Return to the home view |
@@ -50,6 +52,30 @@ finger turns the view again. While a sketch tool is on, a one-finger drag draws;
 | One finger: orbit | Pinch: zoom | Two fingers: pan |
 |---|---|---|
 | ![One finger orbiting the view](screenshots/android/05-touch-orbit.jpg) | ![A pinch zooming in](screenshots/android/06-touch-pinch.jpg) | ![Two fingers panning](screenshots/android/07-touch-pan.jpg) |
+
+### Tapping with two or three fingers
+
+A finger has no right button, and holding it still is Select Other's (the list of what lies under
+it). So two gestures stand in for the mouse:
+
+- **Tap two fingers together** for the right-click, between the fingers. On a face, an edge or a
+  sketch line it opens that item's menu, selecting it first as a right-click does; on empty space,
+  the view's menu. In a tool it is the tool's right-click: in the Line tool the first two-finger
+  tap ends the open chain and the second ends the tool.
+- **Tap three fingers together** to undo, as Ctrl+Z does: a step of the design, or in a tool or a
+  text field that tool's or field's own step.
+
+A tap counts when every finger lifts within 0.4 s of the first landing and none slides more than
+16 points; a slide is a pan or a pinch, as before. The first finger of a two-finger tap doesn't
+click where it is, so the Line tool gets no stray point.
+
+| Two fingers on a face: its menu | In the Line tool: the chain ends |
+|---|---|
+| ![A two-finger tap on a box's top face, its menu open](screenshots/android/two-finger-menu-fold-0671a.jpg) | ![The Line tool after a two-finger tap: one line, the chain ended](screenshots/android/two-finger-line-fold-0671a.jpg) |
+
+Asked for in [port issues #13 and #14](https://github.com/deveshrai/Solidcraft-Android-Port/issues/13)
+by [OrangeP1rate](https://github.com/OrangeP1rate), and in
+[#18](https://github.com/deveshrai/Solidcraft-Android-Port/issues/18). Added in port 0.67.1a.
 
 ### Picking with a crosshair
 

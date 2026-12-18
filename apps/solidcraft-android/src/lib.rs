@@ -217,6 +217,10 @@ mod android {
             // The desktop's hook, not the web's: the web's takes a pen's touches out of egui's
             // input (a browser also sends the pen as a mouse), and here the touches are all egui
             // has of the pen; kept, a pen still turns the view as a finger does.
+            // Two fingers tapped together right-click, three undo (#13, #14).
+            if self.pointers.finger_taps(&mut raw.events) {
+                ctx.request_repaint();
+            }
             self.pointers.steady_hover(&mut raw.events);
             self.app.raw_input_hook_with_pointers(ctx, raw, self.pointers.take());
         }

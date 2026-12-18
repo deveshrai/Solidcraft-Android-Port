@@ -161,6 +161,36 @@
       "tests": []
     },
     {
+      "name": "TypeScript code mode",
+      "why": "rquickjs-sys has no bindings for Android, so Android joins upstream's targets without the TypeScript runtime: run_script says it isn't available there",
+      "files": [
+        "crates/script/Cargo.toml",
+        "crates/script/src/ts/mod.rs",
+        "crates/script/src/ts/tests.rs",
+        "crates/script/src/ts/unavailable.rs"
+      ],
+      "tests": [
+        "craft-script --lib ts::"
+      ],
+      "markers": [
+        {
+          "file": "crates/script/Cargo.toml",
+          "pattern": "SolidCraft \\(Android port\\): Android is on the list too",
+          "count": 1
+        },
+        {
+          "file": "crates/script/src/ts/mod.rs",
+          "pattern": "SolidCraft \\(Android port\\): Android is on the list",
+          "count": 1
+        },
+        {
+          "file": "crates/script/src/ts/unavailable.rs",
+          "pattern": "SolidCraft \\(Android port\\): what a run says on Android",
+          "count": 1
+        }
+      ]
+    },
+    {
       "name": "GPU tessellation",
       "why": "Bodies are built on the CPU where the driver crashes compiling upstream 0.40's evaluation shader (Adreno 840 on a Galaxy Z Fold: a null read in vkCreateComputePipelines); a launch that died compiling it leaves a marker, and later launches skip it",
       "files": [

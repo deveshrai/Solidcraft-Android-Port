@@ -12,6 +12,10 @@
 //! A hovering pen moves egui's pointer only once it has gone a few points
 //! ([`AndroidPointers::steady_hover`]): a hand holding a pen above the screen trembles, and egui
 //! shows a tooltip only while the pointer stays still.
+//!
+//! A tap of two fingers together is the finger's right-click, at the middle of the fingers, and a
+//! tap of three is undo ([`AndroidPointers::finger_taps`], #13, #14): a finger has no button to
+//! end a line, leave a tool or open a menu.
 
 use std::time::Instant;
 
@@ -24,6 +28,87 @@ const MOUSE: i64 = -1;
 
 /// How far a hovering pen goes before egui's pointer follows it, in points.
 const HOVER_STEADY: f32 = 4.0;
+
+/// The longest a tap of several fingers takes, from its first finger down to its last up, in
+/// seconds.
+const FINGER_TAP_TIME: f64 = 0.4;
+/// How far each finger of a tap of several fingers may move, in points: fingers landing together
+/// roll a little.
+const FINGER_TAP_SLOP: f32 = 16.0;
+
+/// A tap of several fingers together.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FingerTap {
+    /// Two fingers: the right-click, at the middle of where they landed.
+    Two(Pos2),
+    /// Three fingers: undo.
+    Three,
+}
+
+/// The fingers of a touch gesture since its first finger landed, for [`FingerTap`].
+#[derive(Debug, Default)]
+struct TapTracker {
+    /// When the first finger landed.
+    start: f64,
+    /// Where each finger landed.
+    landed: Vec<(u64, Pos2)>,
+    /// The fingers down now.
+    down: Vec<u64>,
+    /// No tap: a finger moved, stayed too long, was cancelled, or a pen joined.
+    spoiled: bool,
+}
+
+impl TapTracker {
+    /// Note a finger's touch; at its last finger's lift, the tap it made, if any.
+    fn note(&mut self, id: u64, phase: Phase, pos: Pos2, time: f64) -> Option<FingerTap> {
+        match phase {
+            Phase::Down => {
+                if self.down.is_empty() {
+                    *self = TapTracker { start: time, ..TapTracker::default() };
+                }
+                if !self.down.contains(&id) {
+                    self.down.push(id);
+                }
+                if !self.landed.iter().any(|(i, _)| *i == id) {
+                    self.landed.push((id, pos));
+                }
+                self.spoiled |= self.landed.len() > 3;
+                None
+            }
+            Phase::Move | Phase::Up => {
+                let strayed = self.landed.iter().any(|(i, at)| *i == id && at.distance(pos) > FINGER_TAP_SLOP);
+                self.spoiled |= strayed || time - self.start > FINGER_TAP_TIME;
+                if phase == Phase::Move {
+                    return None;
+                }
+                self.down.retain(|d| *d != id);
+                if !self.down.is_empty() || self.spoiled {
+                    return None;
+                }
+                // Once, for the gesture's last lift.
+                self.spoiled = true;
+                let n = self.landed.len() as f32;
+                let middle = self.landed.iter().fold(egui::Vec2::ZERO, |sum, (_, at)| sum + at.to_vec2()) / n;
+                match self.landed.len() {
+                    2 => Some(FingerTap::Two(middle.to_pos2())),
+                    3 => Some(FingerTap::Three),
+                    _ => None,
+                }
+            }
+            Phase::Cancel => {
+                self.down.retain(|d| *d != id);
+                self.spoiled = true;
+                None
+            }
+            _ => None,
+        }
+    }
+
+    /// A pen, a lost focus or another tool ends any tap under way.
+    fn spoil(&mut self) {
+        self.spoiled = true;
+    }
+}
 
 /// The tool behind an event, as Android names it.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
@@ -113,6 +198,12 @@ pub struct AndroidPointers {
     pen_hovering: bool,
     /// Where egui's pointer was last let move to while the pen hovers.
     hover_anchor: Option<Pos2>,
+    /// The fingers of the touch gesture under way, for a tap of several.
+    taps: TapTracker,
+    /// A tap of several fingers made since the last frame.
+    tapped: Option<FingerTap>,
+    /// A finger that landed beside the first since the last frame, and where.
+    joined: Option<(u64, Pos2)>,
 }
 
 impl Default for AndroidPointers {
@@ -125,6 +216,9 @@ impl Default for AndroidPointers {
             touches: Vec::new(),
             pen_hovering: false,
             hover_anchor: None,
+            taps: TapTracker::default(),
+            tapped: None,
+            joined: None,
         }
     }
 }
@@ -233,6 +327,7 @@ impl AndroidPointers {
                         e.sample.pressure = (!ends).then_some(d.pressure);
                         e.sample.tilt = d.pen_tilt();
                         self.frame.note_touch_source(egui::TouchId::from(touch.id), source);
+                        self.taps.spoil();
                         e
                     }
                     None => {
@@ -244,6 +339,13 @@ impl AndroidPointers {
                         if details.is_some_and(|d| d.id == touch.id && matches!(d.tool, Tool::Finger | Tool::Palm)) {
                             self.frame.note_touch_source(egui::TouchId::from(touch.id), Source::Touch);
                         }
+                        if let Some(tap) = self.taps.note(touch.id, phase, pos, time) {
+                            self.tapped = Some(tap);
+                        }
+                        let first_is_finger = self.touches.first().is_some_and(|t| self.taps.down.contains(t));
+                        if phase == Phase::Down && self.taps.down.len() >= 2 && first_is_finger {
+                            self.joined = Some((touch.id, pos));
+                        }
                         e
                     }
                 };
@@ -253,6 +355,8 @@ impl AndroidPointers {
                 self.pen_hovering = false;
                 self.buttons = 0;
                 self.touches.clear();
+                self.taps = TapTracker::default();
+                self.joined = None;
                 self.frame.lost = true;
             }
             _ => {}
@@ -277,6 +381,49 @@ impl AndroidPointers {
             },
             _ => true,
         });
+    }
+
+    /// A tap of several fingers, as the input it stands for: two fingers right-click at their
+    /// middle, three press Ctrl+Z (undo, as the keyboard's shortcut does, so a tool or a text
+    /// field undoes its own step). It waits for a frame without touches: in the frame the last
+    /// finger lifts, the view still takes the fingers for a pan, and a right-click there finds
+    /// nothing under it. True while one waits, so the caller asks for that frame.
+    ///
+    /// egui makes the first finger the mouse: a finger that stays still while another taps or
+    /// pinches would click where it is let go (a point in the Line tool). When a second finger
+    /// lands, the pointer moves to it, so the first finger's press is a drag, and the view's
+    /// touch navigation owns it.
+    pub fn finger_taps(&mut self, events: &mut Vec<egui::Event>) -> bool {
+        if let Some((id, pos)) = self.joined.take() {
+            let landed =
+                |e: &egui::Event| matches!(e, egui::Event::Touch { id: t, phase: egui::TouchPhase::Start, .. } if *t == egui::TouchId::from(id));
+            let at = events.iter().position(landed).map_or(events.len(), |i| i + 1);
+            events.insert(at, egui::Event::PointerMoved(pos));
+        }
+        if self.tapped.is_some() && events.iter().any(|e| matches!(e, egui::Event::Touch { .. })) {
+            return true;
+        }
+        match self.tapped.take() {
+            Some(FingerTap::Two(pos)) => {
+                events.push(egui::Event::PointerMoved(pos));
+                for pressed in [true, false] {
+                    events.push(egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Secondary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    });
+                }
+            }
+            Some(FingerTap::Three) => {
+                let ctrl = egui::Modifiers { ctrl: true, command: true, ..egui::Modifiers::NONE };
+                for pressed in [true, false] {
+                    events.push(egui::Event::Key { key: egui::Key::Z, physical_key: None, pressed, repeat: false, modifiers: ctrl });
+                }
+            }
+            None => {}
+        }
+        false
     }
 
     /// The events since the last frame, once.
@@ -452,5 +599,154 @@ mod tests {
         assert_eq!(f.events[0].sample.pressure, None);
         assert_eq!(f.events[0].sample.tilt, Tilt::default());
         assert!(f.lost);
+    }
+
+    fn finger(id: u64) -> Option<Details> {
+        Some(Details { tool: Tool::Finger, tilt: None, ..pen(id, true, false) })
+    }
+
+    /// Fingers `ids` land at x = 10, 50, 90… (y = 40, scale 1), stay, and lift; the input the tap
+    /// stands for.
+    fn tap_of(p: &mut AndroidPointers, ids: &[u64], moved: f64) -> Vec<egui::Event> {
+        for (n, id) in ids.iter().enumerate() {
+            p.note(&touch(*id, TouchPhase::Started, 10.0 + 40.0 * n as f64), finger(*id), 1.0);
+        }
+        // The frame they landed in.
+        p.finger_taps(&mut Vec::new());
+        for (n, id) in ids.iter().enumerate() {
+            p.note(&touch(*id, TouchPhase::Moved, 10.0 + 40.0 * n as f64 + moved), finger(*id), 1.0);
+        }
+        for (n, id) in ids.iter().enumerate() {
+            p.note(&touch(*id, TouchPhase::Ended, 10.0 + 40.0 * n as f64 + moved), finger(*id), 1.0);
+        }
+        let mut events = Vec::new();
+        p.finger_taps(&mut events);
+        events
+    }
+
+    /// Two fingers tapped together right-click at the middle of where they landed; three press
+    /// Ctrl+Z (#13, #14).
+    #[test]
+    fn a_tap_of_two_fingers_right_clicks_and_of_three_undoes() {
+        let mut p = AndroidPointers::default();
+        let two = tap_of(&mut p, &[1, 2], 3.0);
+        let middle = egui::pos2(30.0, 40.0);
+        assert_eq!(
+            two,
+            vec![
+                egui::Event::PointerMoved(middle),
+                egui::Event::PointerButton { pos: middle, button: egui::PointerButton::Secondary, pressed: true, modifiers: egui::Modifiers::NONE },
+                egui::Event::PointerButton { pos: middle, button: egui::PointerButton::Secondary, pressed: false, modifiers: egui::Modifiers::NONE },
+            ]
+        );
+        let three = tap_of(&mut p, &[3, 4, 5], 0.0);
+        assert!(matches!(
+            three.as_slice(),
+            [
+                egui::Event::Key { key: egui::Key::Z, pressed: true, modifiers: m, .. },
+                egui::Event::Key { key: egui::Key::Z, pressed: false, .. },
+            ] if m.ctrl && m.command && !m.shift
+        ));
+        assert!(tap_of(&mut p, &[6, 7], 0.0).len() == 3, "the next tap counts too");
+        let mut none = Vec::new();
+        p.finger_taps(&mut none);
+        assert!(none.is_empty(), "once per tap");
+    }
+
+    /// The tap waits out the frame its fingers lift in, where the view still takes them for a
+    /// pan, and asks for the next frame.
+    #[test]
+    fn a_tap_waits_for_a_frame_without_touches() {
+        let mut p = AndroidPointers::default();
+        for (n, id) in [1u64, 2].iter().enumerate() {
+            p.note(&touch(*id, TouchPhase::Started, 10.0 + 40.0 * n as f64), finger(*id), 1.0);
+        }
+        p.finger_taps(&mut Vec::new());
+        for (n, id) in [1u64, 2].iter().enumerate() {
+            p.note(&touch(*id, TouchPhase::Ended, 10.0 + 40.0 * n as f64), finger(*id), 1.0);
+        }
+        let lift = egui::Event::Touch {
+            device_id: egui::TouchDeviceId(0),
+            id: egui::TouchId(2),
+            phase: egui::TouchPhase::End,
+            pos: egui::pos2(50.0, 40.0),
+            force: None,
+        };
+        let mut events = vec![lift.clone()];
+        assert!(p.finger_taps(&mut events), "it waits");
+        assert_eq!(events, vec![lift]);
+        let mut events = Vec::new();
+        assert!(!p.finger_taps(&mut events));
+        assert_eq!(events.len(), 3, "then right-clicks");
+    }
+
+    /// A second finger moves egui's pointer to it, right after its touch, so the first finger's
+    /// press is a drag the view's touch navigation owns, never a click; a pen keeps its pointer.
+    #[test]
+    fn a_second_finger_takes_the_first_fingers_click_away() {
+        let mut p = AndroidPointers::default();
+        p.note(&touch(1, TouchPhase::Started, 10.0), finger(1), 1.0);
+        let mut events = Vec::new();
+        p.finger_taps(&mut events);
+        assert!(events.is_empty(), "one finger is egui's own");
+        p.note(&touch(2, TouchPhase::Started, 50.0), finger(2), 1.0);
+        let landed = egui::Event::Touch {
+            device_id: egui::TouchDeviceId(0),
+            id: egui::TouchId::from(2u64),
+            phase: egui::TouchPhase::Start,
+            pos: egui::pos2(50.0, 40.0),
+            force: None,
+        };
+        let gone = egui::Event::PointerGone;
+        let mut events = vec![landed.clone(), gone.clone()];
+        p.finger_taps(&mut events);
+        assert_eq!(events, vec![landed, egui::Event::PointerMoved(egui::pos2(50.0, 40.0)), gone]);
+        // A finger beside a pen's stroke leaves the pen's pointer alone.
+        let mut p = AndroidPointers::default();
+        p.note(&touch(3, TouchPhase::Started, 10.0), Some(pen(3, true, false)), 1.0);
+        p.note(&touch(4, TouchPhase::Started, 50.0), finger(4), 1.0);
+        let mut events = Vec::new();
+        p.finger_taps(&mut events);
+        assert!(events.is_empty());
+    }
+
+    /// A finger that slides pans or pinches; one finger is a plain tap; four make nothing.
+    #[test]
+    fn only_a_still_tap_of_two_or_three_counts() {
+        let mut p = AndroidPointers::default();
+        assert!(tap_of(&mut p, &[1, 2], 20.0).is_empty(), "the fingers slid: a pan");
+        assert!(tap_of(&mut p, &[3], 0.0).is_empty(), "one finger is egui's own tap");
+        assert!(tap_of(&mut p, &[4, 5, 6, 7], 0.0).is_empty());
+        // A cancelled finger (Android took the gesture) makes no tap.
+        p.note(&touch(8, TouchPhase::Started, 10.0), finger(8), 1.0);
+        p.note(&touch(9, TouchPhase::Started, 50.0), finger(9), 1.0);
+        p.finger_taps(&mut Vec::new());
+        p.note(&touch(8, TouchPhase::Cancelled, 10.0), finger(8), 1.0);
+        p.note(&touch(9, TouchPhase::Ended, 50.0), finger(9), 1.0);
+        let mut events = Vec::new();
+        p.finger_taps(&mut events);
+        assert!(events.is_empty());
+        // A pen in the gesture: the pen's, not a finger tap.
+        p.note(&touch(10, TouchPhase::Started, 10.0), finger(10), 1.0);
+        p.note(&touch(11, TouchPhase::Started, 50.0), Some(pen(11, true, false)), 1.0);
+        p.note(&touch(11, TouchPhase::Ended, 50.0), Some(pen(11, false, false)), 1.0);
+        p.note(&touch(10, TouchPhase::Ended, 10.0), finger(10), 1.0);
+        p.finger_taps(&mut events);
+        assert!(events.is_empty());
+    }
+
+    /// Fingers held longer than a tap are a hold, not a tap.
+    #[test]
+    fn a_slow_tap_is_no_tap() {
+        let mut t = TapTracker::default();
+        let at = egui::pos2(10.0, 10.0);
+        assert_eq!(t.note(1, Phase::Down, at, 0.0), None);
+        assert_eq!(t.note(2, Phase::Down, at, 0.1), None);
+        assert_eq!(t.note(1, Phase::Up, at, 0.2), None);
+        assert_eq!(t.note(2, Phase::Up, at, FINGER_TAP_TIME + 0.01), None);
+        assert_eq!(t.note(3, Phase::Down, at, 1.0), None);
+        assert_eq!(t.note(4, Phase::Down, at, 1.1), None);
+        assert_eq!(t.note(3, Phase::Up, at, 1.2), None);
+        assert_eq!(t.note(4, Phase::Up, at, 1.3), Some(FingerTap::Two(at)));
     }
 }

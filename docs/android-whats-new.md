@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.67.1a](#0671a): upstream 0.65.0 to 0.67.1 (Living Hinge, faster kernel work on every core, Split Body keeps one piece); a two-finger tap right-clicks and a three-finger tap undoes (#13, #14, #18)
 - [0.64.0a](#0640a): upstream 0.64.0 (center lines in drawings, welds over gaps and holes, Onshape assemblies from STEP); a hovering pen highlights and its button works above the screen; the OPPO pen's button (#12)
 - [0.63.0a](#0630a): upstream 0.60.1 to 0.63.0 (parts lists in drawings, fast big assemblies, fillets that keep the edge); a pen's barrel button opens the menu and the pen wheel (#5, #12)
 - [0.60.0a](#0600a): upstream 0.60.0 (Assemble mode, joints that capture position, faster fillets and shells, Extrude To Next)
@@ -33,6 +34,40 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.67.1a
+
+**Upstream 0.65.0 to 0.67.1**: everything in upstream's release notes for
+[0.65.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.65.0),
+[0.66.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.66.0),
+[0.67.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.67.0) and
+[0.67.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.67.1). Among them: section
+views in drawings, Living Hinge for laser-cut plates, fillets and other kernel work on every core
+of the device, Split Body keeping one piece or splitting with several planes, an Insert Fastener
+gallery, sketch Move and Copy with 3D arrows, and many fillet, shell and weld fixes. An agent's
+long design changes no longer compare every pair of earlier mates, which made a long run slower
+the longer it went ([upstream #27064](https://github.com/tangency-labs/solidcraft/issues/27064),
+profiled for the port).
+
+**A two-finger tap right-clicks; a three-finger tap undoes**
+([#13](https://github.com/deveshrai/Solidcraft-Android-Port/issues/13),
+[#14](https://github.com/deveshrai/Solidcraft-Android-Port/issues/14),
+[#18](https://github.com/deveshrai/Solidcraft-Android-Port/issues/18)). Two fingers tapped together
+open the menu of what is between them (a face, an edge, a sketch line, empty space), so deleting
+by finger no longer needs a long press, which is Select Other's. In a tool the tap is its
+right-click: in the Line tool it ends the chain, then the tool. Three fingers tapped together undo.
+The first finger of a two-finger gesture no longer clicks where it lifts, so a tap or a pinch in
+the Line tool leaves no stray point. [Guide](android-touch.md#tapping-with-two-or-three-fingers).
+
+**Code mode isn't on Android.** Upstream 0.67's `run_script` runs an agent's TypeScript program on
+QuickJS, which has no Android build yet, so the port leaves it out as upstream does on 32-bit
+Windows and FreeBSD. A call says so, and commands and batches work as before.
+
+Designs saved by 0.67.1a are format 95 and don't open in earlier port releases.
+
+Tested: [android-0671a-test.md](android-0671a-test.md), on a Galaxy Z Fold with a virtual
+touchscreen made by Android's `uinput` tool (taps of two and three still fingers, two-finger pans
+and pinches). Real fingers are for #13, #14 and #18 to try.
 
 ## 0.64.0a
 
