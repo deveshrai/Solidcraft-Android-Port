@@ -227,6 +227,9 @@ pub struct AndroidPointers {
     joined: Option<(u64, Pos2)>,
     /// A lone finger's press while it waits to see whether more fingers come.
     held: Option<HeldPress>,
+    /// A quick tap's release (and the pointer's going), kept for the next frame: see
+    /// [`Self::hold_press`].
+    later: Vec<egui::Event>,
 }
 
 impl Default for AndroidPointers {
@@ -243,6 +246,7 @@ impl Default for AndroidPointers {
             tapped: None,
             joined: None,
             held: None,
+            later: Vec::new(),
         }
     }
 }
@@ -392,6 +396,7 @@ impl AndroidPointers {
                 self.taps = TapTracker::default();
                 self.joined = None;
                 self.held = None;
+                self.later.clear();
                 self.frame.lost = true;
             }
             _ => {}
@@ -431,7 +436,8 @@ impl AndroidPointers {
     /// end hands it to egui, where the finger landed. A second finger that comes later moves the
     /// pointer to it, so the first finger's press is a drag, not a click.
     pub fn finger_taps(&mut self, events: &mut Vec<egui::Event>) -> bool {
-        let holding = self.hold_press(events, self.start.elapsed().as_secs_f64());
+        events.splice(0..0, self.later.drain(..));
+        let holding = self.hold_press(events, self.start.elapsed().as_secs_f64()) || !self.later.is_empty();
         if let Some((id, pos)) = self.joined.take() {
             let landed =
                 |e: &egui::Event| matches!(e, egui::Event::Touch { id: t, phase: egui::TouchPhase::Start, .. } if *t == egui::TouchId::from(id));
@@ -465,6 +471,11 @@ impl AndroidPointers {
     }
 
     /// [`Self::finger_taps`]'s wait for a lone finger's press, at `now`; true while it waits.
+    ///
+    /// A finger lifted within the wait has its press handed over in that frame and its release
+    /// (with egui-winit's `PointerGone`) in the next: all three in one frame, egui finds no
+    /// pointer to hit-test the release against, and a widget that waits for egui's click (a
+    /// ribbon group's label) never opens (#20).
     fn hold_press(&mut self, events: &mut Vec<egui::Event>, now: f64) -> bool {
         let Some(held) = self.held.as_mut() else { return false };
         let finger = egui::TouchId::from(held.id);
@@ -509,14 +520,21 @@ impl AndroidPointers {
             self.held = None;
             return false;
         }
-        let at = match lifted {
-            Some(end) => primary_at(events, end, false).unwrap_or(events.len()),
-            None if held.let_go || now - held.since >= FINGER_PRESS_WAIT => taken_at.unwrap_or(0),
+        let (at, release) = match lifted {
+            Some(end) => match primary_at(events, end, false) {
+                Some(i) => (i, true),
+                None => (events.len(), false),
+            },
+            None if held.let_go || now - held.since >= FINGER_PRESS_WAIT => (taken_at.unwrap_or(0), false),
             None => {
                 held.press = Some(press);
                 return true;
             }
         };
+        if release {
+            let gone = events.get(at + 1).is_some_and(|e| matches!(e, egui::Event::PointerGone));
+            self.later.extend(events.drain(at..at + 1 + usize::from(gone)));
+        }
         events.insert(at, press);
         self.held = None;
         false
@@ -819,8 +837,11 @@ mod tests {
         landed(&mut p, 1);
         p.note(&touch(1, TouchPhase::Ended, 12.0), finger(1), 1.0);
         let mut events = vec![egui_touch(1, egui::TouchPhase::End, 12.0), primary(12.0, false), egui::Event::PointerGone];
+        assert!(p.finger_taps(&mut events), "a tap asks for the frame its release comes in");
+        assert_eq!(events, [egui_touch(1, egui::TouchPhase::End, 12.0), primary(10.0, true)], "a tap: press");
+        let mut events = Vec::new();
         assert!(!p.finger_taps(&mut events));
-        assert_eq!(events[1..3], [primary(10.0, true), primary(12.0, false)], "a tap: press, then release");
+        assert_eq!(events, [primary(12.0, false), egui::Event::PointerGone], "then, a frame later, the release (#20)");
         landed(&mut p, 2);
         p.note(&touch(2, TouchPhase::Moved, 40.0), finger(2), 1.0);
         let mut events = vec![egui::Event::PointerMoved(egui::pos2(40.0, 40.0))];
