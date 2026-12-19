@@ -26,6 +26,8 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
+**New in 0.68.0b:** a quick finger tap on a ribbon group's name opens its list again ([#20](https://github.com/deveshrai/Solidcraft-Android-Port/issues/20)).
+
 **New in 0.68.0a:** upstream's 0.68.0, with Forms (freeform modelling as its own mode), Parting
 Draft, reference images moved and calibrated in the view, and many fillet and speed fixes; with a
 finger, Enter on the number pad moves to the next empty value box ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)).

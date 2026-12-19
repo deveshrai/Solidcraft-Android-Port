@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.68.0a** (upstream's 0.68.0). Next:
-**0.68.0b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.68.0b** (upstream's 0.68.0). Next:
+**0.68.0c**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -20,6 +20,7 @@ doesn't, and the reverse.
 
 | Issue | Seen on | Work-around today | Plan |
 |---|---|---|---|
+| **Enhancement: a finger's long press opens Select Other**, rarely used ([#19](https://github.com/deveshrai/Solidcraft-Android-Port/issues/19)). | Honor Magic V5 | Select Other is also in the two-finger tap's menu | A choice in Preferences › Pen & Touch: Select Other (the default), Search Commands, or the wheel; mouse and pen keep Select Other |
 | **Two- and three-finger taps are little tried with real fingers.** A tap counts when every finger lifts within 0.4 s of the first landing and none slides more than 16 points; a lone finger's press waits 0.1 s for a second finger. Real fingers on a Galaxy Z Fold landed 0 to 66 ms apart and lifted together, within these limits, and on 0.67.1b their two-finger taps drew nothing stray ([the test](android-0671b-test.md)). | Galaxy Z Fold, 0.67.1b | Tap firmly, fingers together | #13, #14, #17 and #18 try 0.67.1b; tune the limits to what they report |
 | **A rectangle dragged out by a finger isn't finished when the finger lifts.** The Rectangle, Circle and Polygon tools also draw by press and drag; with a finger the shape stays a preview with its value boxes: upstream finishes it at the pointer's latest position, which a finger's lift clears ([the test](android-0671b-test.md#5-on-the-galaxy-z-fold)). | Galaxy Z Fold, virtual touchscreen, 0.67.1b | Tap the two corners | Finish a finger's drag where the finger lifted |
 | **No add-to-selection by finger.** A tap replaces the selection; picking two separate lines for an angle dimension needs Shift or Ctrl on a keyboard. In a sketch a one-finger drag from empty space draws a selection box (#8). | 0.67.1a ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | A selection box, or a keyboard | A sticky multi-select switch on the view bar |
@@ -127,6 +128,7 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 
 | Issue | Fixed in |
 |---|---|
+| A quick finger tap on a ribbon group's name (Create, Modify…) sometimes didn't open its list, often noticed after the two-finger menu: a tap shorter than the 0.1 s wait of 0.67.1b came as press and release at once, and the name missed the click ([#20](https://github.com/deveshrai/Solidcraft-Android-Port/issues/20)) | 0.68.0b |
 | With a finger, Enter on the number pad in a rectangle's width box tried to place the rectangle with no height (a lifted finger leaves no pointer for it) and was refused ("the corners must differ in x and y"); now it moves to the height box, as Tab does ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | 0.68.0a |
 | A sketch tool's value boxes ran from a finger: a finger going to tap a rectangle's width moved the corner the box rides beside, and the box with it, and the number pad never came up ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | 0.67.1c: the boxes stay put under a finger, and a tapped box gets the number pad |
 | A two-finger tap in the Rectangle, Circle or Polygon tool could draw a stray shape or corner: real fingers land a moment apart, and the first one's press reached the tool as a press-and-drag ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | 0.67.1b: a lone finger's press waits 0.1 s for a second finger. Tested on a Galaxy Z Fold |

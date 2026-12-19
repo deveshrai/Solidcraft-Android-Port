@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.68.0b](#0680b): a quick finger tap on a ribbon group's name opens its list again ([#20](https://github.com/deveshrai/Solidcraft-Android-Port/issues/20))
 - [0.68.0a](#0680a): upstream 0.68.0 (Forms, Parting Draft, reference images in the view); with a finger, Enter on the number pad moves to the next empty value box ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1c](#0671c): a finger can tap a sketch tool's value box, and it gets the number pad ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1b](#0671b): a two-finger tap no longer draws a stray shape in a tool when the fingers land a moment apart ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
@@ -37,6 +38,19 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.68.0b
+
+**A quick finger tap on a ribbon group's name opens its list** ([#20](https://github.com/deveshrai/Solidcraft-Android-Port/issues/20)). Since 0.67.1b a lone
+finger's press waits for the finger to lift (so a two-finger tap draws nothing stray), and a tap
+shorter than that wait reached the app as a press, a release and the pointer's going all at once,
+so the group's name (Create, Modify…) missed the click and its list didn't open. A slower tap and
+the arrow above the name worked, which is why it happened only sometimes. Now the release comes a
+moment after the press.
+
+Designs are format 96, as in 0.68.0a.
+
+Tested: [android-0680b-test.md](android-0680b-test.md), on a Pixel 9 with a virtual touchscreen.
 
 ## 0.68.0a
 
