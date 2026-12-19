@@ -180,3 +180,5 @@
 | docs/screenshots/android/pen-hover-tooltip-fold-0640a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): Extrude's tooltip, shown with a pen hovering over it | MIT OR Apache-2.0 |
 | docs/screenshots/android/pen-key-row-menu-fold-0640a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): Origin's menu in the Browser, opened with a pen button sent as a key (F21) | MIT OR Apache-2.0 |
 | docs/screenshots/android/pen-key-wheel-fold-0640a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): the pen wheel, opened with a pen button sent as a key (F21) | MIT OR Apache-2.0 |
+| docs/screenshots/android/two-finger-line-fold-0671a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): the Line tool ended by a two-finger tap | MIT OR Apache-2.0 |
+| docs/screenshots/android/two-finger-menu-fold-0671a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): the menu a two-finger tap opens | MIT OR Apache-2.0 |
