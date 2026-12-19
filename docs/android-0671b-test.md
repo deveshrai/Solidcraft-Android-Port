@@ -63,7 +63,7 @@ time as the measured ones did:
 
 | Step | 0.67.1a | 0.67.1b |
 |---|---|---|
-| Rectangle tool, a two-finger tap on empty space, real fingers 8 to 25 ms apart (7 taps) | A stray first corner most times, once a whole rectangle; the tool stayed on | (not yet tried with real fingers) |
+| Rectangle tool, a two-finger tap on empty space, real fingers (7 taps on 0.67.1a 8 to 25 ms apart; 4 on 0.67.1b 7 to 16 ms apart) | A stray first corner most times, once a whole rectangle; the tool stayed on | No stray corner or shape: two taps ended the tool, two cancelled the rectangle being drawn (a corner and a dragged preview), as a right-click does |
 | Rectangle tool, a two-finger tap, virtual fingers 25 ms apart, the second lifting first | A stray first corner, value boxes at the fingers, the right-click on a box's text menu | The tool ended; no corner, no geometry |
 | The same with fingers 66 ms apart, the first lifting first | | The tool ended; no corner |
 | Two one-finger taps in the Rectangle tool | A rectangle | A rectangle |
@@ -76,7 +76,7 @@ and that clearing are untouched by 0.67.1b, so this is as before; two taps draw 
 
 ## 6. Not tested
 
-- 0.67.1b with real fingers: the owner tries it next, and #17 on the Honor Magic V5.
+- 0.67.1b with real fingers beyond the four taps above: #17 on the Honor Magic V5.
 - A finger's press and drag in the Rectangle tool on 0.67.1a, to confirm the unfinished drag is
   as before.
 - A sketch tool's value boxes still run from a finger (the corner they ride beside follows it), so
