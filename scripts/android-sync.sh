@@ -179,6 +179,12 @@ cargo clippy -p solidcraft-ui-egui -p solidcraft-android -p solidcraft --all-tar
 
 step "Browser build of the UI crate (wasm32)"
 rustup target list --installed | grep -q wasm32-unknown-unknown || rustup target add wasm32-unknown-unknown
+# Upstream 0.68 builds QuickJS (C) for the browser too; Apple's clang has no wasm32 target, the
+# NDK's has.
+ndk_bin=$(ls -d "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin 2>/dev/null | head -1)
+if [ -z "${CC_wasm32_unknown_unknown:-}" ] && [ -x "$ndk_bin/clang" ]; then
+    export CC_wasm32_unknown_unknown="$ndk_bin/clang" AR_wasm32_unknown_unknown="$ndk_bin/llvm-ar"
+fi
 cargo check -p solidcraft-ui-egui --target wasm32-unknown-unknown || fail "wasm build"
 
 step "Each port area's tests"

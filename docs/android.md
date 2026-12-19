@@ -232,7 +232,8 @@ events. The Android app fills it in `src/pointers.rs` from every window event
   and doesn't turn the view; with nothing open it still orbits as a finger does;
 - fingers and the mouse are what they were.
 
-Not the web's hook (`raw_input_hook_with_input`): it takes a pen's touches out of egui's input,
+Not the web's hook (`raw_input_hook_with_input`, the desktop app's too since upstream 0.68, which
+dropped the one Android uses; the port keeps that one): it takes a pen's touches out of egui's input,
 since a browser sends the pen as a mouse too, and on Android those touches are all egui has of
 the pen, so a pen would box-select where it turns the view now. The web's hook is also where
 Settings › Pen's button jobs apply, so on Android a pen's buttons do what winit makes of them:
