@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.67.1b](#0671b): a two-finger tap no longer draws a stray shape in a tool when the fingers land a moment apart ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1a](#0671a): upstream 0.65.0 to 0.67.1 (Living Hinge, faster kernel work on every core, Split Body keeps one piece); a two-finger tap right-clicks and a three-finger tap undoes (#13, #14, #18)
 - [0.64.0a](#0640a): upstream 0.64.0 (center lines in drawings, welds over gaps and holes, Onshape assemblies from STEP); a hovering pen highlights and its button works above the screen; the OPPO pen's button (#12)
 - [0.63.0a](#0630a): upstream 0.60.1 to 0.63.0 (parts lists in drawings, fast big assemblies, fillets that keep the edge); a pen's barrel button opens the menu and the pen wheel (#5, #12)
@@ -34,6 +35,19 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.67.1b
+
+**A two-finger tap no longer draws in a tool** ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)). Real fingers land up to tens of
+milliseconds apart (up to 66 ms on a Galaxy Z Fold), and in 0.67.1a the first finger's press
+reached the tool before the second finger landed. Moving the pointer to the second finger then
+made that press a press-and-drag, which the Rectangle, Circle and Polygon tools take as a shape, and
+a two-finger tap could leave a stray rectangle or corner. Now a lone finger's press waits 0.1 s: a
+second finger landing meanwhile drops it, and the tool sees only the right-click. A one-finger tap
+is as quick as before (its press and release reach the app together when it lifts); a finger held
+still, or a one-finger drag, has its press 0.1 s later, where it landed.
+
+Tested: [android-0671b-test.md](android-0671b-test.md).
 
 ## 0.67.1a
 

@@ -66,8 +66,9 @@ it). So two gestures stand in for the mouse:
   text field that tool's or field's own step.
 
 A tap counts when every finger lifts within 0.4 s of the first landing and none slides more than
-16 points; a slide is a pan or a pinch, as before. The first finger of a two-finger tap doesn't
-click where it is, so the Line tool gets no stray point.
+16 points; a slide is a pan or a pinch, as before. Fingers land a moment apart, so a lone finger's
+press waits 0.1 s for a second one: the first finger of a two-finger tap never reaches a tool,
+which gets no stray point or shape. A one-finger tap is as quick as before.
 
 | Two fingers on a face: its menu | In the Line tool: the chain ends |
 |---|---|

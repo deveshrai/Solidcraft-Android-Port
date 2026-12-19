@@ -26,6 +26,9 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
+**New in 0.67.1b:** a two-finger tap no longer leaves a stray rectangle or corner in a tool when
+the fingers land a moment apart ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)).
+
 **New in 0.67.1a:** upstream's 0.65.0 to 0.67.1, with Living Hinge, section views in drawings,
 kernel work on every core and Split Body keeping one piece; a two-finger tap opens the menu of
 what is between the fingers (so a finger can delete) and ends a tool's chain, and a three-finger

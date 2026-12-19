@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.67.1a** (upstream's 0.67.1). Next:
-**0.67.1b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.67.1b** (upstream's 0.67.1). Next:
+**0.67.1c**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -20,7 +20,9 @@ doesn't, and the reverse.
 
 | Issue | Seen on | Work-around today | Plan |
 |---|---|---|---|
-| **Two- and three-finger taps are untried with real fingers.** 0.67.1a's taps were tested with a virtual touchscreen whose fingers land and lift exactly; real fingers land apart in time and roll a little. A tap counts when every finger lifts within 0.4 s of the first landing and none slides more than 16 points ([the test](android-0671a-test.md)). | Galaxy Z Fold, virtual touchscreen, 0.67.1a | Tap firmly, fingers together | #13, #14 and #18 try 0.67.1a; tune the time and slide limits to what they report |
+| **Two- and three-finger taps are little tried with real fingers.** A tap counts when every finger lifts within 0.4 s of the first landing and none slides more than 16 points; a lone finger's press waits 0.1 s for a second finger. Real fingers on a Galaxy Z Fold landed 0 to 66 ms apart and lifted together, within these limits ([the test](android-0671b-test.md)). | Galaxy Z Fold, 0.67.1b | Tap firmly, fingers together | #13, #14, #17 and #18 try 0.67.1b; tune the limits to what they report |
+| **A rectangle dragged out by a finger isn't finished when the finger lifts.** The Rectangle, Circle and Polygon tools also draw by press and drag; with a finger the shape stays a preview with its value boxes: upstream finishes it at the pointer's latest position, which a finger's lift clears ([the test](android-0671b-test.md#5-on-the-galaxy-z-fold)). | Galaxy Z Fold, virtual touchscreen, 0.67.1b | Tap the two corners | Finish a finger's drag where the finger lifted |
+| **A sketch tool's value boxes run from a finger.** While a rectangle (or a line) is drawn, its value boxes ride beside the corner that follows the pointer, so a finger going to tap a box moves the corner and the box with it; the number pad that a dialog's value field has doesn't come up. | Galaxy Z Fold, 0.67.1a ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | Set the size afterwards: Sketch Dimension (its box has the number pad), or a keyboard | Keep the boxes still while a finger is used, so a tap reaches them and brings up the number pad |
 | **No add-to-selection by finger.** A tap replaces the selection; picking two separate lines for an angle dimension needs Shift or Ctrl on a keyboard. In a sketch a one-finger drag from empty space draws a selection box (#8). | 0.67.1a ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | A selection box, or a keyboard | A sticky multi-select switch on the view bar |
 | **In a Samsung DeX window the mouse pointer can be off from what it points at** ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9), [#10](https://github.com/deveshrai/Solidcraft-Android-Port/issues/10)); maximized, it lines up. Not reproduced yet: on a Galaxy Tab S12 in DeX (0.53.0a) and a Galaxy Z Fold with DeX on a TV (0.53.0a and 0.57.0a), a mouse swept over a button lands within about 1.5 px as the window opens, moves, resizes and is maximized and restored, and on 0.53.0a points clicked in a sketch land within 1 px ([the test](android-0570a-test.md#3-on-a-galaxy-z-fold-in-dex)). | Samsung DeX, 0.51.0a (reported; a Galaxy Tab S7+ in #10) | Maximize the window | Find the device, One UI version or display scaling it needs: the questions in #10 |
 | **The OPPO AI Pen's button is untried with the pen.** It comes as a keyboard key (F21), which 0.64.0a takes as the pen's button for 5 s after the pen was last above the screen; tested with a virtual key on a Galaxy Z Fold ([the test](android-0640a-test.md#4-the-pen-on-the-galaxy-z-fold)). | OPPO Find N6 (#12's log), 0.63.0a | On a Browser row, touch it with the pen and press the button: its menu opens (#12) | #12 tries 0.64.0a |
@@ -126,6 +128,7 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 
 | Issue | Fixed in |
 |---|---|
+| A two-finger tap in the Rectangle, Circle or Polygon tool could draw a stray shape or corner: real fingers land a moment apart, and the first one's press reached the tool as a press-and-drag ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | 0.67.1b: a lone finger's press waits 0.1 s for a second finger. Tested on a Galaxy Z Fold |
 | A pen's button counted only while the pen touched: a click with the pen above the screen did nothing, a hovering pen highlighted nothing, and the OPPO AI Pen's button, sent as a key, was never seen ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12)) | 0.64.0a: a hovering pen is the pointer, its button there is the right-click, and F21 and Android's stylus button keys are the pen's button |
 | A pen alone couldn't delete: its barrel button never reached the app, so neither the view's menu nor the pen wheel opened ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12), [#5](https://github.com/deveshrai/Solidcraft-Android-Port/issues/5)) | 0.63.0a: a pen is reported as a pen, and its barrel button right-clicks |
 | Back sent the app to the background with Select Other's list still showing (a Galaxy Z Fold, 0.60.0a) | 0.63.0a: Back closes the list |
