@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.68.0a](#0680a): upstream 0.68.0 (Forms, Parting Draft, reference images in the view); with a finger, Enter on the number pad moves to the next empty value box ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1c](#0671c): a finger can tap a sketch tool's value box, and it gets the number pad ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1b](#0671b): a two-finger tap no longer draws a stray shape in a tool when the fingers land a moment apart ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1a](#0671a): upstream 0.65.0 to 0.67.1 (Living Hinge, faster kernel work on every core, Split Body keeps one piece); a two-finger tap right-clicks and a three-finger tap undoes (#13, #14, #18)
@@ -36,6 +37,30 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.68.0a
+
+**Upstream 0.68.0**: everything in upstream's
+[release notes](https://github.com/tangency-labs/solidcraft/releases/tag/v0.68.0). Forms, its
+freeform modelling, is a mode of its own, like Sketch, with Insert Edge, frozen points, Smooth and
+Even out; Parting Draft drafts every wall away from a parting plane in one step; a reference image
+is moved, scaled and calibrated in the view; an earlier sketch is edited with later features shown;
+many fillet and chamfer fixes, and faster shells, welds and cuts. Upstream's desktop app now takes
+its pen input through the web's hook (Pencil mode, pen button jobs); the Android app keeps its own,
+so pens behave as in 0.67.1c.
+
+**With a finger, Enter on the number pad moves to the next empty value box**
+([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)). Enter places a shape with
+the pointer for the values not typed, and a lifted finger leaves none: a rectangle with only its
+width typed came out flat and was refused ("the corners must differ in x and y"). Now, with a
+finger, Enter in the width box moves to the height box, as Tab does on a keyboard, and the pad
+follows; Enter there places the rectangle. A mouse, a pen and a keyboard's Enter are as before.
+
+Designs saved by 0.68.0a are format 96, as upstream 0.68.0's, and don't open in earlier port
+releases.
+
+Tested: [android-0680a-test.md](android-0680a-test.md), on a Pixel 9 with real fingers: the Enter
+fix, and three-finger undo.
 
 ## 0.67.1c
 

@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.67.1c** (upstream's 0.67.1). Next:
-**0.67.1d**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.68.0a** (upstream's 0.68.0). Next:
+**0.68.0b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -21,7 +21,6 @@ doesn't, and the reverse.
 | Issue | Seen on | Work-around today | Plan |
 |---|---|---|---|
 | **Two- and three-finger taps are little tried with real fingers.** A tap counts when every finger lifts within 0.4 s of the first landing and none slides more than 16 points; a lone finger's press waits 0.1 s for a second finger. Real fingers on a Galaxy Z Fold landed 0 to 66 ms apart and lifted together, within these limits, and on 0.67.1b their two-finger taps drew nothing stray ([the test](android-0671b-test.md)). | Galaxy Z Fold, 0.67.1b | Tap firmly, fingers together | #13, #14, #17 and #18 try 0.67.1b; tune the limits to what they report |
-| **Enter on the number pad can refuse a shape.** With only a rectangle's width typed, Enter shows "the corners must differ in x and y": Enter places the shape at once with the pointer for the values not typed, and a lifted finger leaves no pointer, so the height is zero ([the test](android-0671c-test.md#4-on-a-device)). The width stays typed. | Galaxy Z Fold, real fingers, 0.67.1c | Tap the second corner instead of Enter, or tap the height box and type it too | With a finger, Enter moves to the next empty box, as Tab does |
 | **A rectangle dragged out by a finger isn't finished when the finger lifts.** The Rectangle, Circle and Polygon tools also draw by press and drag; with a finger the shape stays a preview with its value boxes: upstream finishes it at the pointer's latest position, which a finger's lift clears ([the test](android-0671b-test.md#5-on-the-galaxy-z-fold)). | Galaxy Z Fold, virtual touchscreen, 0.67.1b | Tap the two corners | Finish a finger's drag where the finger lifted |
 | **No add-to-selection by finger.** A tap replaces the selection; picking two separate lines for an angle dimension needs Shift or Ctrl on a keyboard. In a sketch a one-finger drag from empty space draws a selection box (#8). | 0.67.1a ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | A selection box, or a keyboard | A sticky multi-select switch on the view bar |
 | **In a Samsung DeX window the mouse pointer can be off from what it points at** ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9), [#10](https://github.com/deveshrai/Solidcraft-Android-Port/issues/10)); maximized, it lines up. Not reproduced yet: on a Galaxy Tab S12 in DeX (0.53.0a) and a Galaxy Z Fold with DeX on a TV (0.53.0a and 0.57.0a), a mouse swept over a button lands within about 1.5 px as the window opens, moves, resizes and is maximized and restored, and on 0.53.0a points clicked in a sketch land within 1 px ([the test](android-0570a-test.md#3-on-a-galaxy-z-fold-in-dex)). | Samsung DeX, 0.51.0a (reported; a Galaxy Tab S7+ in #10) | Maximize the window | Find the device, One UI version or display scaling it needs: the questions in #10 |
@@ -128,6 +127,7 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 
 | Issue | Fixed in |
 |---|---|
+| With a finger, Enter on the number pad in a rectangle's width box tried to place the rectangle with no height (a lifted finger leaves no pointer for it) and was refused ("the corners must differ in x and y"); now it moves to the height box, as Tab does ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | 0.68.0a |
 | A sketch tool's value boxes ran from a finger: a finger going to tap a rectangle's width moved the corner the box rides beside, and the box with it, and the number pad never came up ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | 0.67.1c: the boxes stay put under a finger, and a tapped box gets the number pad |
 | A two-finger tap in the Rectangle, Circle or Polygon tool could draw a stray shape or corner: real fingers land a moment apart, and the first one's press reached the tool as a press-and-drag ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | 0.67.1b: a lone finger's press waits 0.1 s for a second finger. Tested on a Galaxy Z Fold |
 | A pen's button counted only while the pen touched: a click with the pen above the screen did nothing, a hovering pen highlighted nothing, and the OPPO AI Pen's button, sent as a key, was never seen ([#12](https://github.com/deveshrai/Solidcraft-Android-Port/issues/12)) | 0.64.0a: a hovering pen is the pointer, its button there is the right-click, and F21 and Android's stylus button keys are the pen's button |
