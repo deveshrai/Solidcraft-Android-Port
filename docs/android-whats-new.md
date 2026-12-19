@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.67.1c](#0671c): a finger can tap a sketch tool's value box, and it gets the number pad ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1b](#0671b): a two-finger tap no longer draws a stray shape in a tool when the fingers land a moment apart ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1a](#0671a): upstream 0.65.0 to 0.67.1 (Living Hinge, faster kernel work on every core, Split Body keeps one piece); a two-finger tap right-clicks and a three-finger tap undoes (#13, #14, #18)
 - [0.64.0a](#0640a): upstream 0.64.0 (center lines in drawings, welds over gaps and holes, Onshape assemblies from STEP); a hovering pen highlights and its button works above the screen; the OPPO pen's button (#12)
@@ -35,6 +36,18 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.67.1c
+
+**A finger can tap a sketch tool's value box** ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)). While a rectangle, a line or another
+shape is drawn, its value boxes (a rectangle's width and height) ride beside the corner being
+placed, and keep clear of the pointer so they never cover what it points at. A finger has no
+hover: it is the pointer only while it touches, so a finger landing on a box moved the box away,
+and the tap moved the corner instead. Now the boxes stay put under a finger (a mouse and a pen are
+kept clear of as before), the tapped box takes the value, and it brings up the number pad a
+dialog's value field has, with Keyboard on it for the system keyboard.
+
+Tested: [android-0671c-test.md](android-0671c-test.md).
 
 ## 0.67.1b
 

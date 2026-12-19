@@ -226,6 +226,11 @@ waits until you tap the field (since 0.42.0a, [#6](https://github.com/deveshrai/
 Once it is up it stays up as Tab moves to the next box; if you hid it with its ⌄ key, tap the
 field again to bring it back.
 
+A value box tapped with a finger (a dialog's distance, a rectangle's width as you draw it) gets
+the number pad under it instead: digits, brackets, + − × ÷, mm, in and deg, Clear, Enter, and
+Keyboard for the on-screen keyboard. A sketch tool's boxes stay put under a finger, so you can tap them while drawing (since
+0.67.1c, [#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)).
+
 ![Typing on the on-screen keyboard](screenshots/android/12-on-screen-keyboard.jpg)
 
 ## Files

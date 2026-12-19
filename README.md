@@ -26,6 +26,9 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
+**New in 0.67.1c:** a finger can tap a sketch tool's value box (a rectangle's width), which brings
+up the number pad ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)).
+
 **New in 0.67.1b:** a two-finger tap no longer leaves a stray rectangle or corner in a tool when
 the fingers land a moment apart ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)).
 
