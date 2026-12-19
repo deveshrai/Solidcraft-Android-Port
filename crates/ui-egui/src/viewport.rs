@@ -26008,6 +26008,50 @@ mod tests {
         assert_ne!(h.app.cam.yaw, cam.yaw, "with the orbit button on, a finger turns the view");
     }
 
+    /// A finger's tap as the Android app hands it over: egui-winit's touch and pointer, and the
+    /// platform's pointer stream naming it a finger.
+    fn platform_finger_tap(h: &mut crate::scenario::Harness, at: Pos2) {
+        use crate::input_sources::{Phase, PointerEvent, PointerFrame, Source};
+        for (phase, touch) in [(Phase::Down, egui::TouchPhase::Start), (Phase::Up, egui::TouchPhase::End)] {
+            finger(h, 0, touch, at);
+            let mut frame = PointerFrame::default();
+            frame.push(PointerEvent::new(Source::Touch, 7, phase, at, 0.0));
+            h.frame_with_input(vec![], frame);
+        }
+    }
+
+    /// SolidCraft (Android port), port issue #17: a finger tapping a sketch tool's value box (a
+    /// rectangle's width) focuses that box and brings up its number pad; the corner the box rides
+    /// beside stays where it was. A finger has no hover, so the corner sits where it last touched,
+    /// and the tap used to move it there, the box with it.
+    #[test]
+    fn a_finger_tap_on_a_tools_value_box_focuses_it_with_the_number_pad() {
+        crate::dim_view::cancel();
+        let mut h = crate::scenario::Harness::new();
+        h.app.home.open = false;
+        h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
+        h.call("ui.camera", json!({"fit":true}));
+        h.frames(3);
+        h.step(&json!({"start": "sketch.rectangle.two_point"})).unwrap();
+        h.frames(2);
+        let corner = projection(&h.app, h.app.viewport.rect.unwrap()).to_screen(Vec3::new(0.0, 0.0, 0.0)).unwrap();
+        platform_finger_tap(&mut h, corner);
+        h.frames(3);
+        assert_eq!(h.app.tool.as_ref().map(|t| t.pts.len()), Some(1), "the first corner");
+        let hover = h.app.tool.as_ref().and_then(|t| t.hover.clone());
+        let (i, value_box) = (0..4usize)
+            .find_map(|i| h.ctx.memory(|m| m.area_rect(egui::Id::unique(("sc_dim_area", i)))).map(|r| (i, r)))
+            .expect("the rectangle's value boxes");
+        platform_finger_tap(&mut h, value_box.center());
+        h.frames(3);
+        let tool = h.app.tool.as_ref().expect("the tool goes on");
+        assert_eq!(tool.pts.len(), 1, "the tap placed no corner");
+        assert_eq!(tool.hover, hover, "the corner stayed where it was");
+        assert_eq!(h.ctx.memory(|m| m.focused()), Some(crate::sketch_dims::box_id(i)), "the tapped box has the focus");
+        let pad = solidcraft_ui_registry::handles("dialog:button:").into_iter().any(|(k, _)| k.ends_with(":8"));
+        assert!(pad, "and its number pad");
+    }
+
     /// SolidCraft (Android port), port issue #2: the view bar's crosshair button, pressed by a
     /// finger, turns one finger on the model from orbiting to aiming a crosshair above it; lifting
     /// the finger selects what the crosshair is on. A mouse can't press the button, and a mouse

@@ -1005,6 +1005,11 @@ fn rectangle_switch(ui: &mut egui::Ui, t: &mut Tool) {
 
 fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option<Vec2> {
     let tk = Tokens::get();
+    // SolidCraft (Android port), port issue #17: the boxes keep clear of a mouse or a pen, not of
+    // a finger. A finger has no hover: it is egui's pointer only while it touches, so a finger
+    // landing on a box moved the box away before its tap, which then moved the shape instead.
+    let finger = matches!(app.pointers.latest(), Some((crate::input_sources::Source::Touch, _)));
+    let pointer = ui.ctx().pointer_latest_pos().filter(|_| !finger);
     let sid = app.session.active_sketch?;
     let st = crate::open_meshing::session_world(&app.session);
     let plane = st.sketch(sid)?.plane;
@@ -1099,7 +1104,7 @@ fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option
     // those anchors when a border or panel leaves no room at the preferred position.
     let rectangle_positions = if matches!(t.cmd, "sketch.rectangle.two_point" | "sketch.rectangle.center" | "sketch.rectangle.rounded") {
         let anchors: Option<Vec<_>> = lv.iter().map(|(_, at)| proj.to_screen(plane.to_world(*at)).map(|p| p + vec2(-34.0, -11.0))).collect();
-        anchors.map(|anchors| rectangle_input_positions(&anchors, &sizes, view, ui.ctx().pointer_latest_pos()))
+        anchors.map(|anchors| rectangle_input_positions(&anchors, &sizes, view, pointer))
     } else {
         None
     };
@@ -1111,7 +1116,7 @@ fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option
             .unwrap_or_else(|| t.pts.iter().map(|p| p.0).chain(std::iter::once(e)).collect());
         let points: Vec<_> = corners.iter().filter_map(|p| proj.to_screen(plane.to_world(*p))).collect();
         let bounds = egui::Rect::from_points(&points);
-        bounds.is_finite().then(|| polygon_input_positions(bounds, &sizes, view, tk.space_8, ui.ctx().pointer_latest_pos()))
+        bounds.is_finite().then(|| polygon_input_positions(bounds, &sizes, view, tk.space_8, pointer))
     } else {
         None
     };
@@ -1121,7 +1126,7 @@ fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option
         .map(|i| {
             let (_, at) = lv.get(i).copied()?;
             let sp = proj.to_screen(plane.to_world(at))?;
-            Some(in_view(sp + vec2(-34.0, -11.0), view, ui.ctx().pointer_latest_pos()))
+            Some(in_view(sp + vec2(-34.0, -11.0), view, pointer))
         })
         .collect();
     let apart = apart(&anchored, view);
@@ -1135,7 +1140,7 @@ fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option
             if !start.is_finite() || !end.is_finite() || !(end - start).length().is_finite() {
                 return None;
             }
-            Some(line_inputs_off_pointer([start, end], &sizes, view, tk.space_8, ui.ctx().pointer_latest_pos()))
+            Some(line_inputs_off_pointer([start, end], &sizes, view, tk.space_8, pointer))
         })
     } else {
         None
@@ -1258,7 +1263,7 @@ fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option
                 .or(rectangle_positions.as_ref())
                 .and_then(|positions| positions.get(i).copied())
                 .or(apart.get(i).copied().flatten())
-                .unwrap_or_else(|| in_view(sp + vec2(-34.0, -11.0), view, ui.ctx().pointer_latest_pos()))
+                .unwrap_or_else(|| in_view(sp + vec2(-34.0, -11.0), view, pointer))
         });
         // Background: under Preferences and Report a bug (#9016), like canvas value boxes.
         Container::new(ui.ctx(), Surface::Canvas).area(egui::Id::unique(("sc_dim_area", i))).fixed_pos(pos).order(egui::Order::Background).show(
@@ -1267,6 +1272,9 @@ fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option
                 let fill = if is_typed(b) { tk.accent_soft } else { tk.panel };
                 Container::show_backing(ui, field_frame.fill(fill), |ui| {
                     let r = crate::ui_kit::placement_field(ui, id, &mut text, b.label);
+                    // SolidCraft (Android port), port issue #17: a value field, so a finger's tap brings
+                    // up the number pad as a dialog's value field does.
+                    crate::ui_kit::note_value_focus(ui.ctx(), &r);
                     // A completion gets first use of forward Tab. Shift+Tab always moves back;
                     // the box reached by egui's generic traversal must not complete its text.
                     let changed = (source.is_none() || (source == Some(i) && tab != Some(true))) && crate::params_dialog::complete(ui, &r, &mut text);
