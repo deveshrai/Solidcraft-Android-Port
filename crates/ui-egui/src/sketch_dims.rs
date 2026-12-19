@@ -1054,6 +1054,18 @@ fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option
             _ => None,
         })
     });
+    // SolidCraft (Android port), port issue #17: with a finger, Enter in a box moves to the next box
+    // while a later one is still empty, as Tab does (the number pad has no Tab). Enter places the shape with the
+    // pointer for the values not typed, and a lifted finger leaves none: a rectangle with only its
+    // width typed came out flat and was refused.
+    let finger_enter = finger
+        && ui.input(|i| i.key_pressed(egui::Key::Enter))
+        && ui.ctx().memory(|m| {
+            (0..t.dims.len())
+                .find(|i| m.had_focus_last_frame(egui::Id::unique(("sc_dim", i))) || m.has_focus(egui::Id::unique(("sc_dim", i))))
+                .is_some_and(|i| t.dims.iter().skip(i + 1).any(|b| !is_typed(b)))
+        });
+    let tab = if finger_enter { Some(false) } else { tab };
     let source = tab.and_then(|_| {
         ui.ctx().memory(|memory| {
             (0..t.dims.len())
@@ -1322,8 +1334,12 @@ fn boxes(app: &SolveApp, ui: &mut egui::Ui, proj: &Proj, t: &mut Tool) -> Option
             state.store(ui.ctx(), id);
         }
         ui.ctx().memory_mut(|memory| memory.request_focus(id));
+        // SolidCraft (Android port), port issue #17: the number pad follows the finger's Enter.
+        if finger_enter {
+            crate::touch_keyboard::allow(ui.ctx(), id);
+        }
     }
-    let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+    let enter = !finger_enter && ui.input(|i| i.key_pressed(egui::Key::Enter));
     // A box waiting before the first click only places on Enter once it has the keyboard.
     let nothing = ui.ctx().memory(|m| m.focused().is_none()) && !(construction && t.pts.is_empty());
     let other_focused = ui.ctx().memory(|m| m.focused().is_some_and(|id| !(0..t.dims.len()).any(|i| id == egui::Id::unique(("sc_dim", i)))));

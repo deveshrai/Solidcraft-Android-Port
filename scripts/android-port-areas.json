@@ -21,7 +21,7 @@
         "crates/ui-egui/src/input_sources.rs"
       ],
       "tests": [
-        "solidcraft-ui-egui --lib one_finger_drag_orbits two_fingers_pan_and_pinch a_tap_selects pinch_gesture a_tap_picks_a_profile a_finger_on_the_arrow_stem a_finger_scrolls_a_tall_drop_down the_crosshair_button_lets_a_finger_pick a_finger_drags_sketch_geometry a_finger_box_selects_in_a_sketch a_pen_tap_may_slide_further_than_a_mouse_click a_finger_tap_on_a_tools_value_box",
+        "solidcraft-ui-egui --lib one_finger_drag_orbits two_fingers_pan_and_pinch a_tap_selects pinch_gesture a_tap_picks_a_profile a_finger_on_the_arrow_stem a_finger_scrolls_a_tall_drop_down the_crosshair_button_lets_a_finger_pick a_finger_drags_sketch_geometry a_finger_box_selects_in_a_sketch a_pen_tap_may_slide_further_than_a_mouse_click a_finger_tap_on_a_tools_value_box a_fingers_enter_on_the_number_pad",
         "solidcraft-android --lib pointers::"
       ],
       "markers": [

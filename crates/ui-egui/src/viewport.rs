@@ -26052,6 +26052,53 @@ mod tests {
         assert!(pad, "and its number pad");
     }
 
+    /// SolidCraft (Android port), port issue #17: with a finger, the number pad's Enter in a
+    /// rectangle's width box moves to its height box, as Tab does, instead of placing a rectangle
+    /// with no height (a finger leaves no pointer for it), which was refused; Enter in the height
+    /// box then places the rectangle with both values.
+    #[test]
+    fn a_fingers_enter_on_the_number_pad_moves_to_the_next_empty_box() {
+        crate::dim_view::cancel();
+        let mut h = crate::scenario::Harness::new();
+        h.app.home.open = false;
+        h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
+        h.call("ui.camera", json!({"fit":true}));
+        h.frames(3);
+        h.step(&json!({"start": "sketch.rectangle.two_point"})).unwrap();
+        h.frames(2);
+        let corner = projection(&h.app, h.app.viewport.rect.unwrap()).to_screen(Vec3::new(0.0, 0.0, 0.0)).unwrap();
+        platform_finger_tap(&mut h, corner);
+        h.frames(3);
+        let width = h.ctx.memory(|m| m.area_rect(egui::Id::unique(("sc_dim_area", 0)))).expect("the width box");
+        platform_finger_tap(&mut h, width.center());
+        h.frames(3);
+        let pad = |label: &str| {
+            let suffix = format!(":{label}");
+            solidcraft_ui_registry::handles("dialog:button:").into_iter().find(|(k, _)| k.ends_with(&suffix)).map(|(_, at)| at)
+        };
+        let press = |h: &mut crate::scenario::Harness, label: &str| {
+            let at = pad(label).unwrap_or_else(|| panic!("the pad's {label} key"));
+            platform_finger_tap(h, at);
+            // The pad's keys reach the field over the next frames.
+            h.frames(5);
+        };
+        for label in ["2", "0", "Enter"] {
+            press(&mut h, label);
+        }
+        let tool = h.app.tool.as_ref().expect("the tool goes on");
+        assert_eq!(tool.pts.len(), 1, "Enter placed nothing");
+        assert_eq!(tool.dims.first().map(|b| b.value.as_str()), Some("20"), "the width is typed");
+        assert_eq!(h.ctx.memory(|m| m.focused()), Some(crate::sketch_dims::box_id(1)), "the height box has the focus");
+        for label in ["1", "0", "Enter"] {
+            press(&mut h, label);
+        }
+        let state = h.app.session.world_state().expect("the model");
+        let sketch = state.sketch(h.app.session.active_sketch.expect("the sketch")).expect("the sketch");
+        assert_eq!(sketch.sketch.curves.iter().filter(|curve| !curve.construction).count(), 4, "a rectangle");
+        assert!(sketch.profiles.first().is_some_and(|p| (p.area - 200.0).abs() < 1e-6), "20 by 10");
+        assert!(h.app.tool.as_ref().is_some_and(|t| t.pts.is_empty()), "the tool waits for the next rectangle");
+    }
+
     /// SolidCraft (Android port), port issue #2: the view bar's crosshair button, pressed by a
     /// finger, turns one finger on the model from orbiting to aiming a crosshair above it; lifting
     /// the finger selects what the crosshair is on. A mouse can't press the button, and a mouse
