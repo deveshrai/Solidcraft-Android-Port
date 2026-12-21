@@ -746,8 +746,10 @@ fn memory_check(path: &str, refuse: bool) -> Result<Option<String>> {
 /// device that can spare `available` of the `needed` bytes reading it takes.
 fn too_big_for_this_device(path: &str, size: u64, needed: u64, available: u64) -> String {
     let gb = |bytes: u64| format!("{:.1} GB", bytes as f64 / (1u64 << 30) as f64);
+    // The file's name: on Android `path` is the app's own copy of what the picker gave it.
+    let name = std::path::Path::new(path).file_name().map_or_else(|| path.into(), |n| n.to_string_lossy());
     format!(
-        "{path}: this STEP file ({} MB) needs about {} of memory to read, and this device can spare {}. Android closes the app when its memory runs out, so the file was not opened. Open it on a computer, or split it into smaller files.",
+        "{name}: this STEP file ({} MB) needs about {} of memory to read, and this device can spare {}. Android closes the app when its memory runs out, so the file was not opened. Open it on a computer, or split it into smaller files.",
         size.div_ceil(1 << 20),
         gb(needed),
         gb(available)
@@ -11950,7 +11952,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let path = path.to_string_lossy().into_owned();
         solidcraft_kernel::step_with_memory_to_spare(64 << 20, || {
             let refused = memory_check(&path, true).unwrap_err().to_string();
-            assert!(refused.contains("this STEP file (3 MB) needs about") && refused.contains("was not opened"), "{refused}");
+            assert!(refused.starts_with("big.step: this STEP file (3 MB) needs about") && refused.contains("was not opened"), "{refused}");
             let warned = memory_check(&path, false).unwrap().unwrap_or_default();
             assert!(warned.contains("opening it anyway"), "{warned}");
             std::fs::write(&path, b"ISO-10303-21;").unwrap();
