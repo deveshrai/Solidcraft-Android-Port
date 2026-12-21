@@ -1278,7 +1278,8 @@ pub fn track_hold(
                 // tap there would be.
                 crate::tools::on_click(app, proj, p0, held.shift);
             } else if !down && !area {
-                opened = open_with(app, proj, p0, held);
+                // SolidCraft (Android port), port issue #19: a finger's hold may open another job.
+                opened = (by == By::Finger && crate::finger_hold::lifted(app, p0, held)) || open_with(app, proj, p0, held);
             }
         }
     }

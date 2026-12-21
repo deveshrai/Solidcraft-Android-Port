@@ -334,6 +334,7 @@ pub(crate) mod edge_detail;
 mod file_load_ui_tests;
 #[cfg(test)]
 mod fillet_spline_handle_tests;
+mod finger_hold;
 pub(crate) mod import_report;
 #[cfg(test)]
 mod joint_drive_ahead_tests;
@@ -540,6 +541,7 @@ pub mod toolbar;
 pub mod toolbar_custom;
 pub mod tools;
 mod touch_keyboard;
+mod touch_loupe;
 mod touch_pick;
 pub mod tspline_edit;
 use solidcraft_ui_intent as ui_intent;

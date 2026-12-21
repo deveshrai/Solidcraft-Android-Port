@@ -54,7 +54,14 @@
     "mcp.port_in_use": "Port {port} is in use by another app: choose another under Advanced.",
     "mcp.start_failed": "The server could not start on port {port}: {error}",
     "touch_pick.button": "Pick with a crosshair (finger only)",
-    "crash.save_copy": "Save a copy"
+    "crash.save_copy": "Save a copy",
+    "prefs.finger_hold": "A finger's long press",
+    "prefs.finger_hold_search": "Search Commands",
+    "prefs.finger_hold_select_other": "Select Other",
+    "prefs.finger_hold_tip": "What a finger held still on the model opens when it lifts. A mouse and a pen keep Select Other, which is also in the two-finger tap’s menu.",
+    "prefs.finger_hold_wheel": "The wheel",
+    "prefs.finger_magnifier": "Magnifier under a finger",
+    "prefs.finger_magnifier_tip": "In a sketch tool, a lens above your finger shows the spot under it, larger, so you can see where a point lands. Snapping works as before."
   },
   "de": {
     "Bevel": "Kegelrad",
@@ -111,7 +118,14 @@
     "mcp.port_in_use": "Port {port} wird von einer anderen App verwendet: Wählen Sie unter „Erweitert“ einen anderen.",
     "mcp.start_failed": "Der Server konnte auf Port {port} nicht starten: {error}",
     "touch_pick.button": "Mit Fadenkreuz auswählen (nur mit dem Finger)",
-    "crash.save_copy": "Kopie speichern"
+    "crash.save_copy": "Kopie speichern",
+    "prefs.finger_hold": "Langes Drücken mit dem Finger",
+    "prefs.finger_hold_search": "Befehle suchen",
+    "prefs.finger_hold_select_other": "Andere auswählen",
+    "prefs.finger_hold_tip": "Was ein auf dem Modell stillgehaltener Finger beim Loslassen öffnet. Maus und Stift behalten „Andere auswählen“, das auch im Menü des Tippens mit zwei Fingern steht.",
+    "prefs.finger_hold_wheel": "Das Rad",
+    "prefs.finger_magnifier": "Lupe unter dem Finger",
+    "prefs.finger_magnifier_tip": "In einem Skizzenwerkzeug zeigt eine Lupe über dem Finger die Stelle darunter vergrößert, damit Sie sehen, wo ein Punkt landet. Das Fangen funktioniert wie bisher."
   },
   "en-GB": {
     "touch_pick.button": "Pick with a crosshair (finger only)",
@@ -172,7 +186,14 @@
     "mcp.port_in_use": "ポート {port} はほかのアプリが使用中です。「詳細設定」で別のポートを選んでください。",
     "mcp.start_failed": "ポート {port} でサーバーを開始できませんでした：{error}",
     "touch_pick.button": "十字線で選択（指のみ）",
-    "crash.save_copy": "コピーを保存"
+    "crash.save_copy": "コピーを保存",
+    "prefs.finger_hold": "指の長押し",
+    "prefs.finger_hold_search": "コマンドを検索",
+    "prefs.finger_hold_select_other": "その他を選択",
+    "prefs.finger_hold_tip": "モデル上で指を止めて離したときに開くもの。マウスとペンは「その他を選択」のままです（2 本指タップのメニューにもあります）。",
+    "prefs.finger_hold_wheel": "ホイール",
+    "prefs.finger_magnifier": "指の下の拡大鏡",
+    "prefs.finger_magnifier_tip": "スケッチツールで、指の上にレンズが現れ、指の下の部分を拡大して表示します。点が置かれる位置が見えます。スナップはこれまでどおり働きます。"
   },
   "ko": {
     "Bevel": "베벨 기어",
@@ -229,7 +250,14 @@
     "mcp.port_in_use": "포트 {port}를 다른 앱이 사용 중입니다. 고급에서 다른 포트를 선택하세요.",
     "mcp.start_failed": "포트 {port}에서 서버를 시작할 수 없습니다: {error}",
     "touch_pick.button": "십자선으로 선택(손가락만)",
-    "crash.save_copy": "사본 저장"
+    "crash.save_copy": "사본 저장",
+    "prefs.finger_hold": "손가락 길게 누르기",
+    "prefs.finger_hold_search": "명령 검색",
+    "prefs.finger_hold_select_other": "다른 항목 선택",
+    "prefs.finger_hold_tip": "모델 위에서 손가락을 멈췄다가 뗄 때 열리는 항목입니다. 마우스와 펜은 계속 다른 항목 선택을 엽니다(두 손가락 탭 메뉴에도 있습니다).",
+    "prefs.finger_hold_wheel": "휠",
+    "prefs.finger_magnifier": "손가락 아래 돋보기",
+    "prefs.finger_magnifier_tip": "스케치 도구에서 손가락 위에 렌즈가 나타나 손가락 아래 부분을 확대해 보여 주므로 점이 놓일 위치를 볼 수 있습니다. 스냅은 이전과 같이 작동합니다."
   },
   "zh": {
     "Bevel": "锥齿轮",
@@ -286,6 +314,13 @@
     "mcp.port_in_use": "端口 {port} 已被其他应用占用：请在“高级”中选择其他端口。",
     "mcp.start_failed": "无法在端口 {port} 上启动服务器：{error}",
     "touch_pick.button": "用十字线选择（仅限手指）",
-    "crash.save_copy": "保存副本"
+    "crash.save_copy": "保存副本",
+    "prefs.finger_hold": "手指长按",
+    "prefs.finger_hold_search": "搜索命令",
+    "prefs.finger_hold_select_other": "选择其他",
+    "prefs.finger_hold_tip": "手指在模型上按住不动、抬起时打开的内容。鼠标和笔仍打开“选择其他”（双指轻点的菜单中也有）。",
+    "prefs.finger_hold_wheel": "轮盘",
+    "prefs.finger_magnifier": "手指下的放大镜",
+    "prefs.finger_magnifier_tip": "在草图工具中，手指上方会出现一个放大镜，放大显示手指下方的位置，让你看清点会落在哪里。捕捉照常工作。"
   }
 }

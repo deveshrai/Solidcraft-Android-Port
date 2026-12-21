@@ -12757,6 +12757,8 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
     #[cfg(not(target_arch = "wasm32"))]
     crate::plugin_shaders::paint(app, &painter, paint, &t);
 
+    // SolidCraft (Android port), port issue #3: the finger's lens copies what is drawn from here.
+    let mut loupe_scene = Some(crate::touch_loupe::over_background(&painter));
     // ---- model ----
     crate::frame_watch::step(app, "viewport before the model");
     // Decide before looking up any model scene key. A still frame recomputes the
@@ -12894,7 +12896,8 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                 painter.add(egui_wgpu::Callback::new_paint_callback(paint, solidcraft_viewport_egui::TileCallback(slot, frame)));
             }
             None => {
-                painter.add(egui_wgpu::Callback::new_paint_callback(rect, ViewportCallback(frame)));
+                // SolidCraft (Android port), port issue #3: kept for the finger's lens.
+                loupe_scene = Some(crate::touch_loupe::add_scene(&painter, rect, ViewportCallback(frame)));
             }
         }
 
@@ -14309,6 +14312,7 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
     if !card {
         crate::select_other::show(app, ui.ctx());
         crate::touch_pick::paint(app, &painter);
+        crate::touch_loupe::show(app, &painter, rect, loupe_scene.take());
         app.record_viewport_module(ui.ctx(), "viewport_overlay");
         crate::viewport_status::show(app, ui.ctx(), notice);
         crate::viewport_status_fixture::show(app, ui.ctx(), notice);
@@ -26947,6 +26951,91 @@ mod tests {
             frame.push(PointerEvent::new(Source::Touch, 7, phase, at, 0.0));
             h.frame_with_input(vec![], frame);
         }
+    }
+
+    /// A finger put down at `at` and kept there (no lift).
+    fn platform_finger_down(h: &mut crate::scenario::Harness, at: Pos2) {
+        use crate::input_sources::{Phase, PointerEvent, PointerFrame, Source};
+        finger(h, 0, egui::TouchPhase::Start, at);
+        let mut frame = PointerFrame::default();
+        frame.push(PointerEvent::new(Source::Touch, 7, Phase::Down, at, 0.0));
+        h.frame_with_input(vec![], frame);
+    }
+
+    /// A sketch open in the Line tool, the view fitted; and where the sketch's origin is on screen.
+    fn line_tool_on_a_sketch() -> (crate::scenario::Harness, Pos2) {
+        crate::dim_view::cancel();
+        let mut h = crate::scenario::Harness::new();
+        h.app.home.open = false;
+        h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
+        h.call("ui.camera", json!({"fit":true}));
+        h.frames(3);
+        h.step(&json!({"start": "sketch.line"})).unwrap();
+        h.frames(2);
+        let origin = projection(&h.app, h.app.viewport.rect.unwrap()).to_screen(Vec3::new(0.0, 0.0, 0.0)).unwrap();
+        (h, origin)
+    }
+
+    /// SolidCraft (Android port), port issue #3: a finger down in a sketch tool brings up the lens
+    /// above it, with the sketch drawn there magnified; it goes when the finger lifts, and a mouse,
+    /// no tool, or the preference turned off bring none.
+    #[test]
+    fn a_finger_down_in_a_sketch_tool_shows_the_lens_above_it() {
+        let lens = |_: &crate::scenario::Harness| solidcraft_ui_registry::rect_of("view:finger_lens");
+        let (mut h, origin) = line_tool_on_a_sketch();
+        let at = origin + vec2(30.0, 60.0);
+        platform_finger_down(&mut h, at);
+        h.frames(1);
+        let shown = lens(&h).expect("the lens shows while the finger is down");
+        assert!(shown.bottom() < at.y && h.app.viewport.rect.unwrap().contains_rect(shown), "above the finger, in the view: {shown:?} for {at:?}");
+        assert!(
+            solidcraft_ui_registry::count_of("view:finger_lens_shapes").is_some_and(|n| n > 0.0),
+            "the sketch drawn under the finger is copied into the lens"
+        );
+        finger(&mut h, 0, egui::TouchPhase::End, at);
+        let mut up = crate::input_sources::PointerFrame::default();
+        up.push(crate::input_sources::PointerEvent::new(crate::input_sources::Source::Touch, 7, crate::input_sources::Phase::Up, at, 0.0));
+        h.frame_with_input(vec![], up);
+        h.frames(1);
+        assert_eq!(lens(&h), None, "it goes when the finger lifts");
+        // Off in Preferences.
+        let (mut h, origin) = line_tool_on_a_sketch();
+        h.app.preferences.finger_magnifier = false;
+        platform_finger_down(&mut h, origin + vec2(30.0, 60.0));
+        h.frames(1);
+        assert_eq!(lens(&h), None, "none with the preference off");
+        // No tool.
+        let (mut h, origin) = line_tool_on_a_sketch();
+        h.app.tool = None;
+        h.frames(1);
+        platform_finger_down(&mut h, origin + vec2(30.0, 60.0));
+        h.frames(1);
+        assert_eq!(lens(&h), None, "none without a sketch tool");
+        // A mouse.
+        let (mut h, origin) = line_tool_on_a_sketch();
+        let p = origin + vec2(30.0, 60.0);
+        h.frame_with(vec![
+            egui::Event::PointerMoved(p),
+            egui::Event::PointerButton { pos: p, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE },
+        ]);
+        h.frames(1);
+        assert_eq!(lens(&h), None, "none for a mouse");
+    }
+
+    /// SolidCraft (Android port), port issue #3: the lens only shows; a finger's tap in the Line
+    /// tool places the same point with it on or off.
+    #[test]
+    fn the_lens_leaves_where_a_fingers_point_lands_unchanged() {
+        let placed = |on: bool| {
+            let (mut h, origin) = line_tool_on_a_sketch();
+            h.app.preferences.finger_magnifier = on;
+            platform_finger_tap(&mut h, origin + vec2(31.0, 47.0));
+            h.frames(3);
+            h.app.tool.as_ref().and_then(|t| t.pts.first().cloned()).map(|p| format!("{p:?}"))
+        };
+        let on = placed(true);
+        assert!(on.is_some(), "the tap placed the line's first point");
+        assert_eq!(on, placed(false));
     }
 
     /// SolidCraft (Android port), port issue #17: a finger tapping a sketch tool's value box (a
