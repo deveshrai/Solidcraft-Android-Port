@@ -29,6 +29,8 @@ trackpad, mouse and keyboard as on a computer.
 | Tap | Select what is under the finger (a face, an edge, a body, a profile); press any button or menu |
 | One-finger drag on the model | Orbit the view (over bodies too; a tap still selects) |
 | Crosshair button (end of the view bar) | Turns crosshair picking on: one finger on the model then aims a crosshair above it, and lifting selects what it is on ([below](#picking-with-a-crosshair)) |
+| One finger in a sketch tool | A lens above the finger shows the spot under it magnified; slide to aim and lift to place the point there ([below](#placing-points-with-the-lens)) |
+| Long press on the model (no tool running) | Select Other, the list of everything under the finger; Preferences › Pen & Touch › A finger's long press can make it Search Commands or the wheel |
 | Two-finger drag | Pan the view with the fingers |
 | Pinch | Zoom about the point between the fingers |
 | Two-finger tap | The right-click, between the fingers: the menu of what is there (a face, an edge, a sketch line, a dimension, with Delete), or empty space's menu; in a tool, its right-click (the Line tool ends the chain, then the tool) |
@@ -77,6 +79,24 @@ which gets no stray point or shape. A one-finger tap is as quick as before.
 Asked for in [port issues #13 and #14](https://github.com/deveshrai/Solidcraft-Android-Port/issues/13)
 by [OrangeP1rate](https://github.com/OrangeP1rate), and in
 [#18](https://github.com/deveshrai/Solidcraft-Android-Port/issues/18). Added in port 0.67.1a.
+
+### Placing points with the lens
+
+In a sketch tool (Line, Rectangle, Circle, Arc, Point…), a fingertip covers the point it places.
+While one finger is down on the view, a **lens** above it shows the spot under the fingertip 2.5
+times larger: the sketch, the model, the snap marker (a point, an end, the grid), and a cross
+where the finger is.
+
+1. **Put a finger down** near where the point goes. The lens appears above it (beside it near the
+   top of the view).
+2. **Slide** until the lens shows the point where you want it, snapped as you like.
+3. **Lift.** The point goes where the lens showed. A quick tap still places a point at once.
+
+![The lens above a finger drawing a line](screenshots/android/finger-lens-line-0690a.jpg)
+
+The lens only shows: snapping, typed values and the number pad work as before. A mouse and a pen
+don't get it. Preferences › Pen & Touch › Magnifier under a finger turns it off. Asked for in
+[#3](https://github.com/deveshrai/Solidcraft-Android-Port/issues/3) by a2nr. Added in port 0.69.0a.
 
 ### Picking with a crosshair
 

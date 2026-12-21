@@ -1901,6 +1901,32 @@ fn a_finger_held_still_opens_the_list_when_it_lifts() {
     assert!(h.app.session.selection.is_empty(), "{:?}", h.app.session.selection);
 }
 
+/// SolidCraft (Android port), port issue #19: Preferences › Pen & Touch can make a finger's hold
+/// open Search Commands or the wheel instead of the list; a pen's hold keeps the list.
+#[test]
+fn a_fingers_hold_opens_what_the_preference_says() {
+    use crate::finger_hold::FingerHold;
+    for choice in [FingerHold::SelectOther, FingerHold::Search, FingerHold::Wheel] {
+        let (mut h, at) = two_lines();
+        h.app.preferences.touchscreen_navigation = true;
+        h.app.preferences.finger_hold = choice;
+        let p = pos(&at);
+        hold_then_drag(&mut h, p, p, false);
+        let opened = (crate::select_other::is_open(&h.app), h.app.ui.palette_open, h.app.menu.wheel.is_some());
+        let expected = match choice {
+            FingerHold::SelectOther => (true, false, false),
+            FingerHold::Search => (false, true, false),
+            FingerHold::Wheel => (false, false, true),
+        };
+        assert_eq!(opened, expected, "{choice:?}: (Select Other, Search Commands, the wheel)");
+    }
+    let (mut h, at) = two_lines();
+    h.app.preferences.finger_hold = FingerHold::Search;
+    let p = pos(&at);
+    hold_then_drag(&mut h, p, p, true);
+    assert!(crate::select_other::is_open(&h.app) && !h.app.ui.palette_open, "a pen's hold keeps Select Other");
+}
+
 /// A finger held still and then moved draws a selection box from where it was held, and the view
 /// does not turn with it, though a finger's plain drag does.
 #[test]

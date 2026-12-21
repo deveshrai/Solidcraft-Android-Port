@@ -228,6 +228,10 @@ fn touch(app: &mut SolveApp, ui: &mut egui::Ui) {
     ui_kit::settings_section(ui, "pen_touch", tr!(app, "prefs.pen.touch"), |ui| {
         let touch = setting::touchscreen_navigation(app, ui).backing_on_hover_text(tr!("nav.touchscreen.help"));
         crate::scenario::publish_target("prefs:touchscreen_navigation", touch.rect);
+        // SolidCraft (Android port), port issues #3 and #19: the finger's lens and long press.
+        let magnifier = setting::finger_magnifier(app, ui);
+        crate::scenario::publish_target("prefs:finger_magnifier", magnifier.rect);
+        finger_hold(app, ui);
         let twist = setting::touch_twist_turns(app, ui);
         crate::scenario::publish_target("prefs:touch_twist_turns", twist.rect);
         if app.preferences.touch_twist_turns {
@@ -264,6 +268,30 @@ fn touch(app: &mut SolveApp, ui: &mut egui::Ui) {
                 response
             });
         }
+    });
+}
+
+/// SolidCraft (Android port), port issue #19: what a finger held still on the model opens.
+fn finger_hold(app: &mut SolveApp, ui: &mut egui::Ui) {
+    ui_kit::row(ui, tr!(app, "prefs.finger_hold"), |ui| {
+        let choices: Vec<String> = crate::finger_hold::FingerHold::ALL.iter().map(|(_, c)| app.tr_by_id(c.label()).to_string()).collect();
+        ui_kit::settings_search::note_choices(ui, &choices.iter().map(String::as_str).collect::<Vec<_>>());
+        let selected = app.tr_by_id(app.preferences.finger_hold.label()).to_string();
+        let response = ui_kit::settings_control_width(ui, Tokens::get().space_24 * 10.0, |ui| {
+            ui_kit::dropdown_menu(ui, "finger_hold", &selected, |ui| {
+                for (key, choice) in crate::finger_hold::FingerHold::ALL {
+                    let label = app.tr_by_id(choice.label());
+                    let response = ui_kit::list_picker(ui, key, label, app.preferences.finger_hold == choice);
+                    crate::scenario::publish_target(&format!("prefs:finger_hold:{key}"), response.rect);
+                    if response.clicked() {
+                        app.preferences.finger_hold = choice;
+                    }
+                }
+            })
+        })
+        .backing_on_hover_text(tr!(app, "prefs.finger_hold_tip"));
+        crate::scenario::publish_target("prefs:finger_hold", response.rect);
+        response
     });
 }
 

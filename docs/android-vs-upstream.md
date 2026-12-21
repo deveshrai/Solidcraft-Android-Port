@@ -7,7 +7,7 @@ upstream release.
 
 ![The port and upstream](screenshots/android/hero-port-vs-upstream.png)
 
-Current: **port 0.68.0b**, against **upstream 0.68.0** ([what's new](android-whats-new.md)). This page is
+Current: **port 0.69.0a**, against **upstream 0.69.0** ([what's new](android-whats-new.md)). This page is
 kept up to date with each port release ([keeping this page current](#keeping-this-page-current)).
 
 - [At a glance](#at-a-glance)
@@ -20,13 +20,13 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 
 ## At a glance
 
-| | Upstream 0.68.0 | Port 0.68.0b |
+| | Upstream 0.69.0 | Port 0.69.0a |
 |---|---|---|
 | Platforms | Windows, macOS, Linux, web | All of upstream's, **plus Android and Googlebook OS**: phones, tablets, foldables, Samsung DeX, Googlebooks (an arm64 APK, and an x86_64 one for Intel Googlebooks) |
 | Modelling | Everything: sketches, the solver, every feature and workspace, exact modelled threads, plugins | The same, unchanged |
 | Plugins | Sandboxed WebAssembly plugins (first: [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears)), installed from a `.zip` | The same; the `.zip` comes through Android's file picker |
 | AI agents | MCP over stdio on the same computer (`solidcraft-cli mcp`), and the agent chat; code mode (`run_script`: one TypeScript program instead of many tool calls) | Upstream's, except code mode (its TypeScript runtime doesn't build for Android yet; commands and batches work), **plus an MCP server on the network** (Settings › MCP server): Claude Code in Termux on the device, or on a computer on the same Wi-Fi; long calls answer "still running" and wait through `pending`, each session on its own thread, timed batches timed where they computed |
-| Touch | Pen and touch input (Settings › Pen & Touch): touchscreen navigation (orbit, pan, pinch), off by default; a number pad for values | Upstream's, touchscreen navigation on by default, also with a dialog open, and a finger drags sketch geometry; in a sketch one finger draws the selection box; tap to select, finger-dragged dialog arrows, finger-scrolled drop-downs, **a crosshair to pick small edges and faces by finger** (view bar); **a two-finger tap right-clicks, a three-finger tap undoes**; a pen is a pen, its barrel button a right-click (the pen wheel), though Settings › Pen's button jobs and Pencil mode's palm rejection don't apply |
+| Touch | Pen and touch input (Settings › Pen & Touch): touchscreen navigation (orbit, pan, pinch), off by default; a number pad for values | Upstream's, touchscreen navigation on by default, also with a dialog open, and a finger drags sketch geometry; in a sketch one finger draws the selection box; tap to select, finger-dragged dialog arrows, finger-scrolled drop-downs, **a crosshair to pick small edges and faces by finger** (view bar); **a lens above a finger in sketch tools** (slide to aim, lift to place); a finger's long press can open Search Commands or the wheel; **a two-finger tap right-clicks, a three-finger tap undoes**; a pen is a pen, its barrel button a right-click (the pen wheel), though Settings › Pen's button jobs and Pencil mode's palm rejection don't apply |
 | Desktop windows | The operating system's | In a DeX or Googlebook OS window the app keeps below the window's title bar |
 | Files | Native file dialogs; a design in one file, or linked part, assembly and drawing files | Android's file picker: device, SD card, Google Drive, any storage app; a linked design opens without its linked files ([known issues](android-known-issues.md)) |
 | Graphics | Vulkan, Metal, DirectX, OpenGL; Windows retries other APIs | Vulkan or OpenGL ES; a launch that can't start makes the next one use OpenGL ES; the viewport shader compiles on OpenGL ES; bodies are built on the CPU on Adreno, whose compiler crashes on the GPU tessellation shader |
@@ -40,7 +40,8 @@ Everything below is about running SolidCraft on Android; the modelling is upstre
 - **Touch:** one finger orbits (in a sketch it draws the selection box), two fingers pan, a pinch zooms about the fingers, a tap selects,
   a two-finger tap is the right-click (the menu, or a tool's finish) and a three-finger tap undoes,
   a finger drags a dialog's arrows and scrolls a tall drop-down, and the view bar's crosshair
-  button picks small edges and faces a finger would cover. All of it goes through upstream's single
+  button picks small edges and faces a finger would cover. In a sketch tool a lens above the
+  finger shows where a point lands. All of it goes through upstream's single
   camera-input path (`navigation::handle`). Guide: [android-touch.md](android-touch.md).
 - **Mouse and keyboard as on the desktop:** a patched winit (`vendor/winit`) reports a mouse as a
   mouse, with hover, every button, the wheel and the right-click menu, and reports the modifier keys.
