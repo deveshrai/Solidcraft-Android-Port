@@ -86,7 +86,10 @@ uinput`) for the finger:
   finished the line. ![The lens above a finger drawing a line](screenshots/android/finger-lens-line-0690a.jpg)
 - Preferences › Pen & Touch shows both new rows; with "The wheel" chosen, a long press on the view
   opened the pen wheel round the finger.
-- #21 as in section 4.
+  ![Preferences › Pen & Touch](screenshots/android/finger-prefs-0690a.jpg)
+  ![The wheel a finger's long press opens](screenshots/android/finger-hold-wheel-0690a.jpg)
+- #21 as in section 4; the published build's refusal:
+  ![A STEP file too big for the memory, refused](screenshots/android/step-too-big-0690a.jpg)
 
 Not tried with real fingers before the release: the emulator's virtual touchscreen lands and lifts
 exactly. A finger held still for a while in a tool is upstream's long press, a right-click, which
