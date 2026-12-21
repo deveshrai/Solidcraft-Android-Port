@@ -7,6 +7,11 @@
 //!
 //! The model in the lens is the view's own picture painted again, larger, clipped to the lens (no
 //! second render of the scene); the sketch over it is the view layer's shapes, copied and scaled.
+//!
+//! The finger aims by sliding, watching the lens, and lifting places the point there: a slide the
+//! tool took no notice of (no point placed, the design unchanged: a Line's first point) ends with
+//! the tool's click where the finger lifted, through the same path a tap takes, snapping and all.
+//! A tool that draws by dragging (a rectangle) already did its work, and gets no click.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -96,6 +101,49 @@ pub(crate) fn finger(app: &SolveApp) -> Option<Pos2> {
     }
     let [one] = app.pointers.contacts() else { return None };
     (one.source == Source::Touch && one.on_canvas).then_some(one.last.pos)
+}
+
+/// How far a finger slides before its lift is a slide, not a tap (egui's click distance).
+const SLIDE: f32 = 6.0;
+
+/// A finger sliding in a sketch tool: where it landed and last was, and the tool and the design
+/// as they were then.
+#[derive(Clone, Copy, Debug)]
+struct Slide {
+    from: Pos2,
+    last: Pos2,
+    moved: bool,
+    tool: &'static str,
+    points: usize,
+    revision: u64,
+}
+
+/// Follow a finger in a sketch tool, and when it lifts after a slide the tool took no notice of,
+/// click the tool where it lifted.
+pub(crate) fn follow(app: &mut SolveApp, ctx: &egui::Context, proj: &crate::viewport::Proj) {
+    let id = egui::Id::new("sc_finger_lens_slide");
+    let before: Option<Slide> = ctx.data(|d| d.get_temp(id));
+    let state = |app: &SolveApp| app.tool.as_ref().map(|t| (t.cmd, t.pts.len(), app.session.doc_revision()));
+    match (finger(app), before) {
+        (Some(at), Some(mut slide)) => {
+            slide.moved |= slide.from.distance(at) > SLIDE;
+            slide.last = at;
+            ctx.data_mut(|d| d.insert_temp(id, slide));
+        }
+        (Some(at), None) => {
+            if let Some((tool, points, revision)) = state(app) {
+                ctx.data_mut(|d| d.insert_temp(id, Slide { from: at, last: at, moved: false, tool, points, revision }));
+            }
+        }
+        (None, Some(slide)) => {
+            ctx.data_mut(|d| d.remove::<Slide>(id));
+            let lifted = app.pointers.contacts().is_empty();
+            if lifted && slide.moved && state(app) == Some((slide.tool, slide.points, slide.revision)) {
+                crate::tools::on_click(app, proj, slide.last, false);
+            }
+        }
+        (None, None) => {}
+    }
 }
 
 /// Where the lens goes for a finger at `at` in the view `view`: above the finger, or beside it when

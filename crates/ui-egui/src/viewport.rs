@@ -14312,6 +14312,7 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
     if !card {
         crate::select_other::show(app, ui.ctx());
         crate::touch_pick::paint(app, &painter);
+        crate::touch_loupe::follow(app, ui.ctx(), &proj);
         crate::touch_loupe::show(app, &painter, rect, loupe_scene.take());
         app.record_viewport_module(ui.ctx(), "viewport_overlay");
         crate::viewport_status::show(app, ui.ctx(), notice);
@@ -27020,6 +27021,40 @@ mod tests {
         ]);
         h.frames(1);
         assert_eq!(lens(&h), None, "none for a mouse");
+    }
+
+    /// SolidCraft (Android port), port issue #3: a finger slides to aim, watching the lens, and
+    /// lifting places the Line's point where it lifted, where the tool alone ignored the slide; a
+    /// still finger's lift is a tap as before, placing one point, not two.
+    #[test]
+    fn lifting_a_sliding_finger_places_the_point_under_the_lens() {
+        use crate::input_sources::{Phase, PointerEvent, PointerFrame, Source};
+        let (mut h, origin) = line_tool_on_a_sketch();
+        let from = origin + vec2(30.0, 60.0);
+        platform_finger_down(&mut h, from);
+        let mut at = from;
+        for _ in 0..8 {
+            at += vec2(6.0, -3.0);
+            finger(&mut h, 0, egui::TouchPhase::Move, at);
+            let mut frame = PointerFrame::default();
+            frame.push(PointerEvent::new(Source::Touch, 7, Phase::Move, at, 0.0));
+            h.frame_with_input(vec![], frame);
+        }
+        assert_eq!(h.app.tool.as_ref().map(|t| t.pts.len()), Some(0), "the slide alone placed nothing");
+        finger(&mut h, 0, egui::TouchPhase::End, at);
+        let mut up = PointerFrame::default();
+        up.push(PointerEvent::new(Source::Touch, 7, Phase::Up, at, 0.0));
+        h.frame_with_input(vec![], up);
+        h.frames(2);
+        let placed = h.app.tool.as_ref().and_then(|t| t.pts.first().cloned()).expect("the lift placed the first point");
+        let tapped = {
+            let (mut h, _) = line_tool_on_a_sketch();
+            platform_finger_tap(&mut h, at);
+            h.frames(3);
+            assert_eq!(h.app.tool.as_ref().map(|t| t.pts.len()), Some(1), "a tap places one point");
+            h.app.tool.as_ref().and_then(|t| t.pts.first().cloned())
+        };
+        assert_eq!(format!("{:?}", Some(placed)), format!("{tapped:?}"), "where a tap there would have");
     }
 
     /// SolidCraft (Android port), port issue #3: the lens only shows; a finger's tap in the Line
