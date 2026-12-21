@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.69.0a](#0690a): upstream 0.69.0 (welds, Edit Face, faster threads); a lens above a finger in sketch tools ([#3](https://github.com/deveshrai/Solidcraft-Android-Port/issues/3)); a choice for a finger's long press ([#19](https://github.com/deveshrai/Solidcraft-Android-Port/issues/19)); STEP files too big for the phone are refused, not a crash ([#21](https://github.com/deveshrai/Solidcraft-Android-Port/issues/21))
 - [0.68.0b](#0680b): a quick finger tap on a ribbon group's name opens its list again ([#20](https://github.com/deveshrai/Solidcraft-Android-Port/issues/20))
 - [0.68.0a](#0680a): upstream 0.68.0 (Forms, Parting Draft, reference images in the view); with a finger, Enter on the number pad moves to the next empty value box ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
 - [0.67.1c](#0671c): a finger can tap a sketch tool's value box, and it gets the number pad ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
@@ -38,6 +39,37 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.69.0a
+
+**Upstream 0.69.0**: everything in upstream's
+[release notes](https://github.com/tangency-labs/solidcraft/releases/tag/v0.69.0). The big welds
+release (every weld type built as a solid bead, with its ISO or AWS symbol in 3D), Edit Face for
+freeform and analytic faces, faster threads, STEP import on more threads, and many shell, boolean
+and import fixes.
+
+**A lens above your finger in sketch tools** ([#3](https://github.com/deveshrai/Solidcraft-Android-Port/issues/3), asked for by a2nr). A fingertip covers the
+point it places. Now, while one finger is down in a sketch tool, a lens above it shows the spot
+under it 2.5 times larger: the model, the sketch, the snap marker, and a cross where the point
+lands. Slide to aim, watching the lens, and lift: the point goes where the lens showed, snapped as
+a tap would be. A tap still places a point at once. Near the top of the view the lens moves beside
+the finger. Mouse and pen are unchanged. Preferences › Pen & Touch › Magnifier under a finger turns
+it off.
+
+**A choice for a finger's long press** ([#19](https://github.com/deveshrai/Solidcraft-Android-Port/issues/19)). Preferences › Pen & Touch › A finger's long press:
+Select Other (the default, as before), Search Commands, or the wheel. Select Other is also in the
+two-finger tap's menu. A mouse and a pen keep Select Other.
+
+**A STEP file too big for the phone is refused, not a crash** ([#21](https://github.com/deveshrai/Solidcraft-Android-Port/issues/21)). Reading a STEP file takes
+many times its size in memory, and Android closes an app whose memory runs out, losing the open
+design. A file that upstream's own estimate says won't fit is now refused before it is read,
+naming the memory it needs and what the device can spare. Upstream only warns about such a file,
+since a computer can fall back on swap.
+
+Designs saved by 0.69.0a are format 98, as upstream 0.69.0's, and don't open in earlier port
+releases.
+
+Tested: [android-0690a-test.md](android-0690a-test.md).
 
 ## 0.68.0b
 
