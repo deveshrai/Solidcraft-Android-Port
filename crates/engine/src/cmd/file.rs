@@ -725,9 +725,33 @@ fn check_step_body_index(path: &str, options: &StepOptions, cmd: &str) -> Result
 
 /// The warning, logged, for a STEP file that may need more memory than the machine can spare,
 /// before it is read (#15588). The file is opened all the same: a valid file is never refused.
-fn memory_warning(path: &str) -> Option<String> {
-    let size = solidcraft_io::vfs::len(path).ok()?;
-    solidcraft_io::limits::memory_warning(path, size)
+///
+/// SolidCraft (Android port), port issue #21: except on Android, which has no swap to fall back
+/// on: there the app is closed when memory runs out, and the design open with it is lost, so the
+/// file is refused before it is read, saying why.
+fn memory_warning(path: &str) -> Result<Option<String>> {
+    memory_check(path, cfg!(target_os = "android"))
+}
+
+/// [`memory_warning`], refusing (`refuse`, on Android) rather than warning.
+fn memory_check(path: &str, refuse: bool) -> Result<Option<String>> {
+    let Ok(size) = solidcraft_io::vfs::len(path) else { return Ok(None) };
+    if refuse && let Some((needed, available)) = solidcraft_io::limits::memory_short(path, size) {
+        return Err(EngineError::Other(too_big_for_this_device(path, size, needed, available)));
+    }
+    Ok(solidcraft_io::limits::memory_warning(path, size))
+}
+
+/// SolidCraft (Android port), port issue #21: why a STEP file of `size` bytes isn't opened on a
+/// device that can spare `available` of the `needed` bytes reading it takes.
+fn too_big_for_this_device(path: &str, size: u64, needed: u64, available: u64) -> String {
+    let gb = |bytes: u64| format!("{:.1} GB", bytes as f64 / (1u64 << 30) as f64);
+    format!(
+        "{path}: this STEP file ({} MB) needs about {} of memory to read, and this device can spare {}. Android closes the app when its memory runs out, so the file was not opened. Open it on a computer, or split it into smaller files.",
+        size.div_ceil(1 << 20),
+        gb(needed),
+        gb(available)
+    )
 }
 
 /// Put a [`memory_warning`] first in a reply's `warnings`.
@@ -802,7 +826,7 @@ impl DesignSnapshot {
 pub(super) fn add_step(s: &mut Session, path: &str, name: Option<&str>, options: &StepOptions, keep_link: bool) -> Result<Value> {
     let profiled = solidcraft_profile::enabled().then(solidcraft_profile::mark);
     let keep_link = keep_link && !cfg!(target_arch = "wasm32") && super::component_link::is_step_source(path);
-    let warning = memory_warning(path);
+    let warning = memory_warning(path)?;
     let bytes = solidcraft_io::limits::read(path, solidcraft_io::limits::Kind::Step).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     let reply = add_step_bytes(s, path, name, options, &bytes, profiled)?;
     if keep_link {
@@ -1078,7 +1102,7 @@ fn open_step(
         _ => return Err(bad("doc.open", "`reuse_import` must be a boolean")),
     };
     let cache = cache.filter(|_| reuse && !solidcraft_io::is_native_cad_path(path) && solidcraft_geom::env::var_os("NO_MODEL_CACHE").is_none());
-    let warning = memory_warning(path);
+    let warning = memory_warning(path)?;
     let bytes = solidcraft_io::limits::read(path, solidcraft_io::limits::Kind::Step).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     // Every `doc.open` option that changes the imported design is in the key: a reused import is
     // the one this open asks for. The tolerance heal preference too, named only when it is off
@@ -11913,6 +11937,25 @@ Shape { geometry Box { size 2 2 2 } }",
         assert!(failed.execute("file.save_as", &json!({"path":dir.join("missing-dir").join("plate.solidcraft")})).is_err());
         assert_eq!(failed.doc.name, "Untitled");
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// SolidCraft (Android port), port issue #21: on Android a STEP file that needs more memory
+    /// than the device can spare is refused before it is read, saying so, as the app would be
+    /// closed partway (a 476 MB file on a phone); elsewhere it is warned about and opened.
+    #[test]
+    fn a_step_file_too_big_for_the_memory_is_refused_on_android_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("big.step");
+        std::fs::write(&path, vec![b' '; 3 << 20]).unwrap();
+        let path = path.to_string_lossy().into_owned();
+        solidcraft_kernel::step_with_memory_to_spare(64 << 20, || {
+            let refused = memory_check(&path, true).unwrap_err().to_string();
+            assert!(refused.contains("this STEP file (3 MB) needs about") && refused.contains("was not opened"), "{refused}");
+            let warned = memory_check(&path, false).unwrap().unwrap_or_default();
+            assert!(warned.contains("opening it anyway"), "{warned}");
+            std::fs::write(&path, b"ISO-10303-21;").unwrap();
+            assert_eq!(memory_check(&path, true).unwrap(), None, "a small file opens");
+        });
     }
 
     /// A part or assembly file given to Insert STEP is refused as `.sc` is: it is a design, and
