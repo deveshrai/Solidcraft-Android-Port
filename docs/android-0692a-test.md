@@ -70,3 +70,9 @@ finger; no real device.
 - **Gestures:** tap to select, one-finger orbit, two-finger pan, pinch, long press, two-finger tap
   (the menu), three-finger tap (undo), a quick tap on a ribbon group's name; in a sketch, a line
   by taps and a box selection.
+
+These ran on test builds made while fixing. On the build with every fix in (`1b4ed05169`), the
+touch part again: with a finger alone, a slide in the Line tool places its point where it lifts;
+after a stylus tap, a finger's drag from the origin and one on empty space turn the view and place
+nothing; one quick drag of the Move arrow moves the part, and a tap on empty space applies it with
+no jump. Saving was not repeated on it: its code had not changed.
