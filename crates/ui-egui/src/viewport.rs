@@ -27103,6 +27103,35 @@ mod tests {
         assert_eq!(format!("{:?}", Some(placed)), format!("{tapped:?}"), "where a tap there would have");
     }
 
+    /// SolidCraft (Android port), port issue #3: with a pen in use a finger turns the view during a
+    /// tool, so it brings up no lens and its lift places no point.
+    #[test]
+    fn a_finger_turning_the_view_gets_no_lens_and_places_no_point() {
+        use crate::input_sources::{Phase, PointerEvent, PointerFrame, Source};
+        let (mut h, origin) = line_tool_on_a_sketch();
+        h.app.preferences.touchscreen_navigation = true;
+        h.app.pen_seen = true;
+        let before = h.app.cam;
+        let from = origin + vec2(30.0, 60.0);
+        platform_finger_down(&mut h, from);
+        let mut at = from;
+        for _ in 0..8 {
+            at += vec2(8.0, -4.0);
+            finger(&mut h, 0, egui::TouchPhase::Move, at);
+            let mut frame = PointerFrame::default();
+            frame.push(PointerEvent::new(Source::Touch, 7, Phase::Move, at, 0.0));
+            h.frame_with_input(vec![], frame);
+        }
+        assert_ne!(h.app.cam, before, "the finger turned the view");
+        assert_eq!(solidcraft_ui_registry::rect_of("view:finger_lens"), None, "no lens");
+        finger(&mut h, 0, egui::TouchPhase::End, at);
+        let mut up = PointerFrame::default();
+        up.push(PointerEvent::new(Source::Touch, 7, Phase::Up, at, 0.0));
+        h.frame_with_input(vec![], up);
+        h.frames(2);
+        assert_eq!(h.app.tool.as_ref().map(|t| t.pts.len()), Some(0), "the lift placed nothing");
+    }
+
     /// SolidCraft (Android port), port issue #3: the lens only shows; a finger's tap in the Line
     /// tool places the same point with it on or off.
     #[test]

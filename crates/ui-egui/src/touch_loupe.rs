@@ -94,9 +94,10 @@ pub(crate) fn add_scene(painter: &Painter, rect: Rect, callback: ViewportCallbac
     Scene { view: Some(view), after: at.0 + 1 }
 }
 
-/// Where the finger the lens follows is: one finger, down on the view, in a sketch tool.
+/// Where the finger the lens follows is: one finger, down on the view, in a sketch tool. Not one
+/// that turns the view (a pen is in use, and does the tools' work).
 pub(crate) fn finger(app: &SolveApp) -> Option<Pos2> {
-    if !app.preferences.finger_magnifier || app.tool.is_none() || app.session.active_sketch.is_none() {
+    if !app.preferences.finger_magnifier || app.tool.is_none() || app.session.active_sketch.is_none() || app.viewport.touch.owned() {
         return None;
     }
     let [one] = app.pointers.contacts() else { return None };

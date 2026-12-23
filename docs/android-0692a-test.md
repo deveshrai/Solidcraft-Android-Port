@@ -46,12 +46,16 @@ With a pen in use, a finger's drag during a sketch tool should turn the view (up
 it from doing so: a finger on the sketch's geometry (here its origin) drags that geometry, and a
 finger elsewhere in a sketch draws the selection box. Both now apply only with no tool running.
 
+The emulator then showed a third: the finger's lens placed a point where the finger lifted, though
+the finger had turned the view. The lens now leaves a finger that turns the view alone (test:
+`a_finger_turning_the_view_gets_no_lens_and_places_no_point`, which failed before).
+
 ## 5. The checks
 
 `scripts/android-sync.sh --check-only --no-build` passed: the repository checks, the port's
 registered files, markers and strings, formatting, clippy for Android and the desktop, the browser
 build, and every port area's tests (13 filters, 401 test runs; a test two filters match
-counts twice). The touch-related tests of `solidcraft-ui-egui` passed too (2,484, 4 ignored).
+counts twice). The touch-related tests of `solidcraft-ui-egui` passed too (2,499, 4 ignored), run again after the lens fix of section 4.
 
 ## 6. On the emulator
 
