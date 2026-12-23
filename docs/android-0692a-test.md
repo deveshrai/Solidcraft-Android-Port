@@ -76,3 +76,6 @@ touch part again: with a finger alone, a slide in the Line tool places its point
 after a stylus tap, a finger's drag from the origin and one on empty space turn the view and place
 nothing; one quick drag of the Move arrow moves the part, and a tap on empty space applies it with
 no jump. Saving was not repeated on it: its code had not changed.
+
+The same quick drag on the X arrow, before the fix (left) and after (right):
+![A quick finger drag on a Move arrow, before and after](screenshots/android/move-arrow-before-after-0692a.jpg)
