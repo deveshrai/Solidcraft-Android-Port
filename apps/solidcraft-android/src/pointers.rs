@@ -17,6 +17,7 @@
 //! tap of three is undo ([`AndroidPointers::finger_taps`], #13, #14): a finger has no button to
 //! end a line, leave a tool or open a menu.
 
+use std::collections::VecDeque;
 use std::time::Instant;
 
 use egui::Pos2;
@@ -60,7 +61,9 @@ struct HeldPress {
     since: f64,
     /// egui-winit's press for it, taken out of egui's input.
     press: Option<egui::Event>,
-    /// It moved, or a pen joined: egui has the press now.
+    /// The pointer's moves since it landed, kept until egui has the press.
+    moves: Vec<egui::Event>,
+    /// It moved, or a pen joined: egui gets the press without the wait.
     let_go: bool,
     /// A second finger landed: the press, and its release, never reach egui.
     dropped: bool,
@@ -227,9 +230,9 @@ pub struct AndroidPointers {
     joined: Option<(u64, Pos2)>,
     /// A lone finger's press while it waits to see whether more fingers come.
     held: Option<HeldPress>,
-    /// A quick tap's release (and the pointer's going), kept for the next frame: see
-    /// [`Self::hold_press`].
-    later: Vec<egui::Event>,
+    /// What follows a lone finger's press (its moves, its release and the pointer's going), one
+    /// entry for each frame to come: see [`Self::hold_press`].
+    later: VecDeque<Vec<egui::Event>>,
 }
 
 impl Default for AndroidPointers {
@@ -246,7 +249,7 @@ impl Default for AndroidPointers {
             tapped: None,
             joined: None,
             held: None,
-            later: Vec::new(),
+            later: VecDeque::new(),
         }
     }
 }
@@ -375,7 +378,15 @@ impl AndroidPointers {
                         }
                         let first_is_finger = self.touches.first().is_some_and(|t| self.taps.down.contains(t));
                         if phase == Phase::Down && self.touches.len() == 1 {
-                            self.held = Some(HeldPress { id: touch.id, landed: pos, since: time, press: None, let_go: false, dropped: false });
+                            self.held = Some(HeldPress {
+                                id: touch.id,
+                                landed: pos,
+                                since: time,
+                                press: None,
+                                moves: Vec::new(),
+                                let_go: false,
+                                dropped: false,
+                            });
                         } else if phase == Phase::Down && self.taps.down.len() >= 2 && first_is_finger {
                             match self.held.as_mut() {
                                 Some(held) => held.dropped = true,
@@ -436,8 +447,18 @@ impl AndroidPointers {
     /// end hands it to egui, where the finger landed. A second finger that comes later moves the
     /// pointer to it, so the first finger's press is a drag, not a click.
     pub fn finger_taps(&mut self, events: &mut Vec<egui::Event>) -> bool {
-        events.splice(0..0, self.later.drain(..));
-        let holding = self.hold_press(events, self.start.elapsed().as_secs_f64()) || !self.later.is_empty();
+        let due = self.later.pop_front();
+        let mut holding = self.hold_press(events, self.start.elapsed().as_secs_f64());
+        if let Some(due) = due {
+            // Moved and let go in one frame, egui would see no drag.
+            if due.iter().any(|e| matches!(e, egui::Event::PointerMoved(_)))
+                && let Some(i) = primary_at(events, 0, false)
+            {
+                self.later.push_front(take_release(events, i));
+            }
+            events.splice(0..0, due);
+        }
+        holding |= !self.later.is_empty();
         if let Some((id, pos)) = self.joined.take() {
             let landed =
                 |e: &egui::Event| matches!(e, egui::Event::Touch { id: t, phase: egui::TouchPhase::Start, .. } if *t == egui::TouchId::from(id));
@@ -472,20 +493,19 @@ impl AndroidPointers {
 
     /// [`Self::finger_taps`]'s wait for a lone finger's press, at `now`; true while it waits.
     ///
-    /// A finger lifted within the wait has its press handed over in that frame and its release
-    /// (with egui-winit's `PointerGone`) in the next: all three in one frame, egui finds no
-    /// pointer to hit-test the release against, and a widget that waits for egui's click (a
-    /// ribbon group's label) never opens (#20).
+    /// egui gives a press to the widgets of the frame before, where the pointer is by the end of
+    /// the press's own frame. So the press never comes in the frame the finger landed in, and the
+    /// moves since then come a frame after it: a handle that is there only under the pointer (a
+    /// Move arrow) has a frame to show itself, and the view under it doesn't take the drag (#23).
+    /// A finger lifted within the wait has its release (with egui-winit's `PointerGone`) in a
+    /// frame of its own too: with the press, egui finds no pointer to hit-test the release
+    /// against, and a widget that waits for egui's click (a ribbon group's label) never opens
+    /// (#20).
     fn hold_press(&mut self, events: &mut Vec<egui::Event>, now: f64) -> bool {
         let Some(held) = self.held.as_mut() else { return false };
         let finger = egui::TouchId::from(held.id);
         let touch_at = |events: &[egui::Event], phase: egui::TouchPhase| {
             events.iter().position(|e| matches!(e, egui::Event::Touch { id, phase: p, .. } if *id == finger && *p == phase))
-        };
-        let primary_at = |events: &[egui::Event], from: usize, pressed: bool| {
-            let is =
-                |e: &egui::Event| matches!(e, egui::Event::PointerButton { button: egui::PointerButton::Primary, pressed: p, .. } if *p == pressed);
-            events.get(from..).and_then(|rest| rest.iter().position(is)).map(|i| from + i)
         };
         // egui-winit presses for the finger just after its touch.
         let mut taken_at = None;
@@ -520,22 +540,25 @@ impl AndroidPointers {
             self.held = None;
             return false;
         }
-        let (at, release) = match lifted {
-            Some(end) => match primary_at(events, end, false) {
-                Some(i) => (i, true),
-                None => (events.len(), false),
-            },
-            None if held.let_go || now - held.since >= FINGER_PRESS_WAIT => (taken_at.unwrap_or(0), false),
-            None => {
-                held.press = Some(press);
-                return true;
+        held.moves.extend(take_moves(events, taken_at.unwrap_or(0)));
+        let mut release = Vec::new();
+        let mut at = 0;
+        if let Some(end) = touch_at(events, egui::TouchPhase::End) {
+            at = events.len();
+            if let Some(i) = primary_at(events, end, false) {
+                release = take_release(events, i);
+                at = i;
             }
-        };
-        if release {
-            let gone = events.get(at + 1).is_some_and(|e| matches!(e, egui::Event::PointerGone));
-            self.later.extend(events.drain(at..at + 1 + usize::from(gone)));
+        } else if taken_at.is_some() || !held.let_go && now - held.since < FINGER_PRESS_WAIT {
+            held.press = Some(press);
+            return true;
         }
-        events.insert(at, press);
+        if taken_at.is_some() {
+            self.later.push_back(vec![press]);
+        } else {
+            events.insert(at, press);
+        }
+        self.later.extend([std::mem::take(&mut held.moves), release].into_iter().filter(|frame| !frame.is_empty()));
         self.held = None;
         false
     }
@@ -544,6 +567,26 @@ impl AndroidPointers {
     pub fn take(&mut self) -> PointerFrame {
         std::mem::take(&mut self.frame)
     }
+}
+
+/// Where in `events`, from `from`, the primary button is pressed or let go.
+fn primary_at(events: &[egui::Event], from: usize, pressed: bool) -> Option<usize> {
+    let is = |e: &egui::Event| matches!(e, egui::Event::PointerButton { button: egui::PointerButton::Primary, pressed: p, .. } if *p == pressed);
+    events.get(from..).and_then(|rest| rest.iter().position(is)).map(|i| from + i)
+}
+
+/// Take the release at `at` out of `events`, with the `PointerGone` egui-winit puts after a
+/// finger's.
+fn take_release(events: &mut Vec<egui::Event>, at: usize) -> Vec<egui::Event> {
+    let gone = events.get(at + 1).is_some_and(|e| matches!(e, egui::Event::PointerGone));
+    events.drain(at..at + 1 + usize::from(gone)).collect()
+}
+
+/// Take the pointer's moves out of `events`, from `from`.
+fn take_moves(events: &mut Vec<egui::Event>, from: usize) -> Vec<egui::Event> {
+    let (moves, rest) = events.split_off(from.min(events.len())).into_iter().partition(|e| matches!(e, egui::Event::PointerMoved(_)));
+    events.extend::<Vec<_>>(rest);
+    moves
 }
 
 #[cfg(test)]
@@ -845,8 +888,14 @@ mod tests {
         landed(&mut p, 2);
         p.note(&touch(2, TouchPhase::Moved, 40.0), finger(2), 1.0);
         let mut events = vec![egui::Event::PointerMoved(egui::pos2(40.0, 40.0))];
+        assert!(p.finger_taps(&mut events), "a slide asks for the frame its moves come in");
+        assert_eq!(events, [primary(10.0, true)], "a slide: pressed where it landed");
+        let mut events = vec![primary(40.0, false), egui::Event::PointerGone];
+        assert!(p.finger_taps(&mut events));
+        assert_eq!(events, [egui::Event::PointerMoved(egui::pos2(40.0, 40.0))], "then moved (#23)");
+        let mut events = Vec::new();
         assert!(!p.finger_taps(&mut events));
-        assert_eq!(events[0], primary(10.0, true), "a slide: pressed where it landed, then moved");
+        assert_eq!(events, [primary(40.0, false), egui::Event::PointerGone], "then let go, so a flick is a drag");
         p.note(&touch(2, TouchPhase::Ended, 40.0), finger(2), 1.0);
         landed(&mut p, 3);
         if let Some(held) = p.held.as_mut() {
@@ -856,11 +905,89 @@ mod tests {
         assert!(!p.finger_taps(&mut events));
         assert_eq!(events, vec![primary(10.0, true)], "a hold: pressed once the wait is over");
         p.note(&touch(3, TouchPhase::Ended, 10.0), finger(3), 1.0);
+        // Landed and lifted in one frame: the press and the release have a frame each.
+        p.note(&touch(5, TouchPhase::Started, 10.0), finger(5), 1.0);
+        p.note(&touch(5, TouchPhase::Ended, 10.0), finger(5), 1.0);
+        let (start, end) = (egui_touch(5, egui::TouchPhase::Start, 10.0), egui_touch(5, egui::TouchPhase::End, 10.0));
+        let mut events = vec![start.clone(), primary(10.0, true), end.clone(), primary(10.0, false), egui::Event::PointerGone];
+        assert!(p.finger_taps(&mut events));
+        assert_eq!(events, [start, end]);
+        for frame in [vec![primary(10.0, true)], vec![primary(10.0, false), egui::Event::PointerGone]] {
+            let mut events = Vec::new();
+            p.finger_taps(&mut events);
+            assert_eq!(events, frame);
+        }
         // A pen.
         p.note(&touch(4, TouchPhase::Started, 10.0), Some(pen(4, true, false)), 1.0);
         let mut events = vec![egui_touch(4, egui::TouchPhase::Start, 10.0), primary(10.0, true)];
         assert!(!p.finger_taps(&mut events));
         assert_eq!(events.len(), 2);
+    }
+
+    /// Runs `events` through the wait and one egui frame of a view that drags, with a handle on it
+    /// that exists only under the pointer (the Move arrows): what the finger drags, if anything.
+    fn drag_frame(p: &mut AndroidPointers, ctx: &egui::Context, mut events: Vec<egui::Event>) -> Option<&'static str> {
+        p.finger_taps(&mut events);
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 400.0));
+        let mut dragged = None;
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            let view = ui.interact(screen, egui::Id::unique("view"), egui::Sense::click_and_drag());
+            let (at, press) = ui.input(|i| (i.pointer.hover_pos(), i.pointer.primary_down().then(|| i.pointer.press_origin()).flatten()));
+            let on_handle = press.or(at).is_some_and(|q| (q.x - 100.0).abs() < 9.0);
+            let handle = at
+                .filter(|_| on_handle)
+                .map(|q| ui.interact(egui::Rect::from_center_size(q, egui::vec2(24.0, 24.0)), egui::Id::unique("handle"), egui::Sense::drag()));
+            dragged = if handle.is_some_and(|h| h.dragged()) {
+                Some("handle")
+            } else if view.dragged() {
+                Some("view")
+            } else {
+                None
+            };
+        });
+        out.textures_delta.clear();
+        dragged
+    }
+
+    /// A finger on a handle that egui knows only once the pointer is there (a Move arrow) drags
+    /// the handle, not the view under it (#23): when it slides at once, and when a slow frame
+    /// brings its landing and the end of the wait together.
+    #[test]
+    fn a_finger_takes_a_handle_that_shows_under_it() {
+        let moved = |x: f32| egui::Event::PointerMoved(egui::pos2(x, 40.0));
+        let slide = |rests: bool, slow: bool, together: bool| {
+            let mut p = AndroidPointers::default();
+            let ctx = egui::Context::default();
+            drag_frame(&mut p, &ctx, Vec::new());
+            p.note(&touch(1, TouchPhase::Started, 100.0), finger(1), 1.0);
+            if let Some(held) = p.held.as_mut().filter(|_| slow) {
+                held.since -= FINGER_PRESS_WAIT;
+            }
+            let mut events = vec![egui_touch(1, egui::TouchPhase::Start, 100.0), moved(100.0), primary(100.0, true)];
+            if !together {
+                drag_frame(&mut p, &ctx, std::mem::take(&mut events));
+            }
+            if rests {
+                if let Some(held) = p.held.as_mut() {
+                    held.since -= FINGER_PRESS_WAIT;
+                }
+                drag_frame(&mut p, &ctx, Vec::new());
+            }
+            let mut dragged = None;
+            for x in [130.0, 160.0, 190.0, 220.0] {
+                p.note(&touch(1, TouchPhase::Moved, f64::from(x)), finger(1), 1.0);
+                events.extend([egui_touch(1, egui::TouchPhase::Move, x), moved(x)]);
+                dragged = drag_frame(&mut p, &ctx, std::mem::take(&mut events));
+            }
+            dragged
+        };
+        let handle = Some("handle");
+        assert_eq!(slide(true, false, false), handle, "it rests first");
+        assert_eq!(
+            [slide(false, false, false), slide(false, true, false), slide(false, false, true)],
+            [handle; 3],
+            "it slides at once; a slow frame; both in one frame"
+        );
     }
 
     /// A second finger that lands once the first one's press reached egui moves egui's pointer

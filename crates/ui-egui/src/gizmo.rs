@@ -452,7 +452,9 @@ fn show_with(
     let state: Option<State> = ui.data(|d| d.get_temp(id));
     let (pointer, press) = ui.input(|i| {
         let press = i.pointer.primary_down().then(|| i.pointer.press_origin()).flatten();
-        (i.pointer.hover_pos(), press)
+        // A finger is gone in the frame it lets go: its drag still ends, where it last was.
+        let last = state.and_then(|_| i.pointer.interact_pos());
+        (i.pointer.hover_pos().or(last), press)
     });
     // egui starts a drag after the pointer has moved. Pick the handle under the
     // original press so that a fast first move cannot switch the constraint.

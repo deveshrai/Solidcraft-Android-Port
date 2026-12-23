@@ -4432,3 +4432,47 @@ fn snapped_move_drags_follow_length_decimals_and_free_drag_keeps_precision() {
     assert_eq!(y.as_str(), crate::length_input::model(&app.session.doc, delta.y));
     assert_eq!(z.as_str(), crate::length_input::model(&app.session.doc, delta.z));
 }
+
+/// A finger on an arrow, as the Android port hands it over (the pointer first, the press a frame
+/// later, the moves after it), drags the arrow, never the view under it (port #23).
+#[test]
+fn a_quick_finger_drags_an_arrow_not_the_view() {
+    use egui::TouchPhase::{End, Move, Start};
+    for axis in ["x", "z"] {
+        let mut h = crate::scenario::Harness::new();
+        h.app.preferences.touchscreen_navigation = true;
+        h.app.run("solid.box", json!({"length": 20, "width": 30, "height": 10})).unwrap();
+        h.app.start("solid.move");
+        h.app.dialog.as_mut().unwrap().inputs[0].items = vec![Sel::Body { name: "Body1".into() }];
+        h.frames(3);
+        let pos = |p: [f64; 2]| egui::pos2(p[0] as f32, p[1] as f32);
+        let step = |k: f64| if axis == "x" { json!({"gizmo": axis, "by": [k, 0.0, 0.0]}) } else { json!({"gizmo": axis, "by": [0.0, 0.0, k]}) };
+        let at: Vec<_> = (0..=5).map(|k| pos(h.at(&step(4.0 * f64::from(k))).unwrap())).collect();
+        let touch = |phase, pos| egui::Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(0), phase, pos, force: None };
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        let moved = egui::Event::PointerMoved;
+        let camera = h.app.cam;
+        for events in [
+            vec![touch(Start, at[0]), moved(at[0])],
+            vec![touch(Move, at[1]), button(at[0], true)],
+            vec![moved(at[1]), touch(Move, at[2]), moved(at[2])],
+            vec![touch(Move, at[3]), moved(at[3])],
+            vec![touch(Move, at[5]), moved(at[5])],
+            vec![touch(End, at[5]), button(at[5], false), egui::Event::PointerGone],
+        ] {
+            h.frame_with(events);
+        }
+        assert_eq!(h.app.cam, camera, "{axis}: the view stays put");
+        let Kind::Move { x, z, .. } = &h.app.dialog.as_ref().unwrap().kind else { panic!("not a move") };
+        assert_eq!(if axis == "x" { x } else { z }, "20 mm", "{axis}");
+        // The drag ended with the finger: a tap elsewhere is no part of it.
+        let away = at[0] + egui::vec2(-150.0, 150.0);
+        for events in
+            [vec![touch(Start, away), moved(away)], vec![touch(End, away), button(away, true)], vec![button(away, false), egui::Event::PointerGone]]
+        {
+            h.frame_with(events);
+        }
+        let Kind::Move { x, z, .. } = &h.app.dialog.as_ref().unwrap().kind else { panic!("not a move") };
+        assert_eq!(if axis == "x" { x } else { z }, "20 mm", "{axis}: after a tap elsewhere");
+    }
+}
