@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.69.2a](#0692a): upstream 0.69.1 and 0.69.2 (the 3D view opens faster); a quick finger drag takes the Move arrows, and the part stays where you left it ([#23](https://github.com/deveshrai/Solidcraft-Android-Port/issues/23)); saving works on a device without Android's file picker ([#24](https://github.com/deveshrai/Solidcraft-Android-Port/issues/24))
 - [0.69.0a](#0690a): upstream 0.69.0 (welds, Edit Face, faster threads); a lens above a finger in sketch tools ([#3](https://github.com/deveshrai/Solidcraft-Android-Port/issues/3)); a choice for a finger's long press ([#19](https://github.com/deveshrai/Solidcraft-Android-Port/issues/19)); STEP files too big for the phone are refused, not a crash ([#21](https://github.com/deveshrai/Solidcraft-Android-Port/issues/21))
 - [0.68.0b](#0680b): a quick finger tap on a ribbon group's name opens its list again ([#20](https://github.com/deveshrai/Solidcraft-Android-Port/issues/20))
 - [0.68.0a](#0680a): upstream 0.68.0 (Forms, Parting Draft, reference images in the view); with a finger, Enter on the number pad moves to the next empty value box ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17))
@@ -39,6 +40,30 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.69.2a
+
+**Upstream 0.69.1 and 0.69.2**: the 3D view opens sooner after the weld textures of 0.69.0 slowed
+it down, the textures are back as pictures over the beads, and a butt weld on the end of a bent
+channel runs round its bends again. Upstream's notes:
+[0.69.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.69.1),
+[0.69.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.69.2).
+
+**Dragging a part's arrows with a finger** ([#23](https://github.com/deveshrai/Solidcraft-Android-Port/issues/23)). In Move, a quick drag on an arrow often
+turned the view instead of moving the part, and after a drag that did work, the next tap anywhere
+could make the part jump. Now the arrow takes the finger however quick the drag is, and the part
+stays where you let go. A tap on empty space then applies the Move, as OK does (upstream's own
+behaviour for fingers and pens).
+
+**Saving without Android's file picker** ([#24](https://github.com/deveshrai/Solidcraft-Android-Port/issues/24)). On a device or in a work profile where the
+Files app is missing or turned off, saving failed. Now the design, or an export, is saved to
+**Download/SolidCraft**, and a message says where. Save then keeps writing to the same file. Open
+and Import still need the Files app, and say so.
+
+**With a pen in use, a finger turns the view during a sketch tool**, as upstream has it; the port's
+one-finger selection box in sketches got in the way.
+
+The design format is unchanged: 0.69.2a and 0.69.0a open each other's designs.
 
 ## 0.69.0a
 

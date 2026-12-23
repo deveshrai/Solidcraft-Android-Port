@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.69.0a** (upstream's 0.69.0). Next:
-**0.69.0b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.69.2a** (upstream's 0.69.2). Next:
+**0.69.2b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -127,6 +127,10 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 
 | Issue | Fixed in |
 |---|---|
+| A quick finger drag on a Move arrow turned the view instead of moving the part ([#23](https://github.com/deveshrai/Solidcraft-Android-Port/issues/23)): the arrow only takes a press once the pointer is known to be over it, and a finger's press and first moves came in one frame | 0.69.2a: the press gets a frame of its own ([android-0692a-test.md](android-0692a-test.md)) |
+| After a finger's drag on a Move arrow, the next tap made the part jump: the drag wasn't ended when the finger lifted (upstream's code, on a touchscreen) | 0.69.2a |
+| Saving failed where Android's file picker (the Files app) is missing or turned off, as in some work profiles ([#24](https://github.com/deveshrai/Solidcraft-Android-Port/issues/24)) | 0.69.2a: saved to Download/SolidCraft, with a message; Open and Import say the picker is missing |
+| With a pen in use, a finger's drag during a sketch tool did nothing instead of turning the view | 0.69.2a |
 | A STEP file too big for the phone's memory closed the app partway through the import (a 476 MB file on a Honor Magic V5, [#21](https://github.com/deveshrai/Solidcraft-Android-Port/issues/21)); upstream only warns, since a computer can fall back on swap | 0.69.0a: refused before it is read, naming the memory it needs and what the device can spare |
 | A finger covered the point it was placing in a sketch tool ([#3](https://github.com/deveshrai/Solidcraft-Android-Port/issues/3)) | 0.69.0a: a lens above the finger shows the spot magnified; slide to aim, lift to place |
 | A finger's long press could only open Select Other ([#19](https://github.com/deveshrai/Solidcraft-Android-Port/issues/19)) | 0.69.0a: Preferences › Pen & Touch › A finger's long press: Select Other, Search Commands or the wheel |
