@@ -116,7 +116,7 @@
       ],
       "tests": [
         "solidcraft-android",
-        "solidcraft-ui-egui --lib a_timed_batch_computes_off_the_window_thread an_agent_design_change_computes_off_the_window_thread prefs::mcp_server::",
+        "solidcraft-ui-egui --lib a_timed_batch_computes_off_the_window_thread an_agent_design_change_computes_off_the_window_thread prefs::mcp_server:: save_name::",
         "solidcraft-mcp --lib handshake_and_tools_list a_request_still_running_is_left_to_the_pending_tool pending_is_empty_headless remote_engine_batch_is_not_resent_after_a_lost_reply running_asks_the_app running_is_asked_at_once auto_session_bridges_to_a_late_app"
       ],
       "markers": [

@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.69.2a** (upstream's 0.69.2). Next:
-**0.69.2b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.69.2b** (upstream's 0.69.2). Next:
+**0.69.2c**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -127,6 +127,7 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 
 | Issue | Fixed in |
 |---|---|
+| Without Android's file picker, Save As couldn't give a file another name ([#25](https://github.com/deveshrai/Solidcraft-Android-Port/issues/25)), and the message saying where the file went looked like an error, in English only | 0.69.2b: a name box, and an ordinary, translated message ([android-0692b-test.md](android-0692b-test.md)) |
 | A quick finger drag on a Move arrow turned the view instead of moving the part ([#23](https://github.com/deveshrai/Solidcraft-Android-Port/issues/23)): the arrow only takes a press once the pointer is known to be over it, and a finger's press and first moves came in one frame | 0.69.2a: the press gets a frame of its own ([android-0692a-test.md](android-0692a-test.md)) |
 | After a finger's drag on a Move arrow, the next tap made the part jump: the drag wasn't ended when the finger lifted (upstream's code, on a touchscreen) | 0.69.2a |
 | Saving failed where Android's file picker (the Files app) is missing or turned off, as in some work profiles ([#24](https://github.com/deveshrai/Solidcraft-Android-Port/issues/24)) | 0.69.2a: saved to Download/SolidCraft, with a message; Open and Import say the picker is missing |

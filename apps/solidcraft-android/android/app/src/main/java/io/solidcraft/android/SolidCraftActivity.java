@@ -43,7 +43,8 @@ import java.util.regex.Pattern;
  * Rust calls pickOpen/pickSave/copyTo and polls takeResult for what came of them (a thread of its
  * waits in waitForResult to wake the window, which draws nothing while idle); each result is
  * {kind, ...}: {"picked", uri, name}, {"cancelled"}, {"opened", path}, {"copied", path},
- * {"error", message}, {"notice", uri, message}, {"back"}.
+ * {"error", message}, {"name", folder} (no picker: ask for a name, then call saveToDownloads),
+ * {"no_picker"}, {"notice", uri, path}, {"back"}.
  *
  * Back (the gesture or the key) never finishes the activity: it is handed to Rust as {"back"},
  * which closes what is open (as Escape) or asks for toBackground(). Finishing the activity would
@@ -52,6 +53,8 @@ import java.util.regex.Pattern;
 public class SolidCraftActivity extends NativeActivity {
     private static final int OPEN = 1;
     private static final int SAVE = 2;
+    /** Where a save goes when there is no file picker. */
+    private static final String DOWNLOADS = Environment.DIRECTORY_DOWNLOADS + "/SolidCraft";
     /**
      * The request the picker's answer is awaited for: OPEN or SAVE in the low two bits, a count
      * above them. A start nothing can handle throws and also answers "cancelled" later, which must
@@ -242,7 +245,12 @@ public class SolidCraftActivity extends NativeActivity {
             try {
                 ask(i, SAVE);
             } catch (ActivityNotFoundException e) {
-                saveToDownloads(name, mime, e);
+                // From Android 10 on, a new file in Download needs no permission.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    noPicker(e);
+                } else {
+                    post(new String[] {"name", DOWNLOADS});
+                }
             } catch (RuntimeException e) {
                 noPicker(e);
             }
@@ -262,40 +270,36 @@ public class SolidCraftActivity extends NativeActivity {
     }
 
     private void noPicker(RuntimeException e) {
-        String why = e instanceof ActivityNotFoundException
-                ? "Android's file picker is missing or turned off here (the Files app)"
-                : "No document picker: " + e.getMessage();
-        post(new String[] {"error", why});
+        if (e instanceof ActivityNotFoundException) {
+            post(new String[] {"no_picker"});
+            return;
+        }
+        post(new String[] {"error", "No document picker: " + e.getMessage()});
         post(new String[] {"cancelled"});
     }
 
     /**
      * Save where no system file picker can ask (a work profile can lack it, #24): a new document
-     * in Download/SolidCraft, which needs no permission from Android 10 on. Android numbers a name
-     * already there, so nothing is replaced.
+     * in Download/SolidCraft, under the name the app asked for. Android numbers a name already
+     * there, so nothing is replaced.
      */
-    private void saveToDownloads(String name, String mime, ActivityNotFoundException none) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            noPicker(none);
-            return;
-        }
+    public void saveToDownloads(String name, String mime) {
         io.execute(() -> {
-            String folder = Environment.DIRECTORY_DOWNLOADS + "/SolidCraft";
             ContentValues v = new ContentValues();
             v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
             v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-            v.put(MediaStore.MediaColumns.RELATIVE_PATH, folder);
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, DOWNLOADS);
             try {
                 Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (uri == null) {
-                    noPicker(none);
-                    return;
+                    throw new IllegalStateException("Android made no file");
                 }
                 String got = displayName(uri);
                 post(new String[] {"picked", uri.toString(), got});
-                post(new String[] {"notice", uri.toString(), "No file picker here, so the file was saved to " + folder + "/" + got});
+                post(new String[] {"notice", uri.toString(), DOWNLOADS + "/" + got});
             } catch (RuntimeException e) {
-                noPicker(e);
+                post(new String[] {"error", "Can't save to " + DOWNLOADS + ": " + e.getMessage()});
+                post(new String[] {"cancelled"});
             }
         });
     }

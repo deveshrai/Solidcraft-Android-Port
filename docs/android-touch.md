@@ -264,7 +264,7 @@ and go to the device, an SD card, Google Drive or any storage app.
 - **Save** (the disk icon, or Ctrl+S) on a design opened from a file writes back to that file,
   wherever it is. The app remembers this across restarts.
 - **No file picker** (the Files app missing or turned off, as in some work profiles): saves and
-  exports go to **Download/SolidCraft**, and a message says where. Open and Insert need the Files app.
+  exports ask for a file name and go to **Download/SolidCraft**. Open and Insert need the Files app.
 - **Export STL / 3MF** asks which bodies first (tap them in the view or the Browser).
 - **Insert STEP / Insert Mesh** brings a part in as a component next to what is there.
 

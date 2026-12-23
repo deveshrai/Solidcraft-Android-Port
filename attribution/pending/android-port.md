@@ -186,4 +186,6 @@
 | docs/screenshots/android/finger-prefs-0690a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): Preferences › Pen & Touch's touch settings | MIT OR Apache-2.0 |
 | docs/screenshots/android/step-too-big-0690a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a STEP file too big for the memory, refused | MIT OR Apache-2.0 |
 | docs/screenshots/android/move-arrow-before-after-0692a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): the same quick finger drag on a Move arrow, before and after the fix | MIT OR Apache-2.0 |
+| docs/screenshots/android/name-box-0692b.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): the name box of a save without a file picker | MIT OR Apache-2.0 |
+| docs/screenshots/android/name-box-phone-ru-0692b.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): the name box in Russian on a phone-sized screen | MIT OR Apache-2.0 |
 | docs/screenshots/android/two-finger-menu-fold-0671a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): the menu a two-finger tap opens | MIT OR Apache-2.0 |

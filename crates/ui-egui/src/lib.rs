@@ -437,6 +437,7 @@ mod rule_editor;
 mod rule_editor_tests;
 pub mod safe_graphics;
 pub mod save_job;
+pub mod save_name;
 mod scale_bar;
 pub mod scenario;
 pub(crate) mod scene_palette;

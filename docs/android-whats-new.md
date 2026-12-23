@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.69.2b](#0692b): without Android's file picker, saving asks for a file name first ([#25](https://github.com/deveshrai/Solidcraft-Android-Port/issues/25))
 - [0.69.2a](#0692a): upstream 0.69.1 and 0.69.2 (the 3D view opens faster); a quick finger drag takes the Move arrows, and the part stays where you left it ([#23](https://github.com/deveshrai/Solidcraft-Android-Port/issues/23)); saving works on a device without Android's file picker ([#24](https://github.com/deveshrai/Solidcraft-Android-Port/issues/24))
 - [0.69.0a](#0690a): upstream 0.69.0 (welds, Edit Face, faster threads); a lens above a finger in sketch tools ([#3](https://github.com/deveshrai/Solidcraft-Android-Port/issues/3)); a choice for a finger's long press ([#19](https://github.com/deveshrai/Solidcraft-Android-Port/issues/19)); STEP files too big for the phone are refused, not a crash ([#21](https://github.com/deveshrai/Solidcraft-Android-Port/issues/21))
 - [0.68.0b](#0680b): a quick finger tap on a ribbon group's name opens its list again ([#20](https://github.com/deveshrai/Solidcraft-Android-Port/issues/20))
@@ -40,6 +41,20 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.69.2b
+
+**A name box where there is no file picker** ([#25](https://github.com/deveshrai/Solidcraft-Android-Port/issues/25)). On a device or in a work
+profile without the Files app, 0.69.2a saved to **Download/SolidCraft** under the design's own name,
+so Save As couldn't give a copy another name. Now Save As, a design's first save and every export
+ask for the file name first and show where the file goes. Save still updates the same file without
+asking. A name already in the folder is kept: Android numbers the new file.
+
+The message that says where the file was saved looked like an error and was only in English. It is
+now an ordinary message in the app's language, and so is the one that says the picker is missing
+(in English, German, Japanese, Korean, Chinese and Russian).
+
+With the file picker, nothing changes. Upstream and the design format are the same as in 0.69.2a.
 
 ## 0.69.2a
 

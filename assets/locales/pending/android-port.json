@@ -61,7 +61,12 @@
     "prefs.finger_hold_tip": "What a finger held still on the model opens when it lifts. A mouse and a pen keep Select Other, which is also in the two-finger tap’s menu.",
     "prefs.finger_hold_wheel": "The wheel",
     "prefs.finger_magnifier": "Magnifier under a finger",
-    "prefs.finger_magnifier_tip": "In a sketch tool, a lens above your finger shows the spot under it, larger, so you can see where a point lands. Snapping works as before."
+    "prefs.finger_magnifier_tip": "In a sketch tool, a lens above your finger shows the spot under it, larger, so you can see where a point lands. Snapping works as before.",
+    "save_name.name": "File name",
+    "save_name.goes_to": "Location: {path}",
+    "save_name.empty": "Enter a name for the file.",
+    "save_name.saved": "Saved to {path}",
+    "save_name.no_picker": "Android's file picker (the Files app) is missing or turned off here, so no file can be chosen."
   },
   "de": {
     "Bevel": "Kegelrad",
@@ -125,7 +130,12 @@
     "prefs.finger_hold_tip": "Was ein auf dem Modell stillgehaltener Finger beim Loslassen öffnet. Maus und Stift behalten „Andere auswählen“, das auch im Menü des Tippens mit zwei Fingern steht.",
     "prefs.finger_hold_wheel": "Das Rad",
     "prefs.finger_magnifier": "Lupe unter dem Finger",
-    "prefs.finger_magnifier_tip": "In einem Skizzenwerkzeug zeigt eine Lupe über dem Finger die Stelle darunter vergrößert, damit Sie sehen, wo ein Punkt landet. Das Fangen funktioniert wie bisher."
+    "prefs.finger_magnifier_tip": "In einem Skizzenwerkzeug zeigt eine Lupe über dem Finger die Stelle darunter vergrößert, damit Sie sehen, wo ein Punkt landet. Das Fangen funktioniert wie bisher.",
+    "save_name.name": "Dateiname",
+    "save_name.goes_to": "Speicherort: {path}",
+    "save_name.empty": "Geben Sie einen Namen für die Datei ein.",
+    "save_name.saved": "Gespeichert: {path}",
+    "save_name.no_picker": "Die Dateiauswahl von Android (die App „Dateien“) fehlt oder ist hier deaktiviert, daher kann keine Datei gewählt werden."
   },
   "en-GB": {
     "touch_pick.button": "Pick with a crosshair (finger only)",
@@ -193,7 +203,12 @@
     "prefs.finger_hold_tip": "モデル上で指を止めて離したときに開くもの。マウスとペンは「その他を選択」のままです（2 本指タップのメニューにもあります）。",
     "prefs.finger_hold_wheel": "ホイール",
     "prefs.finger_magnifier": "指の下の拡大鏡",
-    "prefs.finger_magnifier_tip": "スケッチツールで、指の上にレンズが現れ、指の下の部分を拡大して表示します。点が置かれる位置が見えます。スナップはこれまでどおり働きます。"
+    "prefs.finger_magnifier_tip": "スケッチツールで、指の上にレンズが現れ、指の下の部分を拡大して表示します。点が置かれる位置が見えます。スナップはこれまでどおり働きます。",
+    "save_name.name": "ファイル名",
+    "save_name.goes_to": "保存先：{path}",
+    "save_name.empty": "ファイル名を入力してください。",
+    "save_name.saved": "保存しました：{path}",
+    "save_name.no_picker": "Android のファイル選択（「ファイル」アプリ）がないか無効になっているため、ファイルを選択できません。"
   },
   "ko": {
     "Bevel": "베벨 기어",
@@ -257,7 +272,12 @@
     "prefs.finger_hold_tip": "모델 위에서 손가락을 멈췄다가 뗄 때 열리는 항목입니다. 마우스와 펜은 계속 다른 항목 선택을 엽니다(두 손가락 탭 메뉴에도 있습니다).",
     "prefs.finger_hold_wheel": "휠",
     "prefs.finger_magnifier": "손가락 아래 돋보기",
-    "prefs.finger_magnifier_tip": "스케치 도구에서 손가락 위에 렌즈가 나타나 손가락 아래 부분을 확대해 보여 주므로 점이 놓일 위치를 볼 수 있습니다. 스냅은 이전과 같이 작동합니다."
+    "prefs.finger_magnifier_tip": "스케치 도구에서 손가락 위에 렌즈가 나타나 손가락 아래 부분을 확대해 보여 주므로 점이 놓일 위치를 볼 수 있습니다. 스냅은 이전과 같이 작동합니다.",
+    "save_name.name": "파일 이름",
+    "save_name.goes_to": "저장 위치: {path}",
+    "save_name.empty": "파일 이름을 입력하세요.",
+    "save_name.saved": "저장됨: {path}",
+    "save_name.no_picker": "Android 파일 선택기(파일 앱)가 없거나 꺼져 있어 파일을 선택할 수 없습니다."
   },
   "zh": {
     "Bevel": "锥齿轮",
@@ -321,6 +341,18 @@
     "prefs.finger_hold_tip": "手指在模型上按住不动、抬起时打开的内容。鼠标和笔仍打开“选择其他”（双指轻点的菜单中也有）。",
     "prefs.finger_hold_wheel": "轮盘",
     "prefs.finger_magnifier": "手指下的放大镜",
-    "prefs.finger_magnifier_tip": "在草图工具中，手指上方会出现一个放大镜，放大显示手指下方的位置，让你看清点会落在哪里。捕捉照常工作。"
+    "prefs.finger_magnifier_tip": "在草图工具中，手指上方会出现一个放大镜，放大显示手指下方的位置，让你看清点会落在哪里。捕捉照常工作。",
+    "save_name.name": "文件名",
+    "save_name.goes_to": "保存位置：{path}",
+    "save_name.empty": "请输入文件名。",
+    "save_name.saved": "已保存：{path}",
+    "save_name.no_picker": "此处缺少或已停用 Android 文件选择器（“文件”应用），无法选择文件。"
+  },
+  "ru": {
+    "save_name.name": "Имя файла",
+    "save_name.goes_to": "Место сохранения: {path}",
+    "save_name.empty": "Введите имя файла.",
+    "save_name.saved": "Сохранено: {path}",
+    "save_name.no_picker": "Системное окно выбора файлов Android (приложение «Файлы») отсутствует или отключено, поэтому выбрать файл нельзя."
   }
 }

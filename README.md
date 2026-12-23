@@ -26,6 +26,8 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
+**New in 0.69.2b:** without Android's file picker, saving asks for a file name first ([#25](https://github.com/deveshrai/Solidcraft-Android-Port/issues/25)).
+
 **New in 0.69.2a:** upstream's 0.69.2 (the 3D view opens faster); a quick finger drag takes the Move arrows, and the part stays where you left it ([#23](https://github.com/deveshrai/Solidcraft-Android-Port/issues/23)); saving works without Android's file picker ([#24](https://github.com/deveshrai/Solidcraft-Android-Port/issues/24)).
 
 **New in 0.69.0a:** upstream's 0.69.0 (every weld type as a solid bead, Edit Face, faster threads); in a sketch tool a lens above your finger shows where a point lands ([#3](https://github.com/deveshrai/Solidcraft-Android-Port/issues/3)); a finger's long press can open Search Commands or the wheel ([#19](https://github.com/deveshrai/Solidcraft-Android-Port/issues/19)); a STEP file too big for the phone's memory is refused instead of closing the app ([#21](https://github.com/deveshrai/Solidcraft-Android-Port/issues/21)).

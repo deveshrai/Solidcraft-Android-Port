@@ -172,7 +172,9 @@ mod android {
                 // Back: close what is open, as Escape (Messages last, as it has no Escape); with
                 // nothing open, leave as Home does.
                 if d.borrow_mut().take_back() {
-                    if escape_closes(&self.app, ctx) {
+                    if d.borrow_mut().back_closes() {
+                        ctx.request_repaint();
+                    } else if escape_closes(&self.app, ctx) {
                         self.escape = true;
                         ctx.request_repaint();
                     } else if self.app.messages.open {
@@ -239,6 +241,9 @@ mod android {
                 self.app.ui(ui);
             } else {
                 self.app.ui(&mut ui.new_child(egui::UiBuilder::new().max_rect(content)));
+            }
+            if let Some(d) = &self.documents {
+                d.borrow_mut().show(&self.app, ui.ctx());
             }
             self.keyboard.frame(ui.ctx());
             // egui's Copy has no clipboard on Android: hand what it copied to the system's.
