@@ -121,7 +121,7 @@ struct Slide {
 /// Follow a finger in a sketch tool, and when it lifts after a slide the tool took no notice of,
 /// click the tool where it lifted.
 pub(crate) fn follow(app: &mut SolveApp, ctx: &egui::Context, proj: &crate::viewport::Proj) {
-    let id = egui::Id::new("sc_finger_lens_slide");
+    let id = egui::Id::unique("sc_finger_lens_slide");
     let before: Option<Slide> = ctx.data(|d| d.get_temp(id));
     let state = |app: &SolveApp| app.tool.as_ref().map(|t| (t.cmd, t.pts.len(), app.session.doc_revision()));
     match (finger(app), before) {

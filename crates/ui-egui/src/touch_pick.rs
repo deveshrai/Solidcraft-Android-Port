@@ -70,7 +70,8 @@ pub(crate) fn track(app: &mut SolveApp, ctx: &egui::Context, rect: Rect, orbit_p
 
 /// Whether a finger just put down at `at` is the view's rather than touch navigation's: on a
 /// dialog's drag arrow, a handle, a dimension or a constraint glyph, or on the geometry of the
-/// sketch being edited, which a finger drags as the mouse does. Checked only as a finger lands.
+/// sketch being edited, which a finger drags as the mouse does (not during a tool, which drags no
+/// geometry). Checked only as a finger lands.
 pub(crate) fn view_takes(app: &SolveApp, ctx: &egui::Context, proj: &crate::viewport::Proj, at: Option<Pos2>) -> bool {
     use crate::viewport::Hit;
     let landed = ctx.input(|i| i.events.iter().any(|e| matches!(e, Event::Touch { phase: TouchPhase::Start, .. })));
@@ -83,15 +84,16 @@ pub(crate) fn view_takes(app: &SolveApp, ctx: &egui::Context, proj: &crate::view
         || crate::canvas::owns_pointer(app, proj, p)
         || crate::dim_view::hit(p).is_some()
         || crate::sketch_tools::glyph_at(p).is_some()
-        || (app.session.active_sketch.is_some() && crate::viewport::pick(app, proj, p).first().is_some_and(own))
+        || (app.session.active_sketch.is_some() && app.tool.is_none() && crate::viewport::pick(app, proj, p).first().is_some_and(own))
 }
 
 /// Whether one finger on empty view draws the selection box instead of orbiting (port issue #8,
 /// asked for by Vealdvyn): while a sketch is being edited, as a mouse drag does there, unless the
 /// view bar's orbit, pan or zoom button is on. Two fingers still pan and pinch, and a finger on the
-/// sketch's geometry still drags it.
+/// sketch's geometry still drags it. Not during a tool: with a pen in use the pen draws, and a
+/// finger turns the view as upstream has it.
 pub(crate) fn one_finger_selects(app: &SolveApp) -> bool {
-    app.session.active_sketch.is_some() && app.viewport.nav.is_none()
+    app.session.active_sketch.is_some() && app.tool.is_none() && app.viewport.nav.is_none()
 }
 
 /// The crosshair for a finger at `at`: above it, kept in the view.
