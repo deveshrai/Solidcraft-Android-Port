@@ -71,6 +71,11 @@ pub struct Documents {
     active: Instant,
     /// Errors to show in the status bar.
     messages: Vec<String>,
+    /// Where a save went when there was no picker to ask (#24): its URI and what to say once the
+    /// document is written.
+    notice: Option<(String, String)>,
+    /// A notice to show now, kept until dismissed.
+    saved_to: Option<String>,
     /// Back presses not handled yet.
     backs: crate::back::Backs,
 }
@@ -134,6 +139,8 @@ impl Documents {
             checked: Instant::now(),
             active: Instant::now(),
             messages: Vec::new(),
+            notice: None,
+            saved_to: None,
             backs: crate::back::Backs::default(),
         };
         docs.load_links();
@@ -245,6 +252,9 @@ impl Documents {
         for m in self.messages.drain(..) {
             app.set_status(m, true);
         }
+        if let Some(m) = self.saved_to.take() {
+            app.set_status_sticky(m);
+        }
     }
 
     fn take_result(&self) -> Option<Vec<String>> {
@@ -289,6 +299,9 @@ impl Documents {
                 let path = PathBuf::from(field(1));
                 if let Some(l) = self.links.iter_mut().find(|l| l.path == path) {
                     l.copying = false;
+                    if let Some((_, m)) = self.notice.take_if(|(uri, _)| *uri == l.uri) {
+                        self.saved_to = Some(m);
+                    }
                 }
             }
             "error" => {
@@ -301,6 +314,7 @@ impl Documents {
                 }
                 self.messages.push(field(1).to_string());
             }
+            "notice" => self.notice = Some((field(1).to_string(), field(2).to_string())),
             other => log::warn!("documents: unknown result {other}"),
         }
     }
