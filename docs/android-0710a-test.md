@@ -8,8 +8,9 @@ OpenGL ES driver copes, are unknown.
 ## What the port fixed
 
 - **An empty 3D view on OpenGL ES.** Upstream's shading in corners (Ambient occlusion), now on for
-  everyone, asks for something OpenGL ES 3.0 can't do, so the view stayed empty. It draws in
-  separate steps there now (`crates/viewport-gpu/src/view/ao.rs`).
+  everyone, left the view empty. Its depth buffer was made as a kind OpenGL ES seems to keep in use
+  when the view's own should take its place; made as a texture, like the shading's other pictures,
+  the view draws (one line in `crates/viewport-gpu/src/view/ao.rs`).
 - **The folded toolbar closed at once under a finger.** On a small screen upstream folds the
   toolbar's tools behind its tabs. A finger's tap opened them and the lift closed them again
   (`crates/ui-egui/src/toolbar.rs`).
@@ -42,7 +43,8 @@ Each of the toolbar and crosshair fixes has a test beside upstream's own
 - **The MCP server**: a wrong token is refused, the 42 tools are listed, a box made over it appears
   on the screen, and turning the server off closes the port.
 - **Seen from below** a part is almost black in the new look, on Vulkan and OpenGL ES alike. Classic
-  shows its underside in a mid grey.
+  shows its underside in a mid grey. Reported upstream as
+  [#36733](https://github.com/tangency-labs/solidcraft/issues/36733).
 - **Settings** are saved when the app is left. A change made just before the app was killed on
   screen was lost.
 

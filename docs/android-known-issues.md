@@ -66,7 +66,8 @@ solidcore, and they haven't been checked there yet.
 These come with upstream's code and fail the same way on a clean upstream checkout. They are
 reported or left to upstream, not patched in the port, so merges stay clean.
 
-- **Seen from below, a part is almost black** in the 3D view's new look (upstream 0.71). Work-around:
+- **Seen from below, a part is almost black** in the 3D view's new look (upstream 0.71,
+  [#36733](https://github.com/tangency-labs/solidcraft/issues/36733)). Work-around:
   Settings › Graphics › 3D look › **Classic**.
 - **Each modelled thread in a part takes longer than the one before**, since upstream 0.60.1: the
   cassette's five tapped holes take 5.8, 10.6, 15.3, 19.6 and 23.3 s on a Pixel 9 (0.59.0a: 4 to
