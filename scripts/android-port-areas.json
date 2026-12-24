@@ -4,7 +4,7 @@
   "areas": [
     {
       "name": "Touch input",
-      "why": "Upstream's touch navigation (one finger orbits, two pan, a pinch zooms), on by default on Android, also with a dialog open, leaving a finger on sketch geometry or a handle to the view and, in a sketch, one finger's drag to the selection box (#8); the view bar's crosshair button lets a finger pick; a finger drags a dialog's arrows and scrolls a drop-down; the patched winit gives the mouse and keyboard, and says which pointer is a pen (its barrel buttons, pressure and tilt) so upstream's pen handling works (#5, #12); in a sketch tool a lens above a finger shows the spot under it magnified (#3), and a finger's long press can open Search Commands or the wheel instead of Select Other (#19)",
+      "why": "Upstream's touch navigation (one finger orbits, two pan, a pinch zooms), on by default on Android, also with a dialog open, leaving a finger on sketch geometry or a handle to the view and, in a sketch, one finger's drag to the selection box (#8); the view bar's crosshair button lets a finger pick; a finger drags a dialog's arrows, scrolls a drop-down and opens the folded toolbar's tools; the patched winit gives the mouse and keyboard, and says which pointer is a pen (its barrel buttons, pressure and tilt) so upstream's pen handling works (#5, #12); in a sketch tool a lens above a finger shows the spot under it magnified (#3), and a finger's long press can open Search Commands or the wheel instead of Select Other (#19)",
       "files": [
         "crates/ui-egui/src/navigation.rs",
         "crates/ui-egui/src/navigation_bar_view.rs",
@@ -26,7 +26,7 @@
         "crates/ui-egui/src/dialogs_move_tests.rs"
       ],
       "tests": [
-        "solidcraft-ui-egui --lib one_finger_drag_orbits two_fingers_pan_and_pinch a_tap_selects pinch_gesture a_tap_picks_a_profile a_finger_on_the_arrow_stem a_finger_scrolls_a_tall_drop_down the_crosshair_button_lets_a_finger_pick a_finger_drags_sketch_geometry a_finger_box_selects_in_a_sketch a_pen_tap_may_slide_further_than_a_mouse_click a_finger_tap_on_a_tools_value_box a_fingers_enter_on_the_number_pad a_finger_down_in_a_sketch_tool_shows_the_lens the_lens_leaves_where_a_fingers_point_lands a_fingers_hold_opens_what_the_preference_says touch_loupe:: lifting_a_sliding_finger_places_the_point_under_the_lens a_quick_finger_drags_an_arrow a_finger_drag_during_a_tool_places_no_point a_finger_turning_the_view_gets_no_lens",
+        "solidcraft-ui-egui --lib one_finger_drag_orbits two_fingers_pan_and_pinch a_tap_selects pinch_gesture a_tap_picks_a_profile a_finger_on_the_arrow_stem a_finger_scrolls_a_tall_drop_down a_fingers_tap_keeps_the_folded_ribbons_panels_open the_crosshair_button_lets_a_finger_pick a_finger_drags_sketch_geometry a_finger_box_selects_in_a_sketch a_pen_tap_may_slide_further_than_a_mouse_click a_finger_tap_on_a_tools_value_box a_fingers_enter_on_the_number_pad a_finger_down_in_a_sketch_tool_shows_the_lens the_lens_leaves_where_a_fingers_point_lands a_fingers_hold_opens_what_the_preference_says touch_loupe:: lifting_a_sliding_finger_places_the_point_under_the_lens a_quick_finger_drags_an_arrow a_finger_drag_during_a_tool_places_no_point a_finger_turning_the_view_gets_no_lens",
         "solidcraft-android --lib pointers::"
       ],
       "markers": [
@@ -169,9 +169,10 @@
     },
     {
       "name": "OpenGL ES",
-      "why": "The viewport shader compiles on OpenGL ES (the fallback for GPUs whose Vulkan fails, port issue #4): no `invariant` on a fragment input, which naga writes and GLES refuses. Upstream 0.58 fixed it for OpenGL (gl_shader.rs); the port's test checks GLSL ES 3.00, which upstream's doesn't",
+      "why": "The viewport shader compiles on OpenGL ES (the fallback for GPUs whose Vulkan fails, port issue #4): no `invariant` on a fragment input, which naga writes and GLES refuses. Upstream 0.58 fixed it for OpenGL (gl_shader.rs); the port's test checks GLSL ES 3.00, which upstream's doesn't. The corner shading's depth buffer is a texture like the view's, or the view stays empty (0.71.0a)",
       "files": [
-        "crates/viewport-gpu/src/view.rs"
+        "crates/viewport-gpu/src/view.rs",
+        "crates/viewport-gpu/src/view/ao.rs"
       ],
       "tests": [
         "solidcraft-viewport-gpu --lib the_gl_viewport_shader_has_no_invariant_fragment_input opengl_fragment_shaders_omit_invariant_frag_coord shader_is_valid"
@@ -180,6 +181,11 @@
         {
           "file": "crates/viewport-gpu/src/view.rs",
           "pattern": "SolidCraft Android port: the viewport shader as OpenGL ES 3.0 gets it",
+          "count": 1
+        },
+        {
+          "file": "crates/viewport-gpu/src/view/ao.rs",
+          "pattern": "Depth32Float, drawn_and_read\\)",
           "count": 1
         }
       ]

@@ -10,6 +10,7 @@ use solidcraft_engine::cmd::state::{self, COMPONENT_COLORS, SURFACE_TYPES, State
 #[cfg(test)]
 use solidcraft_engine::cmd::state::{PERSISTENT_COMMANDS, persistent_command};
 
+use crate::input_sources::Source;
 use crate::ribbon::{self, BUTTON_MIN_WIDTH, ButtonSize, GROUP_HEIGHT, ICON_GROUP_HEIGHT};
 use crate::{SolveApp, app_bar};
 use solidcraft_theme::Tokens;
@@ -1890,7 +1891,10 @@ fn open_ribbon(app: &mut SolveApp, ui: &mut egui::Ui, available: Rect, folded: R
         || app.plugin_menu.open
         || app.viewport.context_menu.is_some()
         || ribbon::dragging(&ctx);
-    let left = ctx.input(|i| i.pointer.latest_pos()).is_none_or(|p| !r.expand(t.space_4).contains(p));
+    // A lifted finger leaves no pointer: it is still where it last touched, so a tap on a tab keeps
+    // its panels open until the next tap elsewhere (SolidCraft Android port).
+    let lifted = app.pointers.latest().filter(|(source, _)| matches!(source, Source::Touch | Source::Pen)).map(|(_, at)| at);
+    let left = ctx.input(|i| i.pointer.latest_pos()).or(lifted).is_none_or(|p| !r.expand(t.space_4).contains(p));
     let escape = ctx.input(|i| i.key_pressed(egui::Key::Escape));
     if tab_click == Some(true) || (!busy && (left || escape)) {
         app.ui.ribbon_open = false;
@@ -7572,6 +7576,38 @@ mod dropdown_toggle_tests {
             assert!(h.app.preferences.ribbon_tabs_only, "{layout}: `on` sets it");
             assert!(h.app.session.undo.is_empty(), "{layout}: a window setting, not a design change");
         }
+    }
+
+    /// A short window (a phone held sideways) folds the ribbon: a finger's tap on a tab opens its
+    /// panels, which stay open once the finger lifts, until a tap elsewhere (Android port).
+    #[test]
+    fn a_fingers_tap_keeps_the_folded_ribbons_panels_open() {
+        use crate::input_sources::{Phase, PointerEvent, PointerFrame, Source};
+        let mut h = Harness::new();
+        h.app.home.open = false;
+        h.call("ui.resize", json!({"width": 800, "height": 360}));
+        h.app.ui.tab = "MODEL".into();
+        h.frames(4);
+        assert!(rect_of("ribbon:folded").is_some(), "a window this short folds the ribbon");
+        let tap = |h: &mut Harness, at: egui::Pos2| {
+            let finger = |phase| {
+                let mut frame = PointerFrame::default();
+                frame.push(PointerEvent::new(Source::Touch, 1, phase, at, 0.0));
+                frame
+            };
+            let button =
+                |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+            h.frame_with_input(vec![egui::Event::PointerMoved(at), button(true)], finger(Phase::Down));
+            h.frame_with_input(vec![button(false), egui::Event::PointerGone], finger(Phase::Up));
+            h.frames(4);
+        };
+        tap(&mut h, rect_of("toolbar_tab:SURFACE").unwrap().center());
+        assert_eq!(h.app.ui.tab, "SURFACE");
+        assert!(h.app.ui.ribbon_open, "the panels stay open after the finger lifts");
+        assert!(rect_of("panel:SURFACE:CREATE").is_some(), "the panels are drawn");
+        let away = h.app.viewport.rect.unwrap().max - egui::vec2(60.0, 60.0);
+        tap(&mut h, away);
+        assert!(!h.app.ui.ribbon_open, "a tap elsewhere closes them");
     }
 
     /// Switching tabs with a panel's drop-down open forgets that drop-down, so the pointer leaving
