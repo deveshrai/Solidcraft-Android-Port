@@ -37,9 +37,12 @@ Each of the toolbar and crosshair fixes has a test beside upstream's own
 - **A phone held sideways**: the tabs open their tools and they stay; the Create menu opens and
   scrolls by finger; a sketch starts on a face picked with the crosshair.
 - **A phone held upright**: a wide bracket fits when it opens and with the Home view; the Sketch
-  panel fits the screen.
+  panel fits the screen. View › Isometric still leaves the bracket running off the side
+  ([known](android-known-issues.md#for-the-next-release)): use the Home button.
 - **The MCP server**: a wrong token is refused, the 42 tools are listed, a box made over it appears
   on the screen, and turning the server off closes the port.
+- **Seen from below** a part is almost black in the new look, on Vulkan and OpenGL ES alike. Classic
+  shows its underside in a mid grey.
 - **Settings** are saved when the app is left. A change made just before the app was killed on
   screen was lost.
 
