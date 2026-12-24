@@ -189,3 +189,7 @@
 | docs/screenshots/android/name-box-0692b.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): the name box of a save without a file picker | MIT OR Apache-2.0 |
 | docs/screenshots/android/name-box-phone-ru-0692b.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): the name box in Russian on a phone-sized screen | MIT OR Apache-2.0 |
 | docs/screenshots/android/two-finger-menu-fold-0671a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (Galaxy Z Fold): the menu a two-finger tap opens | MIT OR Apache-2.0 |
+| docs/screenshots/android/new-look-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): an older design in the new look | MIT OR Apache-2.0 |
+| docs/screenshots/android/phone-create-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): the Create menu on a phone-sized screen | MIT OR Apache-2.0 |
+| docs/screenshots/android/phone-sketch-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a sketch on a phone-sized screen | MIT OR Apache-2.0 |
+| docs/screenshots/android/phone-upright-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a bracket on an upright phone-sized screen | MIT OR Apache-2.0 |

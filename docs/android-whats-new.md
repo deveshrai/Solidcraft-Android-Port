@@ -65,8 +65,17 @@ saved by earlier versions. The highlights:
 - **Changed behaviour:** some sheet metal corners and cuts come out differently, and a Join that
   would lose part of a body is refused. Upstream's notes say which designs to check.
 
-**The port** keeps what it had: a finger takes the Move arrows, the lens, the crosshair, saving
-without the Files app.
+**On Android:**
+
+- The view draws with the new shading on devices that use OpenGL ES; without a fix it stayed empty.
+- On a phone the toolbar's tools fold behind their tabs, and a finger opens them.
+- On a phone the crosshair button is no longer half off the screen or over the Sketch panel's
+  buttons, and it takes a quick tap.
+- The rest is as it was: a finger takes the Move arrows, the lens, saving without the Files app.
+
+Tested on the Android emulator, at a tablet's and a phone's size, not yet on a real device
+([the test](android-0710a-test.md)). If the view feels slow on yours, turn off **Ambient occlusion**
+or choose **Classic** under Settings › Graphics, and please [tell us](https://github.com/deveshrai/Solidcraft-Android-Port/issues).
 
 ## 0.69.2b
 
