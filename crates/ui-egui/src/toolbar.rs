@@ -7138,6 +7138,9 @@ mod dropdown_tests {
         h.call("ui.resize", json!({"width":1200,"height":500}));
         h.app.ui.tab = "MODEL".into();
         h.frames(4);
+        // A window this short folds the ribbon to its tabs: the tab opens its panels.
+        h.step(&json!({"click":{"handle":"tab:MODEL"}})).unwrap();
+        h.frames(4);
         h.step(&json!({"click":{"handle":"panel:MODEL:CREATE"}})).unwrap();
         h.frames(4);
         let menu = crate::scenario::rect_of("toolbar_dropdown").expect("the drop-down is open");

@@ -30,8 +30,7 @@ pub(crate) const ZOOM: f32 = 2.5;
 const SIZE: egui::Vec2 = vec2(170.0, 120.0);
 /// The gap between the fingertip and the lens: a fingertip covers about this much above its touch.
 const CLEAR: f32 = 48.0;
-/// The largest viewport to count on where the device's own limit isn't known (tests); the lens
-/// paints the whole view's picture at [`ZOOM`] times its size, so a small limit lowers the zoom.
+/// The largest viewport to count on where the device's own limit isn't known (tests, the browser).
 const MOST_PIXELS: u32 = 2048;
 
 /// The view's picture, shared by the view and the lens.
@@ -148,13 +147,25 @@ pub(crate) fn place(view: Rect, at: Pos2) -> Rect {
     lens.translate(vec2(shift(lens.left(), lens.right(), view.left(), view.right()), shift(lens.top(), lens.bottom(), view.top(), view.bottom())))
 }
 
+/// The largest viewport the device draws: the lens paints the whole view's picture at [`ZOOM`]
+/// times its size, so a small limit lowers the zoom.
+#[cfg(not(target_arch = "wasm32"))]
+fn most_pixels(app: &SolveApp) -> u32 {
+    app.plugin_shaders.render_state().map_or(MOST_PIXELS, |rs| rs.device.limits().max_texture_dimension_2d)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn most_pixels(_: &SolveApp) -> u32 {
+    MOST_PIXELS
+}
+
 /// Paint the lens over the view `view` when a finger is down in a sketch tool: the picture
 /// `scene`, the shapes drawn over it since, then the lens's frame.
 pub(crate) fn show(app: &SolveApp, painter: &Painter, view: Rect, scene: Option<Scene>) {
     let Some(at) = finger(app) else { return };
     let lens = place(view, at);
     let ppp = painter.ctx().pixels_per_point();
-    let most = app.plugin_shaders.render_state().map_or(MOST_PIXELS, |rs| rs.device.limits().max_texture_dimension_2d) as f32;
+    let most = most_pixels(app) as f32;
     let zoom = ZOOM.min(most / (view.width() * ppp).max(1.0)).min(most / (view.height() * ppp).max(1.0)).max(1.0);
     // The spot under the finger lands at the lens's centre.
     let to_lens = TSTransform { scaling: zoom, translation: lens.center().to_vec2() - at.to_vec2() * zoom };
