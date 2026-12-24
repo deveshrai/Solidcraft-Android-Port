@@ -393,6 +393,7 @@ mod android {
                     // the desktop and web apps share (GLES draws 1x).
                     let depth = eframe::egui_wgpu::depth_format_from_bits(DEPTH_BITS, STENCIL_BITS);
                     let supported = solidcraft_ui_egui::gpu::supported_msaa_samples(&rs.adapter, &rs.device, rs.target_format, depth);
+                    solidcraft_ui_egui::gpu::expect_look(&app.preferences);
                     let samples = solidcraft_ui_egui::gpu::scene_samples(info.backend, u32::from(MSAA), &supported);
                     app.msaa_supported = supported;
                     log::info!("graphics: {:?} {} ({}), MSAA {samples}x", info.backend, info.name, info.driver);

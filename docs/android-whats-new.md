@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.71.0a](#0710a): upstream 0.70.0 and 0.71.0 (a new look for the 3D view, T-spline surfaces, Full Round fillets, custom thread sizes); keep a copy of a design before you save it in this version
 - [0.69.2b](#0692b): without Android's file picker, saving asks for a file name first ([#25](https://github.com/deveshrai/Solidcraft-Android-Port/issues/25))
 - [0.69.2a](#0692a): upstream 0.69.1 and 0.69.2 (the 3D view opens faster); a quick finger drag takes the Move arrows, and the part stays where you left it ([#23](https://github.com/deveshrai/Solidcraft-Android-Port/issues/23)); saving works on a device without Android's file picker ([#24](https://github.com/deveshrai/Solidcraft-Android-Port/issues/24))
 - [0.69.0a](#0690a): upstream 0.69.0 (welds, Edit Face, faster threads); a lens above a finger in sketch tools ([#3](https://github.com/deveshrai/Solidcraft-Android-Port/issues/3)); a choice for a finger's long press ([#19](https://github.com/deveshrai/Solidcraft-Android-Port/issues/19)); STEP files too big for the phone are refused, not a crash ([#21](https://github.com/deveshrai/Solidcraft-Android-Port/issues/21))
@@ -41,6 +42,31 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.71.0a
+
+**Before you update: keep a copy of a design before you save it in 0.71.0a.** The design format is
+now 100 (0.69.2b wrote 98): an earlier release warns when it opens the newer file, and something
+may be missing. A few tools can give a wrong part without a warning: read upstream's **Known
+problems** for [0.71.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.71.0) and
+[0.70.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.70.0).
+
+**Upstream 0.70.0 and 0.71.0.** The port waited for 0.71.0, as 0.70.0 didn't open very large designs
+saved by earlier versions. The highlights:
+
+- **A new look for the 3D view:** softer studio light, a satin metal finish, lighter edge lines and
+  shading in corners. The look of before is **Classic**, under Settings › Graphics › 3D look. The
+  corner shading (Ambient occlusion) is now on for everyone; on a design that draws slowly the view
+  leaves it out while it moves.
+- **Modelling:** T-spline surfaces that attach to a body's edges, a fillet between faces and a Full
+  Round, patterns of picked faces, flat chamfer corners, thread sizes saved under a name, a pivot
+  point for Move's Rotate, lofts whose sections can be reordered.
+- **Files:** GD&T and dimensions in STEP files, and STEP parts stored as triangles.
+- **Changed behaviour:** some sheet metal corners and cuts come out differently, and a Join that
+  would lose part of a body is refused. Upstream's notes say which designs to check.
+
+**The port** keeps what it had: a finger takes the Move arrows, the lens, the crosshair, saving
+without the Files app.
 
 ## 0.69.2b
 

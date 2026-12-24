@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.69.2b** (upstream's 0.69.2). Next:
-**0.69.2c**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.71.0a** (upstream's 0.71.0). Next:
+**0.71.0b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 

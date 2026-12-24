@@ -14,7 +14,6 @@
 //! A tool that draws by dragging (a rectangle) already did its work, and gets no click.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
 
 use egui::emath::TSTransform;
 use egui::{Painter, Pos2, Rect, Shape, Stroke, StrokeKind, pos2, vec2};
@@ -31,9 +30,9 @@ pub(crate) const ZOOM: f32 = 2.5;
 const SIZE: egui::Vec2 = vec2(170.0, 120.0);
 /// The gap between the fingertip and the lens: a fingertip covers about this much above its touch.
 const CLEAR: f32 = 48.0;
-/// The largest viewport the device draws ([`wgpu::Limits::max_texture_dimension_2d`]); the lens
+/// The largest viewport to count on where the device's own limit isn't known (tests); the lens
 /// paints the whole view's picture at [`ZOOM`] times its size, so a small limit lowers the zoom.
-static MOST_PIXELS: AtomicU32 = AtomicU32::new(2048);
+const MOST_PIXELS: u32 = 2048;
 
 /// The view's picture, shared by the view and the lens.
 pub(crate) struct Scene {
@@ -41,27 +40,6 @@ pub(crate) struct Scene {
     view: Option<Arc<ViewportCallback>>,
     /// The view layer's first shape after the picture: the sketch and previews drawn over it.
     after: usize,
-}
-
-/// The view's paint callback, kept for the lens.
-struct Shared(Arc<ViewportCallback>);
-
-impl egui_wgpu::CallbackTrait for Shared {
-    fn prepare(
-        &self,
-        device: &wgpu::Device,
-        queue: &wgpu::Queue,
-        screen: &egui_wgpu::ScreenDescriptor,
-        encoder: &mut wgpu::CommandEncoder,
-        resources: &mut egui_wgpu::CallbackResources,
-    ) -> Vec<wgpu::CommandBuffer> {
-        MOST_PIXELS.store(device.limits().max_texture_dimension_2d, Ordering::Relaxed);
-        self.0.prepare(device, queue, screen, encoder, resources)
-    }
-
-    fn paint(&self, info: egui::PaintCallbackInfo, pass: &mut wgpu::RenderPass<'static>, resources: &egui_wgpu::CallbackResources) {
-        self.0.paint(info, pass, resources);
-    }
 }
 
 /// The view's picture again, as large as `target` (points, not clamped to the screen), seen
@@ -89,9 +67,10 @@ pub(crate) fn over_background(painter: &Painter) -> Scene {
 
 /// Paint the view's picture (`callback`) over `rect`, as the view did, and keep it for the lens.
 pub(crate) fn add_scene(painter: &Painter, rect: Rect, callback: ViewportCallback) -> Scene {
-    let view = Arc::new(callback);
-    let at = painter.add(egui_wgpu::Callback::new_paint_callback(rect, Shared(Arc::clone(&view))));
-    Scene { view: Some(view), after: at.0 + 1 }
+    let paint = solidcraft_viewport_egui::paint_callback(rect, callback);
+    let view = solidcraft_viewport_egui::picture(&paint.callback).and_then(|p| p.get());
+    let at = painter.add(paint);
+    Scene { view, after: at.0 + 1 }
 }
 
 /// Where the finger the lens follows is: one finger, down on the view, in a sketch tool. Not one
@@ -175,7 +154,7 @@ pub(crate) fn show(app: &SolveApp, painter: &Painter, view: Rect, scene: Option<
     let Some(at) = finger(app) else { return };
     let lens = place(view, at);
     let ppp = painter.ctx().pixels_per_point();
-    let most = MOST_PIXELS.load(Ordering::Relaxed) as f32;
+    let most = app.plugin_shaders.render_state().map_or(MOST_PIXELS, |rs| rs.device.limits().max_texture_dimension_2d) as f32;
     let zoom = ZOOM.min(most / (view.width() * ppp).max(1.0)).min(most / (view.height() * ppp).max(1.0)).max(1.0);
     // The spot under the finger lands at the lens's centre.
     let to_lens = TSTransform { scaling: zoom, translation: lens.center().to_vec2() - at.to_vec2() * zoom };

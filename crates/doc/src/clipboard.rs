@@ -714,6 +714,22 @@ impl crate::Feature {
             remap_plane(plane, ids, bodies, 0, placements, frozen_body_imports, frozen_faces)?;
         }
         match &mut self.kind {
+            // An attached side keeps its chain's edges, and its pins, by name.
+            K::SurfaceTspline { attached, start, sewn, .. } => {
+                for a in attached {
+                    a.remap_names(ids, bodies);
+                }
+                // A fill keeps its rim's edges by name, and a replacement its edges and its face,
+                // as an attached chain does.
+                if let Some(start) = start {
+                    start.remap_names(ids, bodies);
+                }
+                if let Some(face) = sewn.as_mut().and_then(|s| s.face.as_mut())
+                    && !face.name.is_empty()
+                {
+                    face.name = crate::remap_topology(&face.name, ids, bodies);
+                }
+            }
             K::Form { definition, .. } => {
                 if let Some(pipe) = &mut definition.pipe {
                     pipe.source.remap_names(ids, bodies);
@@ -1003,9 +1019,9 @@ fn checked_plane(p: &PlaneRef, depth: usize) -> crate::Result<()> {
             checked_geo(b, depth + 1)?;
             checked_geo(c, depth + 1)?;
         }
-        PlaneRef::Tangent { face, reference, .. } => {
+        PlaneRef::Tangent { face, reference, point, .. } => {
             checked_geo(face, depth + 1)?;
-            if let Some(r) = reference {
+            for r in [reference, point].into_iter().flatten() {
                 checked_geo(r, depth + 1)?;
             }
         }
