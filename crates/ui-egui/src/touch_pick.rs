@@ -31,11 +31,21 @@ pub(crate) struct Hold {
     released: Option<Pos2>,
 }
 
+#[cfg(test)]
+impl Hold {
+    /// As after a finger's first touch: the button is offered.
+    pub(crate) fn offered_now() -> Self {
+        Self { touched: true, ..Self::default() }
+    }
+}
+
 /// Note who pressed this frame: a finger's press comes with a touch, which may have begun a
-/// frame earlier.
+/// frame earlier, and even ended: Android holds a lone finger's press back for a second finger, so
+/// a quick tap's press comes after its lift, when the latest pointer is still that finger.
 fn note_press(app: &mut SolveApp, ctx: &egui::Context) {
     let (pressed, finger) = ctx
         .input(|i| (i.pointer.any_pressed(), i.any_touches() || i.events.iter().any(|e| matches!(e, Event::Touch { phase: TouchPhase::Start, .. }))));
+    let finger = finger || matches!(app.pointers.latest(), Some((crate::input_sources::Source::Touch, _)));
     app.viewport.touch_pick.touched |= finger;
     if pressed {
         app.viewport.touch_pick.by_finger = finger;
@@ -144,12 +154,21 @@ pub(crate) fn offered(app: &SolveApp) -> bool {
     cfg!(target_os = "android") || app.viewport.touch_pick.touched
 }
 
-/// Where the button sits: past the right end of the view bar `bar`, or before its left end when
-/// the view `content` has no room there.
-pub(crate) fn button_rect(bar: Rect, content: Rect) -> Rect {
+/// Where the button sits in the view `content`: past the right end of the view bar `bar`, before
+/// its left end, or above it (on a phone held upright the bar takes the whole width), the first
+/// that no panel covers.
+pub(crate) fn button_rect(app: &SolveApp, bar: Rect, content: Rect) -> Rect {
+    let region = app.universal_panel_frame().and_then(|_| crate::viewport::control_region(app, content).ok());
+    let free =
+        |spot: &Rect| content.contains_rect(*spot) && region.as_ref().is_none_or(|r| r.contains_rect(crate::panel_runtime::logical_rect(*spot)));
     let side = bar.height();
-    let right = Rect::from_min_size(pos2(bar.right() + GAP, bar.top()), vec2(side, side));
-    if right.right() <= content.right() { right } else { Rect::from_min_size(pos2(bar.left() - GAP - side, bar.top()), vec2(side, side)) }
+    let at = |x: f32, y: f32| Rect::from_min_size(pos2(x, y), vec2(side, side));
+    let (before, above) = (bar.left() - GAP - side, bar.top() - GAP - side);
+    let right = at(bar.right() + GAP, bar.top());
+    [right, at(before, bar.top()), at(bar.left(), above), at(bar.right() - side, above)]
+        .into_iter()
+        .find(free)
+        .unwrap_or_else(|| at(right.left().min(content.right() - side).max(content.left()), above))
 }
 
 /// The view bar's crosshair button, at `rect` (see [`button_rect`]): on and off by a finger only.

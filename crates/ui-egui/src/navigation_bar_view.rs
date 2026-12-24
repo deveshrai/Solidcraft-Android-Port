@@ -225,9 +225,10 @@ pub(crate) fn show(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect) {
         post(app, ui.ctx(), &module, target, Act::Activate);
         app.navigation_menu_opened(presenter::key(target));
     }
-    // SolidCraft (Android port): the crosshair button, past the bar's end.
+    // SolidCraft (Android port): the crosshair button, beside or above the bar.
     if crate::touch_pick::offered(app) {
-        crate::touch_pick::button(app, ui, crate::touch_pick::button_rect(measured.rect, content), app.preferences.navigation_bar.edge);
+        let spot = crate::touch_pick::button_rect(app, measured.rect, content);
+        crate::touch_pick::button(app, ui, spot, app.preferences.navigation_bar.edge);
     }
     if let Some(action) = action {
         dispatch(app, ui.ctx(), &module, action);

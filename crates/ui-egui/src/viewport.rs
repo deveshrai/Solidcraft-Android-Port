@@ -28813,6 +28813,33 @@ mod tests {
         assert!(h.app.tool.as_ref().is_some_and(|t| t.pts.is_empty()), "the tool waits for the next rectangle");
     }
 
+    /// SolidCraft (Android port): on a phone, upright or sideways, in a sketch or not, the whole
+    /// crosshair button is on the screen, clear of the panels and of the view bar.
+    #[test]
+    fn the_crosshair_button_stays_clear_on_a_phone() {
+        for (width, height) in [(360, 800), (800, 360)] {
+            for sketch in [false, true] {
+                let mut h = crate::scenario::Harness::new();
+                h.app.home.open = false;
+                h.call("ui.resize", json!({"width": width, "height": height}));
+                if sketch {
+                    h.call("engine.execute", json!({"command":"sketch.create","params":{"plane":"XY"}}));
+                }
+                h.app.viewport.touch_pick = crate::touch_pick::Hold::offered_now();
+                h.frames(6);
+                assert_eq!(h.app.session.active_sketch.is_some(), sketch);
+                let content = h.app.viewport.layout.as_ref().unwrap().content;
+                let bar = crate::navigation_bar_view::measured(&h.app, &h.ctx, content).rect;
+                let spot = crate::touch_pick::button_rect(&h.app, bar, content);
+                let case = format!("{width}x{height}, sketch {sketch}: {spot:?}, bar {bar:?}, view {content:?}");
+                assert!(crate::scenario::handle_at("nav:touch_pick").is_some_and(|p| spot.contains(p)), "drawn there: {case}");
+                assert!(content.contains_rect(spot) && !bar.intersects(spot), "{case}");
+                let free = control_region(&h.app, content).unwrap();
+                assert!(free.contains_rect(crate::panel_runtime::logical_rect(spot)), "no panel covers it: {case}");
+            }
+        }
+    }
+
     /// SolidCraft (Android port), port issue #2: the view bar's crosshair button, pressed by a
     /// finger, turns one finger on the model from orbiting to aiming a crosshair above it; lifting
     /// the finger selects what the crosshair is on. A mouse can't press the button, and a mouse
@@ -28856,6 +28883,19 @@ mod tests {
         // A finger's tap turns it on.
         tap(&mut h, button);
         assert!(h.app.viewport.touch_pick.on, "a finger turns the crosshair on");
+        // So does a tap quicker than the wait for a second finger: its press comes after its lift.
+        for on in [false, true] {
+            use crate::input_sources::{Phase, PointerEvent, PointerFrame, Source};
+            let mut lifted = PointerFrame::default();
+            lifted.push(PointerEvent::new(Source::Touch, 1, Phase::Down, button, 0.0));
+            lifted.push(PointerEvent::new(Source::Touch, 1, Phase::Up, button, 0.0));
+            h.frame_with_input(vec![], lifted);
+            let press =
+                |pressed| egui::Event::PointerButton { pos: button, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+            h.frame_with_input(vec![egui::Event::PointerMoved(button), press(true), press(false), egui::Event::PointerGone], PointerFrame::default());
+            h.frames(2);
+            assert_eq!(h.app.viewport.touch_pick.on, on, "a quick tap presses the button");
+        }
         let target = projection(&h.app, h.app.viewport.rect.unwrap()).to_screen(Vec3::new(30.0, 30.0, 20.0)).unwrap();
         // The finger starts off the box: only the crosshair, above it, reaches the box.
         let off = pos2(target.x + 300.0, target.y + crate::touch_pick::RAISE);
