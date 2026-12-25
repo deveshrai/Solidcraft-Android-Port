@@ -81,6 +81,12 @@ egui-wgpu; eframe's native runner is stock and doesn't. Another workspace that u
 crates to this tree the same way, with
 `[patch.crates-io] egui-wgpu = { path = ".../vendor/egui/crates/egui-wgpu" }` and the same for the others.
 
+Android port: `crates/eframe/src/epi.rs`, `crates/eframe/src/native/` and `crates/egui-wgpu/src/`
+keep SolidCraft's changes as of upstream 0.71.0 (listed in
+[its README](https://github.com/tangency-labs/solidcraft/blob/v0.71.0/vendor/README.md)), which upstream
+0.72 dropped with its move to `crates/window-gpu`: the Android app still runs on eframe
+(docs/android-sync.md, "The app's window").
+
 SolidCraft changes to egui and eframe:
 - `crates/egui/src/context.rs`, `crates/epaint/src/mutex.rs`: a `Context` read taken on a thread
   that already holds a read of the same context goes ahead of a waiting writer

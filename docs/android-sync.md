@@ -214,6 +214,18 @@ designs it saves open in upstream's releases of the same version. The port's ret
 helical-thread changes are known to `crates/doc/src/port_retired.rs`, so designs earlier port
 releases saved still open (their helical threads become upstream's modelled threads).
 
+### The app's window
+
+Upstream 0.72 runs its desktop app on its own window runner (`crates/window-gpu`) and put eframe and
+egui-wgpu in `vendor/egui` back to stock. The runner doesn't handle Android's suspend and resume (the
+window's surface comes and goes) yet, so the Android app stays on eframe, and the port keeps
+the nine files as they were in 0.71.0. When a merge touches one, keep the port's changes; when upstream
+moves to a newer egui, bring them to its version, or move the Android app to `crates/window-gpu`:
+
+```sh
+git diff v0.72.1 v0.71.0 -- vendor/egui     # the changes, against the same egui (0.38.1)
+```
+
 ### winit
 
 The script names the winit version upstream now wants:

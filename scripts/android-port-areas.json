@@ -279,6 +279,63 @@
           "count": 1
         }
       ]
+    },
+    {
+      "name": "Letting go of a dragged part",
+      "why": "The release of a dragged assembly part computes off the window thread, so a phone does not freeze while cut bodies compute again (port issue #26); upstream PR #40501, dropped here once upstream releases it",
+      "files": [
+        "crates/ui-egui/src/browser.rs",
+        "crates/ui-egui/src/control.rs",
+        "crates/ui-egui/src/deferred.rs",
+        "crates/ui-egui/src/documents.rs",
+        "crates/ui-egui/src/joint_drag.rs",
+        "crates/ui-egui/src/joint_handles.rs",
+        "crates/ui-egui/src/lib.rs",
+        "crates/ui-egui/src/recovery_ui.rs",
+        "crates/ui-egui/src/save_job.rs",
+        "crates/ui-egui/src/toolbar.rs",
+        "crates/ui-egui/src/viewport.rs",
+        "crates/ui-egui/src/viewport_joint_motions.rs"
+      ],
+      "tests": [
+        "solidcraft-ui-egui --lib joint_drag::",
+        "solidcraft-ui-egui --lib joint_handles::"
+      ]
+    },
+    {
+      "name": "The app's window (eframe)",
+      "why": "Upstream 0.72 moved its desktop app to its own window runner (crates/window-gpu) and put eframe and egui-wgpu back to stock; the runner has no Android suspend and resume, so the Android app stays on eframe with upstream 0.71's changes: fingers and pens reach the app through repaint_on_window_event, and the drawable is acquired before the view is prepared, without which the view stays empty",
+      "files": [
+        "vendor/egui/crates/eframe/src/epi.rs",
+        "vendor/egui/crates/eframe/src/native/file_storage.rs",
+        "vendor/egui/crates/eframe/src/native/glow_integration.rs",
+        "vendor/egui/crates/eframe/src/native/run.rs",
+        "vendor/egui/crates/eframe/src/native/wgpu_integration.rs",
+        "vendor/egui/crates/eframe/src/native/winit_integration.rs",
+        "vendor/egui/crates/egui-wgpu/src/lib.rs",
+        "vendor/egui/crates/egui-wgpu/src/renderer.rs",
+        "vendor/egui/crates/egui-wgpu/src/winit.rs"
+      ],
+      "tests": [
+        "solidcraft-android --lib pointers::"
+      ],
+      "markers": [
+        {
+          "file": "vendor/egui/crates/eframe/src/epi.rs",
+          "pattern": "fn repaint_on_window_event",
+          "count": 1
+        },
+        {
+          "file": "vendor/egui/crates/egui-wgpu/src/winit.rs",
+          "pattern": "SolidCraft: acquire the drawable before preparing callbacks",
+          "count": 1
+        },
+        {
+          "file": "vendor/egui/crates/egui-wgpu/src/lib.rs",
+          "pattern": "SolidCraft: the surface size for a window",
+          "count": 1
+        }
+      ]
     }
   ]
 }
