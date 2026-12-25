@@ -735,8 +735,8 @@ pub(crate) fn end_drag(app: &mut SolveApp) {
     app.viewport.joint_handles = Some(mode);
 }
 
-/// The release's `joint.drive` ran ([`crate::joint_drag::release`]): say what stopped it short, and
-/// put the handles where it left the part.
+/// A release's command ran ([`crate::joint_drag::release`]): say what stopped a `joint.drive`
+/// short, and put the handles where it left the part.
 pub(crate) fn driven(app: &mut SolveApp, result: &Result<serde_json::Value, String>) {
     if let Ok(reply) = result
         && let Some(why) = crate::dialogs_assembly::drive_stop(reply)
