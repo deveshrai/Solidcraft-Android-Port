@@ -193,3 +193,4 @@
 | docs/screenshots/android/phone-create-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): the Create menu on a phone-sized screen | MIT OR Apache-2.0 |
 | docs/screenshots/android/phone-sketch-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a sketch on a phone-sized screen | MIT OR Apache-2.0 |
 | docs/screenshots/android/phone-upright-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a bracket on an upright phone-sized screen | MIT OR Apache-2.0 |
+| docs/screenshots/android/undo-queued-0721a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a dragged part's move computing, with an Undo waiting; the gearbox is the design attached to port issue #26 | MIT OR Apache-2.0 |

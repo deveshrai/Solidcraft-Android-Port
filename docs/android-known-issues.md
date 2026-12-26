@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.71.0a** (upstream's 0.71.0). Next:
-**0.71.0b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.72.1a** (upstream's 0.72.1). Next:
+**0.72.1b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -51,6 +51,7 @@ solidcore, and they haven't been checked there yet.
 
 | Issue | Work-around today | Plan |
 |---|---|---|
+| **A theme that blurs what is behind the panels shows no blur.** Upstream 0.72 moved the blur to a new window layer that the Android app doesn't use yet. From reading the code; not tried. None of the built-in themes blur, so only a theme of your own can be affected. | A theme without blur | Move the app to upstream's new window layer (`crates/window-gpu`), which also ends the port's own copy of the old one ([android-sync.md](android-sync.md)) |
 | **The on-screen keyboard covers the lower half of the screen**; the app doesn't move above it, so a field low in a dialog is typed into blind. | Hide the keyboard with its ⌄ key to see the result; a hardware keyboard avoids it | Resize the window above the keyboard |
 | **No autosave recovery.** If Android ends the app in the background, unsaved work is lost. | Save often (Ctrl+S on a design opened from a file writes back to it) | Upstream's recovery folder on Android, offered at the next start |
 | **No code mode for agents.** Upstream 0.67's `run_script` (an agent's TypeScript program, run on QuickJS) isn't in the Android app: QuickJS's Rust bindings (`rquickjs-sys`) have no Android build, so a call answers that it isn't available. | Send the commands one at a time, or as one batch (`batch`), as before 0.67 | Generate `rquickjs-sys` bindings for Android's targets, or build them in the port, and turn code mode on |
@@ -128,6 +129,7 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 
 | Issue | Fixed in |
 |---|---|
+| Letting go of a dragged part froze the app for seconds in an assembly with many cuts ([#26](https://github.com/deveshrai/Solidcraft-Android-Port/issues/26)) | 0.72.1a: computed in the background, with a progress bar; seen on the emulator ([android-0721a-test.md](android-0721a-test.md)) |
 | On a phone held upright the crosshair button was half off the screen; sideways, in a sketch, it covered a button of the Sketch panel | 0.71.0a: it takes the first free place around the view bar; seen on the emulator at a phone's size ([android-0710a-test.md](android-0710a-test.md)) |
 | On a phone held upright the Sketch panel ran off the screen, with its Finish button | 0.71.0a: upstream's new layout for small windows; seen on the emulator at a phone's size ([android-0710a-test.md](android-0710a-test.md)) |
 | A quick tap (under about 0.12 s) on the crosshair button did nothing | 0.71.0a ([android-0710a-test.md](android-0710a-test.md)) |

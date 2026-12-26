@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.72.1a](#0721a): upstream 0.72.0 and 0.72.1 (3D Blend Curve, tangent Draft, many modelling fixes); letting go of a dragged part no longer freezes the app ([#26](https://github.com/deveshrai/Solidcraft-Android-Port/issues/26)); keep a copy of a design before you save it in this version
 - [0.71.0a](#0710a): upstream 0.70.0 and 0.71.0 (a new look for the 3D view, T-spline surfaces, Full Round fillets, custom thread sizes); keep a copy of a design before you save it in this version
 - [0.69.2b](#0692b): without Android's file picker, saving asks for a file name first ([#25](https://github.com/deveshrai/Solidcraft-Android-Port/issues/25))
 - [0.69.2a](#0692a): upstream 0.69.1 and 0.69.2 (the 3D view opens faster); a quick finger drag takes the Move arrows, and the part stays where you left it ([#23](https://github.com/deveshrai/Solidcraft-Android-Port/issues/23)); saving works on a device without Android's file picker ([#24](https://github.com/deveshrai/Solidcraft-Android-Port/issues/24))
@@ -42,6 +43,43 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.72.1a
+
+**Before you update: keep a copy of a design before you save it in 0.72.1a.** The design format is
+now 101 (0.71.0a wrote 100): an earlier release warns when it opens the newer file, and something
+may be missing. From upstream's **Known problems**
+([0.72.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.72.1),
+[0.72.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.72.0)):
+
+- Sketches on a converted mesh in a design from 0.71 or older can go wrong
+  ([#40036](https://github.com/tangency-labs/solidcraft/issues/40036)): don't save over the old file.
+- Undo right after opening a design can bring back a second copy of a body
+  ([#40040](https://github.com/tangency-labs/solidcraft/issues/40040)): Redo before you save.
+- Splitting a bent sheet metal part can go wrong
+  ([#37506](https://github.com/tangency-labs/solidcraft/issues/37506)).
+
+**On Android:**
+
+- **Letting go of a dragged part no longer freezes the app** ([#26](https://github.com/deveshrai/Solidcraft-Android-Port/issues/26)). In an assembly
+  with joints and many cuts, the app stood still for seconds each time a dragged part was let go. It
+  now computes in the background: the part stays where you left it, a progress bar shows with a
+  Cancel, and you can go on turning the view. On the reporter's gearbox, on the emulator, a tap
+  right after letting go waited 4.6 s before and 0.4 s now
+  ([the test](android-0721a-test.md)). The computing itself takes as long as it did.
+- **Undo pressed while a move computes** waits, then takes back that move.
+- The fix is offered to upstream too ([#40501](https://github.com/tangency-labs/solidcraft/pull/40501)).
+
+**Upstream 0.72.0 and 0.72.1.** The highlights:
+
+- **New:** 3D Blend Curve, a **Tangent** choice in Draft, loft sections from 3D sketches,
+  expressions in Edit Face, text in sketch groups, and more control over a Form's Bridge.
+- **Fixed:** a tapered Extrude could give a wrong part without a message in 0.70 and 0.71 (port
+  0.71.0a too): **check designs made with one**. Also Offset Face, Thicken, sheet metal, Shell, STEP,
+  Fillet, Chamfer and Patch.
+- **Faster:** Delete Face, Surface Loft and Revolve.
+- **Changed behaviour:** Split Body on sheet metal with an angled plane leaves two blanks with square
+  edges and a gap.
 
 ## 0.71.0a
 
