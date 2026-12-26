@@ -50,7 +50,8 @@ missing: [android-known-issues.md](android-known-issues.md).
 now 101 (0.71.0a wrote 100): an earlier release warns when it opens the newer file, and something
 may be missing. From upstream's **Known problems**
 ([0.72.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.72.1),
-[0.72.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.72.0)):
+[0.72.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.72.0)), fixed in upstream's
+0.73.0, which the next port release will bring:
 
 - Sketches on a converted mesh in a design from 0.71 or older can go wrong
   ([#40036](https://github.com/tangency-labs/solidcraft/issues/40036)): don't save over the old file.
