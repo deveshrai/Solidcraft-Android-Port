@@ -7,7 +7,7 @@ upstream release.
 
 ![The port and upstream](screenshots/android/hero-port-vs-upstream.png)
 
-Current: **port 0.72.1a**, against **upstream 0.72.1** ([what's new](android-whats-new.md)). This page is
+Current: **port 0.74.0a**, against **upstream 0.74.0** ([what's new](android-whats-new.md)). This page is
 kept up to date with each port release ([keeping this page current](#keeping-this-page-current)).
 
 - [At a glance](#at-a-glance)
@@ -20,7 +20,7 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 
 ## At a glance
 
-| | Upstream 0.72.1 | Port 0.72.1a |
+| | Upstream 0.74.0 | Port 0.74.0a |
 |---|---|---|
 | Platforms | Windows, macOS, Linux, web | All of upstream's, **plus Android and Googlebook OS**: phones, tablets, foldables, Samsung DeX, Googlebooks (an arm64 APK, and an x86_64 one for Intel Googlebooks) |
 | Modelling | Everything: sketches, the solver, every feature and workspace, exact modelled threads, plugins | The same, unchanged |
@@ -31,8 +31,8 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 | Files | Native file dialogs; a design in one file, or linked part, assembly and drawing files | Android's file picker: device, SD card, Google Drive, any storage app; without it, saving goes to Download/SolidCraft; a linked design opens without its linked files ([known issues](android-known-issues.md)) |
 | Graphics | Vulkan, Metal, DirectX, OpenGL; Windows retries other APIs | Vulkan or OpenGL ES; a launch that can't start makes the next one use OpenGL ES; the viewport shader compiles on OpenGL ES; bodies are built on the CPU on Adreno, whose compiler crashes on the GPU tessellation shader |
 | Crash reports | Kept, shown at the next start, Report… drafts an issue upstream | The same, plus **Save a copy** through Android's picker; Report… drafts it on the port's tracker |
-| Design file format | 101 | 101: upstream's own |
-| Letting go of a dragged part | The window waits while the parts compute again | Computed in the background ([#40501](https://github.com/tangency-labs/solidcraft/pull/40501) offers it upstream) |
+| Design file format | 103 | 103: upstream's own |
+| Undo while a dragged part's move computes | If the move fails or is cancelled, the waiting Undo can take back the edit before it | That edit stays ([#41770](https://github.com/tangency-labs/solidcraft/pull/41770) offers it upstream) |
 
 ## What the port adds
 

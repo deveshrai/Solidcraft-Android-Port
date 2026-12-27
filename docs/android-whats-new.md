@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.74.0a](#0740a): upstream 0.73.0 and 0.74.0 (Inset Surface, Section Analysis that follows a face, large designs open and save faster, many modelling fixes); keep a copy of a design before you save it in this version
 - [0.72.1a](#0721a): upstream 0.72.0 and 0.72.1 (3D Blend Curve, tangent Draft, many modelling fixes); letting go of a dragged part no longer freezes the app ([#26](https://github.com/deveshrai/Solidcraft-Android-Port/issues/26)); keep a copy of a design before you save it in this version
 - [0.71.0a](#0710a): upstream 0.70.0 and 0.71.0 (a new look for the 3D view, T-spline surfaces, Full Round fillets, custom thread sizes); keep a copy of a design before you save it in this version
 - [0.69.2b](#0692b): without Android's file picker, saving asks for a file name first ([#25](https://github.com/deveshrai/Solidcraft-Android-Port/issues/25))
@@ -43,6 +44,45 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.74.0a
+
+**Before you update: keep a copy of a design before you save it in 0.74.0a.** The design format is
+now 103 (0.72.1a wrote 101): an earlier release warns when it opens the newer file, and something
+may be missing.
+
+**If you saved a design with a converted mesh in 0.72.1a**, open the copy from before that save: its
+sketches may have gone wrong ([#40036](https://github.com/tangency-labs/solidcraft/issues/40036)).
+This version no longer does that, and the other two problems listed for 0.72.1a are fixed too.
+
+A few tools can still give a wrong part without a warning: **check the volume** after a Shell on a
+body whose solids touch, Thicken half to each side, Offset Face beside a boss with a rounded or
+chamfered foot, and a two-distance Chamfer on several flats of a shaft. The full list is upstream's
+**Known problems** for [0.74.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.74.0).
+
+**On Android:**
+
+- **Undo while a dragged part's move computes** is safer: if the move fails or you cancel it, the
+  Undo that was waiting no longer takes back the edit before it
+  ([the test](android-0740a-test.md)). Offered to upstream too
+  ([#41770](https://github.com/tangency-labs/solidcraft/pull/41770)).
+- The fix for the freeze when you let go of a dragged part ([#26](https://github.com/deveshrai/Solidcraft-Android-Port/issues/26))
+  is now in upstream itself, for every platform.
+
+**Upstream 0.73.0 and 0.74.0.** The highlights:
+
+- **New modelling tools:** Inset Surface, Split Body and Surface Trim with a solid, Unstitch along
+  chosen edges, Parting Draft with an angle for each side, and Mirror and Pattern copy an Edge Flange.
+- **New in the view:** Section Analysis follows a face, an axis or a plane; Move by right-clicking a
+  face; Look At along an edge.
+- **Sketches:** a corner handle for a fillet or chamfer, and more control over snapping.
+- **Fixed:** many wrong or refused parts in Offset Face, Hole, Shell, Chamfer, Fillet, Mirror,
+  Pattern and sheet metal.
+- **Faster:** large designs save about 30% faster and are read in about half the time on ARM, which
+  phones and tablets use (upstream's figures); STEP import uses every core.
+- **Languages:** Greek, Persian (right to left) and Slovak.
+- **Changed behaviour:** changing an angle dimension keeps its first line where it is; Repair Part
+  closes flat; Shell refuses some shapes it used to get wrong.
 
 ## 0.72.1a
 

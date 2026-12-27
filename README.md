@@ -26,6 +26,8 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
+**New in 0.74.0a:** upstream's 0.73.0 and 0.74.0: Inset Surface, Section Analysis that follows a face, many modelling fixes, and large designs open and save faster. **Keep a copy of a design before you save it in this version**, and see [what's new](docs/android-whats-new.md#0740a).
+
 **New in 0.72.1a:** upstream's 0.72.0 and 0.72.1 (3D Blend Curve, tangent Draft, many modelling fixes); letting go of a dragged part no longer freezes the app while a big design computes ([#26](https://github.com/deveshrai/Solidcraft-Android-Port/issues/26)). **Keep a copy of a design before you save it in this version**, and see [what's new](docs/android-whats-new.md#0721a).
 
 **New in 0.71.0a:** upstream's 0.70.0 and 0.71.0: a new look for the 3D view (the old one is Classic, under Settings › Graphics), T-spline surfaces, Full Round fillets and more. **Keep a copy of a design before you save it in this version**, and see [what's new](docs/android-whats-new.md#0710a).
