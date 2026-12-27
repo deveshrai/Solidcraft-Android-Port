@@ -29271,7 +29271,7 @@ mod tests {
     #[test]
     fn two_fingers_pan_and_pinch_without_orbiting() {
         let mut h = crate::scenario::Harness::new();
-        h.app.preferences.zoom_to_cursor = false;
+        h.app.preferences.navigation.zoom_to_cursor = false;
         let before = h.app.cam;
         finger(&mut h, 0, egui::TouchPhase::Start, pos2(700.0, 500.0));
         h.frame();
