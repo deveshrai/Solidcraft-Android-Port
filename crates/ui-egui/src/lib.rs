@@ -7876,6 +7876,13 @@ impl SolveApp {
                 && control_job::changes_the_design(&req.method)
                 && !control_job::is_read_only_request(&req);
             if older_held_waits || self.request_must_hold(&req, waits, shot_waits) {
+                // It means the design shown now, also if the file operation it waits for shows another.
+                if req.method == "document.export" && req.params.get("document").is_none_or(Value::is_null) {
+                    match req.params.as_object_mut() {
+                        Some(params) => drop(params.insert("document".into(), json!(self.session.document_id))),
+                        None => req.params = json!({"document": self.session.document_id}),
+                    }
+                }
                 if self.control_held.len() < MAX_HELD {
                     self.control_held.push_back(req);
                 } else {

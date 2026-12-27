@@ -831,16 +831,20 @@ pub(crate) fn heavy_finished(app: &mut SolveApp, serial: u64, result: &Result<Va
     if let Some(r) = app.released.take_if(|r| r.serial == serial) {
         landed(app, r.command, &r.params, result);
         if result.is_err() {
-            drop_waiting_undo(app);
+            drop_waiting_undo(app, serial);
         }
     }
 }
 
-/// An Undo waiting to take back a release that was refused or cancelled has nothing to take back:
-/// it would undo the edit before the drag.
-fn drop_waiting_undo(app: &mut SolveApp) {
-    if app.deferred_queue.first().is_some_and(|(id, _, _)| id == "edit.undo") {
-        let (_, _, undo) = app.deferred_queue.remove(0);
+/// An Undo waiting to take back the release `serial`, which was refused or cancelled, has nothing
+/// to take back: it would undo the edit before the drag. One asked for after a later command takes
+/// back that command, and stays.
+fn drop_waiting_undo(app: &mut SolveApp, serial: u64) {
+    let later = app.deferred.as_ref().map(|job| job.serial).filter(|s| *s > serial);
+    let Some(next) = app.deferred_queue.iter().position(|(_, _, s)| *s > serial) else { return };
+    let (id, _, asked) = &app.deferred_queue[next];
+    if id == "edit.undo" && later.is_none_or(|later| later > *asked) {
+        let (_, _, undo) = app.deferred_queue.remove(next);
         crate::operations::ended(app, &format!("history:{undo}"), crate::operations::Outcome::Cancelled);
     }
 }
@@ -849,12 +853,13 @@ fn drop_waiting_undo(app: &mut SolveApp) {
 /// panel): its part goes back where it was.
 pub(crate) fn forget_dropped(app: &mut SolveApp) {
     if let Some(r) = app.released.take() {
-        let waiting = app.heavy_waiting(r.serial);
+        let serial = r.serial;
+        let waiting = app.heavy_waiting(serial);
         app.released = Some(r);
         if !waiting {
             hide_released(app);
             app.released = None;
-            drop_waiting_undo(app);
+            drop_waiting_undo(app, serial);
         }
     }
     follow_design(app);
@@ -2076,7 +2081,7 @@ mod tests {
             let call =
                 json!({"document": document, "command": "file.export_stl", "params": {"path": path}, "allow_paths": [inside], "animate": false});
             let request = |params: Value| crate::ControlRequest::new("engine.execute", params);
-            // Sent without waiting: on the window thread it is held until the release is in.
+            // Answered while the release computes.
             let (tx, rx) = std::sync::mpsc::channel();
             h.app.control_rx = Some(rx);
             let (req, reply) = request(call);
@@ -2087,9 +2092,8 @@ mod tests {
                 std::thread::sleep(std::time::Duration::from_millis(1));
                 reply.try_recv().ok()
             });
-            if let Some(answer) = answer {
-                assert_eq!(answer["ok"], false, "{case}: {answer}");
-            }
+            let answer = answer.unwrap_or_else(|| panic!("{case}: no reply"));
+            assert_eq!(answer["ok"], false, "{case}: {answer}");
             assert!(computing(&mut h), "{case}: a refused export");
             if off_thread {
                 let part = inside.join("part.sc").to_string_lossy().into_owned();
@@ -2163,6 +2167,82 @@ mod tests {
             assert_eq!((h.app.session.undo.len(), h.app.session.redo.len()), (undo, 0), "cancelled {cancelled}");
             assert!(h.app.session.doc.params.iter().any(|p| p.name == "width"), "cancelled {cancelled}");
         }
+    }
+
+    /// An Undo asked for after a command that began once the release was cancelled takes back that
+    /// command.
+    #[test]
+    fn undo_of_a_command_after_a_cancelled_release_takes_that_command_back() {
+        let (mut h, _, _, _, gate) = computing_release();
+        run(&mut h, "parameters.add", json!({"name": "width", "expression": "10 mm"}));
+        let undo = h.app.session.undo.len();
+        let release = h.app.released.as_ref().unwrap().serial;
+        // All before the next frame, which finds the release gone.
+        crate::operations::cancel(&mut h.app, &format!("history:{release}")).unwrap();
+        h.app.run_heavy("parameters.change", json!({"name": "width", "expression": "20 mm"})).unwrap();
+        assert!(h.app.deferred.is_some(), "the later command computes");
+        crate::toolbar::FileAction::Undo.run(&mut h.app);
+        assert_eq!(h.app.deferred_queue.len(), 1, "the undo waits for it");
+        for _ in 0..3 {
+            let _ = gate.send(());
+        }
+        settle(&mut h);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while h.app.deferred.is_some() || !h.app.deferred_queue.is_empty() {
+            assert!(std::time::Instant::now() < deadline, "the undo did not end");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+            h.frame();
+        }
+        assert_eq!((h.app.session.undo.len(), h.app.session.redo.len()), (undo, 1));
+        assert_eq!(h.app.session.doc.params.iter().find(|p| p.name == "width").unwrap().expr, "10 mm");
+    }
+
+    /// Asked for while a file dialog is open, the text is of the design shown then, also when
+    /// another one is shown by the time it is answered.
+    #[test]
+    fn the_designs_text_waiting_for_a_file_dialog_is_of_the_design_it_was_asked_for() {
+        let (mut h, _, _, _, gate) = computing_release();
+        gate.send(()).unwrap();
+        h.app.services.pick_save = Some(Box::new(|_, _| Box::pin(std::future::pending())));
+        h.app.pick_save("arm.sc", &["sc"], |_, _| {});
+        let (tx, rx) = std::sync::mpsc::channel();
+        h.app.control_rx = Some(rx);
+        let (req, reply) = crate::ControlRequest::new("document.export", json!({}));
+        tx.send(req).unwrap();
+        h.frame();
+        assert!(reply.try_recv().is_err(), "it waits");
+        h.app.file_picker = None;
+        put_behind(&mut h);
+        let answer = (0..3000).find_map(|_| {
+            h.frame();
+            std::thread::sleep(std::time::Duration::from_millis(1));
+            reply.try_recv().ok()
+        });
+        let answer = answer.expect("a reply");
+        let design = solidcraft_engine::io::read_design(answer["result"]["text"].as_str().unwrap().as_bytes()).unwrap();
+        assert!(!design.occurrences.is_empty(), "the arm's design, not the new one");
+    }
+
+    /// The browser app's Save All says it too, once its last file is written.
+    #[test]
+    fn a_browser_save_all_says_a_slow_release_behind_was_refused() {
+        let (mut h, _, _, _, _gate) = computing_release();
+        h.app.session.path = Some(h.dir.join("arm.sc").to_string_lossy().into_owned());
+        h.app.released.as_mut().unwrap().params = json!({"occurrence": u64::MAX});
+        put_behind(&mut h);
+        h.app.services.persist_design = Some(Box::new(|_, _| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            tx.send(Ok(())).unwrap();
+            rx
+        }));
+        assert!(crate::save_job::start_all(&mut h.app), "a save is under way");
+        assert!(!h.app.host_saves.is_empty());
+        for _ in 0..100 {
+            h.frame();
+        }
+        assert!(h.app.host_saves.is_empty(), "the save ended");
+        let (said, _, error) = h.app.status.clone().unwrap();
+        assert!(error, "{said}");
     }
 
     /// Save All says that a release behind another tab was refused, after what it saved.

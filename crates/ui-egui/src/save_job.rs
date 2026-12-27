@@ -126,6 +126,8 @@ pub(crate) struct HostSaving {
     value: Value,
     reply: Option<Sender<Value>>,
     check: Option<solidcraft_engine::schema::ParamCheck>,
+    /// Why a release behind another tab was refused, for Save All to say last ([`say_unlanded`]).
+    unlanded: Option<String>,
 }
 
 pub(crate) fn host_pending(app: &SolveApp, uid: u64) -> bool {
@@ -517,7 +519,7 @@ pub(crate) fn start_host(
         return Err("a save to this file is already in progress".into());
     }
     let done = persist(path, bytes);
-    app.host_saves.push(HostSaving { command, done, copy, original_path, original_name, original_revision, value, reply, check });
+    app.host_saves.push(HostSaving { command, done, copy, original_path, original_name, original_revision, value, reply, check, unlanded: None });
     Ok(())
 }
 
@@ -542,7 +544,7 @@ fn tick_host(app: &mut SolveApp) {
 }
 
 fn finish_host(app: &mut SolveApp, save: HostSaving, result: Result<(), String>) {
-    let HostSaving { command, copy, original_name, value, reply, check, .. } = save;
+    let HostSaving { command, copy, original_name, value, reply, check, unlanded, .. } = save;
     let owns = |session: &Session| session.uid == copy.uid && session.document_id == copy.document_id;
     let active = owns(&app.session);
     let mut dirty = false;
@@ -575,6 +577,13 @@ fn finish_host(app: &mut SolveApp, save: HostSaving, result: Result<(), String>)
         app.set_localized_status(status, false);
     }
     show_warning(app, &result);
+    if unlanded.is_some() {
+        // A save still being written has its own message to come: it is said after that.
+        match app.host_saves.last_mut() {
+            Some(next) => next.unlanded = unlanded,
+            None => say_unlanded(app, unlanded),
+        }
+    }
     if active {
         crate::documents::saved_for_close(app);
     }
@@ -685,6 +694,8 @@ fn take_up_saves(app: &mut SolveApp, wait: bool) {
                 say_unlanded(app, unlanded);
             }
             None => {
+                // The save that stopped is the graver news, and is said last.
+                say_unlanded(app, unlanded);
                 let msg = format!("{command}: the save stopped");
                 crate::operations::ended(app, "save:file.save_all", crate::operations::Outcome::Failed(msg.clone()));
                 app.set_status(msg, true);
@@ -936,6 +947,7 @@ fn start_all_host(app: &mut SolveApp, targets: Vec<SaveAllTarget>, mut skipped: 
                     value,
                     reply: None,
                     check: None,
+                    unlanded: None,
                 });
                 started += 1;
             }
@@ -994,6 +1006,9 @@ pub fn start_all(app: &mut SolveApp) -> bool {
     }
     if app.services.persist_design.is_some() {
         let started = start_all_host(app, targets, skipped, &params);
+        if started && let Some(save) = app.host_saves.last_mut() {
+            save.unlanded.clone_from(&unlanded);
+        }
         say_unlanded(app, unlanded);
         return started;
     }
@@ -1045,6 +1060,7 @@ pub fn start_all(app: &mut SolveApp) -> bool {
             });
             return true;
         }
+        say_unlanded(app, unlanded);
         false
     }
     #[cfg(target_arch = "wasm32")]
