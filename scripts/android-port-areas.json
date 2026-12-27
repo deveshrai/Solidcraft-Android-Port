@@ -1,6 +1,12 @@
 {
   "about": "The Android port's touch points in upstream SolidCraft: every upstream file the port changes belongs to one area, and each area names the tests that prove it still works after a merge. Read by scripts/android-port.py (docs/android-sync.md, 'How the port stays mergeable'). Files only the port has (apps/solidcraft-android, the port's docs, pending files) need no entry.",
-  "upstream_failures": [],
+  "upstream_failures": [
+    {
+      "package": "solidcraft-doc",
+      "test": "format::tests::version_twenty_three_designs_open_and_an_edge_flange_relief_is_saved_in_twenty_four",
+      "why": "Fails on clean v0.75.0: the test does not expect the mark format 104 adds (sheet_by_order). Upstream corrected the test after the release (4138e0d96a2)."
+    }
+  ],
   "areas": [
     {
       "name": "Touch input",
