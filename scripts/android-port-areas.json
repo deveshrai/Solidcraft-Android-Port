@@ -284,21 +284,18 @@
       "name": "Letting go of a dragged part",
       "why": "The release of a dragged assembly part computes off the window thread, so a phone does not freeze while cut bodies compute again (port issue #26); upstream has it since 0.74.0; what the port still carries is the follow-up, upstream PR #41770 with its review fixes, dropped here once upstream releases it",
       "files": [
-        "crates/ui-egui/src/browser.rs",
         "crates/ui-egui/src/control.rs",
         "crates/ui-egui/src/deferred.rs",
-        "crates/ui-egui/src/documents.rs",
+        "crates/ui-egui/src/file_picker.rs",
         "crates/ui-egui/src/joint_drag.rs",
-        "crates/ui-egui/src/joint_handles.rs",
         "crates/ui-egui/src/lib.rs",
-        "crates/ui-egui/src/recovery_ui.rs",
         "crates/ui-egui/src/save_job.rs",
         "crates/ui-egui/src/toolbar.rs",
-        "crates/ui-egui/src/viewport.rs",
-        "crates/ui-egui/src/viewport_joint_motions.rs"
+        "crates/ui-egui/src/viewport.rs"
       ],
       "tests": [
         "solidcraft-ui-egui --lib joint_drag::",
+        "solidcraft-ui-egui --lib save_job::",
         "solidcraft-ui-egui --lib joint_handles::"
       ]
     },

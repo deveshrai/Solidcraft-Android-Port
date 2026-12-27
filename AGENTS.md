@@ -3,7 +3,7 @@
 Clean-room CAD. Humans: CONTRIBUTING.md.
 
 ## Start here
-Work: ROADMAP.md, CONTRIBUTING.md, `help wanted`, `good first issue`, `needs-triage`. Architecture: `docs/architecture.md`.
+Work: ROADMAP.md, CONTRIBUTING.md, `help wanted`. Architecture: `docs/architecture.md`.
 
 ## Hard rules (what enforces each)
 - Title-bar items, new modes, non-kit UI, gamed checks: never accepted; ask the owner first: `.agents/skills/solidcraft-contributing/SKILL.md`.
