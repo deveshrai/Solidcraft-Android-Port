@@ -953,9 +953,10 @@ pub(crate) struct Steps {
     /// leave the design as it is ([`batch_ahead`]).
     at: Vec<usize>,
     total: usize,
-    /// Each step's time (ms) as computed ahead, by its place in the batch (`None`: not computed
-    /// ahead), when a batch asked for `timings`: the run on the window thread then finds every
-    /// result computed, and its own clock would read nothing of the work.
+    /// Each design change's time (ms) as computed ahead, by its place in the batch (`None`: not
+    /// computed ahead, or a reading, which [`ReadAnswers`] times), when a batch asked for
+    /// `timings`: the run on the window thread then finds every result computed, and its own clock
+    /// would read nothing of the work.
     pub(crate) ms: std::sync::Mutex<Vec<Option<f64>>>,
     /// The evaluation's progress inside the step it is on, and its Cancel: Stop stops it at its
     /// next feature rather than leaving it to compute unseen.
@@ -1064,6 +1065,7 @@ fn evaluate_ahead_for(
         (answers, copy, reads)
     });
     let timed = request.get("timings").and_then(Value::as_bool) == Some(true);
+    let readings = reading.as_ref().map_or(0, |(_, _, reads)| reads.len());
     let evaluated = ComputedModel::default();
     let computed = evaluated.clone();
     let rx = spawn(scope, progress_of(ticket), move || {
@@ -1087,7 +1089,7 @@ fn evaluate_ahead_for(
                     }
                     if done {
                         if let Ok(mut out) = steps.ms.lock() {
-                            *out = step_times(&starts, &steps.at, t);
+                            *out = step_times(&starts, readings, &steps.at, t);
                         }
                         break;
                     }
@@ -1119,10 +1121,12 @@ fn evaluate_ahead_for(
 }
 
 /// SolidCraft (Android port): each step's time (ms) from when the steps computed ahead started
-/// (`starts`, in order; the last ends at `end`), by the step's place in the batch (`at`).
-fn step_times(starts: &[f64], at: &[usize], end: f64) -> Vec<Option<f64>> {
+/// (`starts`, in order; the last ends at `end`), by the step's place in the batch (`at`). The
+/// `readings` it starts with are left out: they report the copy's own time, and a measure among
+/// them is taken, and timed, on the window.
+fn step_times(starts: &[f64], readings: usize, at: &[usize], end: f64) -> Vec<Option<f64>> {
     let mut ms: Vec<Option<f64>> = Vec::new();
-    for (i, s) in starts.iter().enumerate() {
+    for (i, s) in starts.iter().enumerate().skip(readings) {
         let step = at.get(i).copied().unwrap_or(i);
         if ms.len() <= step {
             ms.resize(step + 1, None);
