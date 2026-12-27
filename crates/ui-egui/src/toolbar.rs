@@ -701,10 +701,10 @@ impl FileAction {
             // While a spline is being placed, Undo takes its last point back first, as Ctrl+Z does.
             Self::Undo => {
                 if !crate::tools::undo_spline_point(app) {
-                    app.undo_or_redo("edit.undo");
+                    drop(app.run("edit.undo", json!({})));
                 }
             }
-            Self::Redo => app.undo_or_redo("edit.redo"),
+            Self::Redo => drop(app.run("edit.redo", json!({}))),
             Self::SaveJson => save_as_with_extension(app, "json"),
             Self::Revert => crate::documents::revert(app),
             Self::VerifySignature => {
@@ -1130,7 +1130,7 @@ pub fn save(app: &mut SolveApp) {
         }
         return;
     }
-    if crate::browser::asks_capture(app, crate::browser::SAVE) {
+    if crate::browser::needs_capture(app, crate::browser::SAVE) {
         app.tree.capture_prompt = Some(crate::browser::SAVE.into());
         return;
     }
@@ -1224,7 +1224,7 @@ pub(crate) fn save_as_named(app: &mut SolveApp, name: &str, extension: &str) {
     }
     // The Capture Position question first, as Save asks it: the file can't hold a move not
     // captured yet (#9736).
-    if crate::browser::asks_capture(app, crate::browser::SAVE) {
+    if crate::browser::needs_capture(app, crate::browser::SAVE) {
         app.tree.capture_prompt = Some(crate::browser::save_as_question(name, extension));
         return;
     }
@@ -1257,7 +1257,7 @@ pub(crate) fn download_design(app: &mut SolveApp) {
         app.set_status(tr!(app, "forms.prototype.finish_before_save").to_owned(), true);
         return;
     }
-    if crate::browser::asks_capture(app, crate::browser::SAVE) {
+    if crate::browser::needs_capture(app, crate::browser::SAVE) {
         app.tree.capture_prompt = Some(crate::browser::DOWNLOAD.into());
         return;
     }
@@ -3755,7 +3755,7 @@ fn shortcuts_focused(app: &mut SolveApp, ctx: &egui::Context) {
             let key = crate::keymap::key_name(press.key, press.raw);
             let commands = crate::keymap::commands_for(app, &key);
             if let Some(id) = ["edit.undo", "edit.redo"].into_iter().find(|id| commands.contains(id)) {
-                app.undo_or_redo(id);
+                drop(app.run(id, json!({})));
                 handled.push((press.key, press.raw));
             }
         }
@@ -3968,7 +3968,7 @@ fn shortcuts_focused(app: &mut SolveApp, ctx: &egui::Context) {
                         continue;
                     }
                     match crate::keymap::command_for(app, &key) {
-                        Some(id @ ("edit.undo" | "edit.redo")) => app.undo_or_redo(id),
+                        Some(id @ ("edit.undo" | "edit.redo")) => drop(app.run(id, json!({}))),
                         _ => crate::keymap::press(app, &key, repeat),
                     }
                 }

@@ -1247,8 +1247,6 @@ pub struct SolveApp {
     /// Dimension values whose change computes off the window thread, their boxes waiting for the
     /// outcome ([`dim_view::Waiting`], #29138).
     pub(crate) dim_waiting: Vec<dim_view::Waiting>,
-    /// A part drag's release computing off the window thread ([`joint_drag::Released`]).
-    pub(crate) released: Option<joint_drag::Released>,
     /// Commands asked for while a tab showed its saved model during a rebuild, each with that
     /// tab: they run, in order, once the rebuilt design is in it ([`file_load::run_after_rebuild`]).
     pub(crate) rebuild_queue: Vec<(u64, String, Value)>,
@@ -1797,7 +1795,6 @@ impl SolveApp {
             deferred: None,
             deferred_queue: Vec::new(),
             dim_waiting: Vec::new(),
-            released: None,
             rebuild_queue: Vec::new(),
             start_after_roll: None,
             command_tab_before_start: None,
@@ -2494,10 +2491,6 @@ impl SolveApp {
         // The rules below name registered ids; a command spelled in another case is the same
         // command (the engine runs it), so it meets the same rules.
         let id = solidcraft_engine_app::find_command(id).map_or(id, |spec| spec.id);
-        // A save or a close takes the design with the part where a release still computing puts it.
-        if id.starts_with("file.") || matches!(id, "doc.open" | "document.close") {
-            joint_drag::land(self);
-        }
         crate::sketch_view::sync(self)?;
         self.sketch_view_named = params.get("view").is_some_and(|view| !view.is_null());
         let finished_sketch = crate::sketch_view::prepare_edit(self, id, &params)?;
@@ -4139,7 +4132,7 @@ impl SolveApp {
         let moving_placements = id == "solid.move"
             && !self.session.selection.is_empty()
             && self.session.selection.iter().all(|sel| matches!(sel, solidcraft_engine::Sel::Occurrence { .. }));
-        if !moving_placements && !(id == "sketch.dimension" && self.session.active_sketch.is_some()) && browser::asks_capture(self, id) {
+        if !moving_placements && browser::needs_capture(self, id) && !(id == "sketch.dimension" && self.session.active_sketch.is_some()) {
             self.tree.capture_prompt = Some(id.to_string());
             return;
         }
@@ -5329,8 +5322,8 @@ impl SolveApp {
             return Vec::new();
         }
         let mut v = self.session.selection.clone();
-        if joint_handles::began_on(self).is_some() || joint_drag::released_on(self).is_some() {
-            // While dragging a Move handle on the GPU motion table, or while a release computes, sub-body highlights
+        if joint_handles::began_on(self).is_some() {
+            // While dragging a Move handle on the GPU motion table, sub-body highlights
             // (face/edge/vertex) would stay at the pre-drag pose and force a CPU world rebuild;
             // highlight their whole body instead so it moves with the GPU motion table.
             for item in &mut v {

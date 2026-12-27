@@ -3941,7 +3941,6 @@ fn quit_step(app: &mut SolveApp) {
             // Don't Save means discard: no recovery copy is kept for the next launch either.
             for i in skip {
                 switch(app, i);
-                app.take_release();
                 app.session.discard_unsaved();
             }
             app.docs.quitting = None;
@@ -4004,10 +4003,9 @@ pub fn open_sessions(app: &SolveApp) -> Vec<&Session> {
 fn dirty(app: &SolveApp, i: usize) -> bool {
     let asks = |s: &Session| s.is_dirty() && !s.unchanged_import();
     if i == app.docs.active || app.docs.slots.is_empty() {
-        // A part drag's release still computing is a change too.
-        return app.released.is_some() || asks(&app.session);
+        return asks(&app.session);
     }
-    app.docs.slots.get(i).and_then(Option::as_ref).is_some_and(|s| s.jobs.has_release() || asks(&s.session))
+    app.docs.slots.get(i).and_then(Option::as_ref).is_some_and(|s| asks(&s.session))
 }
 
 /// A tab's name: the file a saved design was opened or saved as (without its extension), so a
@@ -4030,14 +4028,14 @@ pub(crate) fn tab_index_and_name(app: &SolveApp, tab: u64) -> Option<(usize, Str
 /// Tab names (with an unsaved-changes flag), in order.
 pub fn tabs_info(app: &SolveApp) -> Vec<(String, bool)> {
     if app.docs.slots.is_empty() {
-        return vec![(tab_name(app, &app.session), app.released.is_some() || app.session.is_dirty())];
+        return vec![(tab_name(app, &app.session), app.session.is_dirty())];
     }
     app.docs
         .slots
         .iter()
         .map(|s| match s {
-            Some(d) => (tab_name(app, &d.session), d.jobs.has_release() || d.session.is_dirty()),
-            None => (tab_name(app, &app.session), app.released.is_some() || app.session.is_dirty()),
+            Some(d) => (tab_name(app, &d.session), d.session.is_dirty()),
+            None => (tab_name(app, &app.session), app.session.is_dirty()),
         })
         .collect()
 }
