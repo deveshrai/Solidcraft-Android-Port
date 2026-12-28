@@ -4,7 +4,7 @@
     {
       "package": "solidcraft-doc",
       "test": "format::tests::version_twenty_three_designs_open_and_an_edge_flange_relief_is_saved_in_twenty_four",
-      "why": "Fails on clean v0.75.0: the test does not expect the mark format 104 adds (sheet_by_order). Upstream corrected the test after the release (4138e0d96a2)."
+      "why": "Fails on clean v0.76.0: the test does not expect the mark format 105 adds (exact_box_pick)."
     }
   ],
   "areas": [

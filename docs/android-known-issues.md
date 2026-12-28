@@ -4,8 +4,8 @@ What is wrong or missing in the current port release, and what is planned for th
 entry says how to work around it today. Fixed entries move to [Fixed](#fixed) with the release that
 fixed them.
 
-Current: **port 0.75.0a** (upstream's 0.75.0). Next:
-**0.75.0b**, or the next upstream release's **a**, if upstream releases
+Current: **port 0.76.0a** (upstream's 0.76.0). Next:
+**0.76.0b**, or the next upstream release's **a**, if upstream releases
 first. See also [android-vs-upstream.md](android-vs-upstream.md) for what upstream has that the port
 doesn't, and the reverse.
 
@@ -21,6 +21,7 @@ doesn't, and the reverse.
 | Issue | Seen on | Work-around today | Plan |
 |---|---|---|---|
 | **Two- and three-finger taps are little tried with real fingers.** A tap counts when every finger lifts within 0.4 s of the first landing and none slides more than 16 points; a lone finger's press waits 0.1 s for a second finger. Real fingers on a Galaxy Z Fold landed 0 to 66 ms apart and lifted together, within these limits, and on 0.67.1b their two-finger taps drew nothing stray ([the test](android-0671b-test.md)). | Galaxy Z Fold, 0.67.1b | Tap firmly, fingers together | #13, #14, #17 and #18 try 0.67.1b; tune the limits to what they report |
+| **A new display size doesn't reach the running app.** Change Android's display size while SolidCraft runs, and its text and buttons keep the size they started with, also after leaving the app and coming back. Taps still land where they should. | Android emulator, 0.76.0a (the code is the same in 0.75.0a) | Close SolidCraft and start it again | Read the display's scale again when Android reports a change |
 | **Near the ribbon the finger lens is partly hidden.** In a sketch tool, with the finger less than about a lens's height below the ribbon, the lens's top edge is behind the ribbon. Its middle, where the point lands, still shows. | Android emulator, 0.74.0a (the lens is unchanged since 0.72.1a) | Pan the sketch down a little | Keep the lens below the ribbon |
 | **A rectangle dragged out by a finger isn't finished when the finger lifts.** The Rectangle, Circle and Polygon tools also draw by press and drag; with a finger the shape stays a preview with its value boxes: upstream finishes it at the pointer's latest position, which a finger's lift clears ([the test](android-0671b-test.md#5-on-the-galaxy-z-fold)). | Galaxy Z Fold, virtual touchscreen, 0.67.1b | Tap the two corners | Finish a finger's drag where the finger lifted |
 | **No add-to-selection by finger.** A tap replaces the selection; picking two separate lines for an angle dimension needs Shift or Ctrl on a keyboard. In a sketch a one-finger drag from empty space draws a selection box (#8). | 0.67.1a ([#17](https://github.com/deveshrai/Solidcraft-Android-Port/issues/17)) | A selection box, or a keyboard | A sticky multi-select switch on the view bar |
