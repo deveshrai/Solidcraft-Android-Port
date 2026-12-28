@@ -1,8 +1,9 @@
-# 0.75.0a on the Android emulator
+# 0.75.0a on the Android emulator and a Samsung foldable
 
-What the port changed for upstream 0.75.0 and how it was tested. All of it was on the Android
-emulator (the `solidcraft` AVD, API 36, Apple M2), at a tablet's size (2560×1600) and at a phone's
-(2400×1080 at 480 dpi, sideways and upright). **No real device yet.**
+What the port changed for upstream 0.75.0 and how it was tested. Before the release, all of it was on
+the Android emulator (the `solidcraft` AVD, API 36, Apple M2), at a tablet's size (2560×1600) and at a
+phone's (2400×1080 at 480 dpi, sideways and upright). After it, the published APK was tried on a real
+device: see [On a real device](#on-a-real-device).
 
 ## What changed in the port
 
@@ -54,7 +55,31 @@ timed batch and Undo work, and saving outside the agent's folder is refused.
 
 - **Updating** over 0.74.0a keeps the settings, the MCP token among them.
 
+## On a real device
+
+A Samsung foldable (SM-F971B, Android 17) on 28 December 2026. First with touches sent over adb, the
+device unfolded:
+
+- **Updating** from 0.67.1c kept the layout. At the first start the 3D view was there in under 4 s.
+- **The gearbox** opens through Android's file picker and draws correctly. With Touchscreen navigation
+  off, its roller was dragged and let go: a tap on another ribbon tab at once shows that tab while the
+  move computes, and Ctrl+Z at once puts everything back as it was.
+- **Saved** (with Capture Position) and opened again after a restart, it shows in under 2 s.
+- **Three more designs**, with a gear and a thread, a hinge and components, open and draw correctly.
+- **The lens** follows a sliding finger in the Line tool, and lifting places the point on the corner it
+  snapped to. The closed outline was extruded, its arrow dragged by finger to 25 mm, and undone.
+- **Leaving the app and coming back** keeps the open design as it was.
+
+Then by hand, with real fingers, recorded and checked:
+
+- **One finger** turns the view, **two fingers** zoom and pan it.
+- **A two-finger tap** on a face opens its menu, and **a three-finger tap** undid an Extrude.
+- **Folded**, on the outer screen, the same design was still open, in the layout for small windows;
+  turning, zooming, panning, picking a face and its menu work there. **Unfolded** again, the full layout
+  came back with the design and the view kept.
+
+No crash and no "not responding" in the log.
+
 ## Not tried
 
-A real device, a pen, plugins and DeX; the port's tests for them pass. Nor were upstream's new
-tools, one by one, apart from Press Pull.
+A long press by hand, a pen, plugins and DeX; the port's tests for them pass. Nor were upstream's new tools, one by one, apart from Press Pull.

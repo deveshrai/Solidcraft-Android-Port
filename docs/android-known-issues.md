@@ -131,7 +131,7 @@ reported or left to upstream, not patched in the port, so merges stay clean.
 | Issue | Fixed in |
 |---|---|
 | An Undo pressed while a dragged part's move computed took back the edit before it when the move failed or was cancelled | 0.74.0a; seen on the emulator ([android-0740a-test.md](android-0740a-test.md)) |
-| Letting go of a dragged part froze the app for seconds in an assembly with many cuts ([#26](https://github.com/deveshrai/Solidcraft-Android-Port/issues/26)) | 0.72.1a: computed in the background, with a progress bar; seen on the emulator ([android-0721a-test.md](android-0721a-test.md)) |
+| Letting go of a dragged part froze the app for seconds in an assembly with many cuts ([#26](https://github.com/deveshrai/Solidcraft-Android-Port/issues/26)) | 0.72.1a: computed in the background, with a progress bar; seen on the emulator ([android-0721a-test.md](android-0721a-test.md)), and on a Samsung foldable with 0.75.0a ([android-0750a-test.md](android-0750a-test.md)) |
 | On a phone held upright the crosshair button was half off the screen; sideways, in a sketch, it covered a button of the Sketch panel | 0.71.0a: it takes the first free place around the view bar; seen on the emulator at a phone's size ([android-0710a-test.md](android-0710a-test.md)) |
 | On a phone held upright the Sketch panel ran off the screen, with its Finish button | 0.71.0a: upstream's new layout for small windows; seen on the emulator at a phone's size ([android-0710a-test.md](android-0710a-test.md)) |
 | A quick tap (under about 0.12 s) on the crosshair button did nothing | 0.71.0a ([android-0710a-test.md](android-0710a-test.md)) |

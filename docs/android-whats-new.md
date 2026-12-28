@@ -79,8 +79,8 @@ corner. The full list is upstream's **Known problems** for
 - **A new drawing** has a smaller title block; the old one is in Preferences.
 - **Thicken in Forms** measures the wall on the surface, also on curved sheets.
 
-**On Android:** nothing new to see. The app was tested again on the emulator, not yet on a real
-device ([the test](android-0750a-test.md)).
+**On Android:** nothing new to see. The app was tested again on the emulator and, after the release,
+on a Samsung foldable ([the test](android-0750a-test.md)).
 
 **Upstream 0.75.0.** The highlights:
 
