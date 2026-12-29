@@ -2,7 +2,7 @@ use std::cell::Cell;
 use std::collections::VecDeque;
 use std::hash::Hash;
 use std::marker::PhantomData;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -98,6 +98,49 @@ fn pen_key_bit(keycode: u32) -> Option<u32> {
         STYLUS_BUTTON_SECONDARY => Some(ndk_bits::TERTIARY),
         _ => None,
     }
+}
+
+/// SolidCraft: a key the app learned as its pen's button, whether the app is learning one now, and
+/// the key that came while it was: a key code in the high half, a scan code in the low one, 0 for
+/// none.
+static LEARNED_KEY: AtomicU64 = AtomicU64::new(0);
+static LEARNING_KEY: AtomicBool = AtomicBool::new(false);
+static HEARD_KEY: AtomicU64 = AtomicU64::new(0);
+
+/// SolidCraft: the display's density as the activity last read it, 0 before it has. The glue's own
+/// configuration comes from the asset manager the activity started with, which keeps the display
+/// size of that moment.
+static DENSITY: AtomicU32 = AtomicU32::new(0);
+
+pub(crate) fn set_density(dpi: u32) {
+    DENSITY.store(dpi, Ordering::Relaxed);
+}
+
+fn key_pair(key: u32, scan: u32) -> u64 {
+    u64::from(key) << 32 | u64::from(scan)
+}
+
+pub(crate) fn set_pen_key(key: Option<(u32, u32)>) {
+    LEARNED_KEY.store(key.map_or(0, |(key, scan)| key_pair(key, scan)), Ordering::Relaxed);
+}
+
+pub(crate) fn learn_pen_key(on: bool) {
+    if !LEARNING_KEY.swap(on, Ordering::Relaxed) {
+        HEARD_KEY.store(0, Ordering::Relaxed);
+    }
+}
+
+pub(crate) fn take_heard_key() -> Option<(u32, u32)> {
+    let heard = HEARD_KEY.swap(0, Ordering::Relaxed);
+    (heard != 0).then_some(((heard >> 32) as u32, heard as u32))
+}
+
+/// Whether a key is the learned one: by its key code, or by its scan code when Android has no name
+/// for it.
+fn is_learned_key(key: u32, scan: u32) -> bool {
+    let learned = LEARNED_KEY.load(Ordering::Relaxed);
+    learned != 0
+        && if key != 0 { (learned >> 32) as u32 == key } else { learned == key_pair(0, scan) }
 }
 
 /// SolidCraft: how long after a pen was last seen its button, sent as a key, still clicks where
@@ -601,7 +644,16 @@ impl<T: 'static> EventLoop<T> {
                 self.update_modifiers(key.meta_state(), callback);
                 // SolidCraft: a pen's button that comes as a key (a Bluetooth pen's) is the
                 // barrel button held, while the pen was just seen.
-                if let Some(bit) = pen_key_bit(u32::from(key.key_code())) {
+                let (code, scan) = (u32::from(key.key_code()), key.scan_code() as u32);
+                // Back, Home, volume and power work on while a pen's button is being learned.
+                if LEARNING_KEY.load(Ordering::Relaxed) && !matches!(code, 3 | 4 | 24 | 25 | 26 | 164) {
+                    if key.action() == KeyAction::Down {
+                        HEARD_KEY.store(key_pair(code, scan), Ordering::Relaxed);
+                    }
+                    return input_status;
+                }
+                let learned = is_learned_key(code, scan).then_some(ndk_bits::SECONDARY);
+                if let Some(bit) = learned.or_else(|| pen_key_bit(code)) {
                     let device_id = event::DeviceId(DeviceId(key.device_id()));
                     if self.pen_key(bit, key.action() == KeyAction::Down, device_id, callback) {
                         return input_status;
@@ -1425,7 +1477,9 @@ impl MonitorHandle {
     }
 
     pub fn scale_factor(&self) -> f64 {
-        self.app.config().density().map(|dpi| dpi as f64 / 160.0).unwrap_or(1.0)
+        // SolidCraft: the activity's reading, which follows a changed display size.
+        let density = Some(DENSITY.load(Ordering::Relaxed)).filter(|&dpi| dpi > 0);
+        density.or_else(|| self.app.config().density()).map(|dpi| dpi as f64 / 160.0).unwrap_or(1.0)
     }
 
     pub fn refresh_rate_millihertz(&self) -> Option<u32> {

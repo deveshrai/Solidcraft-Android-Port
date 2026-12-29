@@ -7,7 +7,7 @@ upstream release.
 
 ![The port and upstream](screenshots/android/hero-port-vs-upstream.png)
 
-Current: **port 0.76.0a**, against **upstream 0.76.0** ([what's new](android-whats-new.md)). This page is
+Current: **port 0.77.0a**, against **upstream 0.77.0** ([what's new](android-whats-new.md)). This page is
 kept up to date with each port release ([keeping this page current](#keeping-this-page-current)).
 
 - [At a glance](#at-a-glance)
@@ -20,7 +20,7 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 
 ## At a glance
 
-| | Upstream 0.76.0 | Port 0.76.0a |
+| | Upstream 0.77.0 | Port 0.77.0a |
 |---|---|---|
 | Platforms | Windows, macOS, Linux, web | All of upstream's, **plus Android and Googlebook OS**: phones, tablets, foldables, Samsung DeX, Googlebooks (an arm64 APK, and an x86_64 one for Intel Googlebooks) |
 | Modelling | Everything: sketches, the solver, every feature and workspace, exact modelled threads, plugins | The same, unchanged |
@@ -31,8 +31,8 @@ kept up to date with each port release ([keeping this page current](#keeping-thi
 | Files | Native file dialogs; a design in one file, or linked part, assembly and drawing files | Android's file picker: device, SD card, Google Drive, any storage app; without it, saving goes to Download/SolidCraft; a linked design opens without its linked files ([known issues](android-known-issues.md)) |
 | Graphics | Vulkan, Metal, DirectX, OpenGL; Windows retries other APIs | Vulkan or OpenGL ES; a launch that can't start makes the next one use OpenGL ES; the viewport shader compiles on OpenGL ES; bodies are built on the CPU on Adreno, whose compiler crashes on the GPU tessellation shader |
 | Crash reports | Kept, shown at the next start, Report… drafts an issue upstream | The same, plus **Save a copy** through Android's picker; Report… drafts it on the port's tracker |
-| Design file format | 103 | 103: upstream's own |
-| Undo while a dragged part's move computes | If the move fails or is cancelled, the waiting Undo can take back the edit before it | That edit stays ([#41770](https://github.com/tangency-labs/solidcraft/pull/41770) offers it upstream) |
+| Design file format | 107 | 107: upstream's own |
+| Undo while a dragged part's move computes | If the move fails or is cancelled, the waiting Undo can take back the edit before it | That edit stays ([#41770](https://github.com/tangency-labs/solidcraft/pull/41770), merged upstream after 0.77.0) |
 
 ## What the port adds
 
@@ -48,7 +48,8 @@ Everything below is about running SolidCraft on Android; the modelling is upstre
   mouse, with hover, every button, the wheel and the right-click menu, and reports the modifier keys.
 - **A pen as a pen:** the same winit says which touch is a pen (its barrel buttons, pressure and
   tilt), so upstream's pen handling sees it; a hovering pen is the pointer, and the barrel button
-  right-clicks, opening the pen wheel, also when the pen sends it as a key (the OPPO AI Pen).
+  right-clicks, opening the pen wheel, also when the pen sends it as a key (the OPPO AI Pen,
+  or one learned in Settings).
 - **Desktop windows:** in Samsung DeX and on Googlebook OS the app runs in a window like any desktop
   app, its own top bar (File, Settings, the tabs, Report a bug) below the window's title bar.
 - **Files** through Android's file picker, mirrored to local copies, so Ctrl+S on a design opened

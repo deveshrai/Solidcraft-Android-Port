@@ -8837,6 +8837,21 @@ mod tests {
         assert!(h.widget("In use").is_some());
     }
 
+    /// SolidCraft (Android port): a wheel slot's arrows pushed the page past a phone's right edge,
+    /// and the text under them was cut off.
+    #[test]
+    fn the_pen_wheels_slots_fit_a_phone_held_upright() {
+        let mut h = crate::scenario::Harness::new();
+        h.app.home.open = false;
+        h.call("ui.resize", json!({"width": 411, "height": 923}));
+        open_at(&mut h.app, PAGE_PEN);
+        h.frames(6);
+        let window = crate::scenario::rect_of("dialog:window").expect("Preferences is drawn");
+        let up = crate::scenario::rect_of("prefs:pen_wheel_up:0").expect("the first slot is drawn");
+        let down = crate::scenario::rect_of("prefs:pen_wheel_down:0").expect("the first slot is drawn");
+        assert!(up.right() <= down.left() && down.right() <= window.right() - 12.0, "{up:?} {down:?} in {window:?}");
+    }
+
     #[test]
     fn preferences_structure_order_groups_and_unique_field_homes() {
         crate::i18n::install();

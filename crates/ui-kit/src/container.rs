@@ -51,6 +51,9 @@ pub(super) fn show_combo<R>(
     combo: egui::ComboBox,
     body: impl FnOnce(&mut egui::Ui) -> R,
 ) -> egui::InnerResponse<Option<R>> {
+    // SolidCraft (Android port): a settings page wraps its text, and a phone's narrow column wrapped the
+    // current value letter by letter: it stays on one line, cut short.
+    let combo = if ui.style().wrap_mode == Some(egui::TextWrapMode::Wrap) { combo.truncate() } else { combo };
     let mut body = Some(body);
     let mut out = None;
     let shown = show_combo_dyn(ui, widget, combo, &mut |ui| {

@@ -7,6 +7,7 @@ import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -81,7 +82,20 @@ public class SolidCraftActivity extends NativeActivity {
         } catch (ErrnoException e) {
             // The MCP server then can't start; everything else works.
         }
+        density = getResources().getConfiguration().densityDpi;
         super.onCreate(savedInstanceState);
+        // Port issues #9 and #10: where the system leaves a desktop window's shadow to the app
+        // (older Android), it makes the drawing surface larger than the window, by a margin that
+        // grows with the root view's height above the screen. SolidCraft draws the whole surface,
+        // so everything was drawn up and left of where the pointer finds it. The margin may be
+        // there already, and never shrinks except at a height of exactly 0
+        // (WindowManager.LayoutParams.setSurfaceInsets): so once to 0, then far below the screen,
+        // where it stays 0. The window only loses its shadow.
+        View root = getWindow().getDecorView();
+        float height = root.getElevation();
+        root.setTranslationZ(-height);
+        getWindow().setElevation(height);
+        root.setTranslationZ(-10000);
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> post(new String[] {"back"}));
@@ -104,6 +118,22 @@ public class SolidCraftActivity extends NativeActivity {
 
     public int captionTop() {
         return captionTop;
+    }
+
+    /**
+     * The display's density in dpi. The native side's own configuration comes from the asset
+     * manager the activity started with, and keeps the display size of that moment.
+     */
+    private volatile int density;
+
+    public int density() {
+        return density;
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        density = c.densityDpi;
+        super.onConfigurationChanged(c);
     }
 
     /**

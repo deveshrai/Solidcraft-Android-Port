@@ -222,6 +222,10 @@ SolidCraft changes:
   - Key and motion events report `ModifiersChanged` from their meta state when Shift, Ctrl, Alt
     or Meta changed: Android has no separate modifier events, and upstream sent none, so
     shortcuts with a modifier never matched.
+  - A key the app learned (`set_pen_key`) is the pen's barrel button while a pen was just seen, and
+    `learn_pen_key` keeps the next key for the app instead of delivering it.
+  - The scale factor comes from the density the activity reports (`set_density`): the glue's own
+    configuration keeps the display size the activity started with.
 - `src/platform_impl/windows/event_loop.rs`, `dark_mode.rs`: on Windows 11, `WM_DPICHANGED`
   applies the rect Windows suggests (`takes_suggested_rect`), for a window that isn't maximized
   or fullscreen. The nudge loop took the monitor the window was still on for the new one and

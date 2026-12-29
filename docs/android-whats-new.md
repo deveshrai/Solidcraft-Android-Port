@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.77.0a](#0770a): upstream 0.77.0 (measure in a section, Rib and Web in a direction, Form Revolve, many modelling fixes); a pen's button can be learned ([#27](https://github.com/deveshrai/Solidcraft-Android-Port/issues/27)); the pointer in older desktop windows ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9), [#10](https://github.com/deveshrai/Solidcraft-Android-Port/issues/10)); keep a copy of a design before you save it in this version
 - [0.76.0a](#0760a): upstream 0.76.0 (large designs show at once, Thicken with a changing wall, a 3D printing allowance for Hole, many modelling fixes); keep a copy of a design before you save it in this version
 - [0.75.0a](#0750a): upstream 0.75.0 (Press Pull moves a whole face, centre lines in drawings, packed STEP files, faster STEP import, many modelling fixes); keep a copy of a design before you save it in this version
 - [0.74.0a](#0740a): upstream 0.73.0 and 0.74.0 (Inset Surface, Section Analysis that follows a face, large designs open and save faster, many modelling fixes); keep a copy of a design before you save it in this version
@@ -46,6 +47,66 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.77.0a
+
+**Some saved sketches move when you open them.** A line, circle or arc that is tangent to a spline,
+conic or ellipse now really touches it; before, it could be a little off (up to 0.77 mm in upstream's
+tests). SolidCraft names the sketch and says how far it moved. A body made from it stays as you saved
+it; Undo shows the rebuilt one ([#40107](https://github.com/tangency-labs/solidcraft/pull/40107)).
+
+**Keep a copy of a design before you save it in 0.77.0a.** The design format is now 107 (0.76.0a
+wrote 105): an earlier release warns when it opens the newer file, and something may be missing.
+
+**If an AI assistant works in the app (the MCP server), save your own work first.** An assistant that
+starts a new design can still replace the one in front, with its unsaved changes, when it is the only
+one open ([#42238](https://github.com/tangency-labs/solidcraft/issues/42238)). Ask it to use a new tab.
+
+Some tools can still give a wrong part without a warning: **check the volume, or look at a section,**
+after
+
+- a **Shell** of a body that holds several solids or a closed hollow, or to the outside with a rounded
+  end opened;
+- **Offset Face** or **Transform Face** beside a fillet or chamfer: move the face first, then make the
+  fillet or chamfer;
+- a **Fillet** at the foot of a low step, wall or rib, with a radius larger than the flat beside it, or
+  at the foot of a boss close beside a slot ([#44060](https://github.com/tangency-labs/solidcraft/issues/44060));
+- a **Chamfer** wider than a slanted face at the end of its edge ([#43998](https://github.com/tangency-labs/solidcraft/issues/43998)).
+
+**Joints:** a joint moved after a **Capture Position** is back at the captured position when the design is
+opened again. Capture the position once more before you save ([#44017](https://github.com/tangency-labs/solidcraft/issues/44017)).
+
+The full list is upstream's **Known problems** for [0.77.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.77.0).
+
+**On Android:**
+
+- **Learn your pen's button** ([#27](https://github.com/deveshrai/Solidcraft-Android-Port/issues/27)). Some pens send their button as a key SolidCraft doesn't
+  know. In **Settings › Input › Pen & Touch**, tap **Learn pen button** and press the button: from
+  then on it opens what the pen's right-click opens. Pens that already work need nothing, and
+  **Forget** undoes it. A pen whose button never reaches the app can't be learned; Learn then says that
+  nothing arrived.
+- **The pointer in a desktop window** ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9), [#10](https://github.com/deveshrai/Solidcraft-Android-Port/issues/10)). Where older Android leaves a window's
+  shadow to the app, the picture was drawn up and left of where the pointer worked, and its edges were
+  cut off. That is fixed on an Android 14 emulator; whether it is what happens in Samsung DeX,
+  only a device that shows it can tell.
+- **A new display size** in Android's settings reaches SolidCraft while it runs.
+- **The finger lens** is drawn over a sketch's value boxes, no longer under them.
+- **Settings on a phone held upright:** a drop-down keeps its choice on one line instead of breaking it
+  letter by letter, and the Pen & Touch page fits the screen. That page also no longer says that this
+  build can't read pens.
+
+How it was tested: [the test](android-0770a-test.md).
+
+**Upstream 0.77.0**, the parts you will notice most:
+
+- **Section Analysis:** measure between the edges and corners of a cut.
+- **Rib and Web** can grow along a direction you choose.
+- **Forms:** **Form Revolve** turns a profile into an editable Form; select, grow and shrink edge rings.
+- **Pattern on Path:** **Even** spreads the copies evenly.
+- **Press Pull** moves a flat face and a fillet's round face together when both are selected.
+- **Large designs:** the window no longer freezes while features dragged in the History rebuild.
+- **Fixed:** many wrong or refused parts in Shell, Fillet, Chamfer, Transform Face, sheet metal and
+  other tools.
 
 ## 0.76.0a
 

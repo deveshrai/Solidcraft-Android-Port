@@ -697,6 +697,30 @@ fn text_overflow_scrolls_without_moving_the_form_or_losing_keyboard_focus() {
     }
 }
 
+/// SolidCraft (Android port): settings pages wrap their text, and a phone leaves a dropdown a few
+/// letters of width.
+#[test]
+fn a_dropdown_in_a_narrow_wrapping_column_stays_one_line_high() {
+    registry::isolated(|| {
+        let ctx = context();
+        let options = [SearchOption { value: "wheel", label: "From the selection", handle: None }];
+        let mut heights = Vec::new();
+        for width in [300.0, 40.0] {
+            raw_frame(&ctx, egui::RawInput::default(), |ui| {
+                scope(ui, |ui| {
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                    ui.set_width(width);
+                    let before = ui.cursor().top();
+                    dropdown(ui, &format!("plain{width}"), &mut 0, &["From the selection"]);
+                    searchable_dropdown(ui, &format!("search{width}"), "From the selection", &mut String::new(), &options, None, None);
+                    heights.push(ui.cursor().top() - before);
+                })
+            });
+        }
+        assert_eq!(heights[0], heights[1], "wide and narrow");
+    });
+}
+
 #[test]
 fn searchable_dropdown_filters_selects_and_accepts_custom_values() {
     for custom in [false, true] {

@@ -194,3 +194,5 @@
 | docs/screenshots/android/phone-sketch-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a sketch on a phone-sized screen | MIT OR Apache-2.0 |
 | docs/screenshots/android/phone-upright-0710a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a bracket on an upright phone-sized screen | MIT OR Apache-2.0 |
 | docs/screenshots/android/undo-queued-0721a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (the Android emulator): a dragged part's move computing, with an Undo waiting; the gearbox is the design attached to port issue #26 | MIT OR Apache-2.0 |
+| docs/screenshots/android/desktop-window-shadow-emu-0770a.jpg | SolidCraft contributors | screenshots of SolidCraft itself on Android (the Android emulator): a desktop window whose shadow is left to the app, in 0.75.0a and 0.77.0a | MIT OR Apache-2.0 |
+| docs/screenshots/android/learn-pen-button-pixel-0770a.jpg | SolidCraft contributors | screenshot of SolidCraft itself on Android (a Pixel 9): the Pen & Touch settings with a learned pen button | MIT OR Apache-2.0 |

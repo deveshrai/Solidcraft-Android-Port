@@ -3,7 +3,7 @@
 //! tool, a lens above it shows the spot under it [`ZOOM`] times larger: the model, the sketch, the
 //! snap badge and the tool's preview, with a mark where the point lands. It only shows: the tool
 //! gets the finger as before, so snapping and the value boxes are unchanged. A mouse and a pen
-//! see nothing new; Preferences › Pen & Touch turns it off.
+//! see nothing new; it is drawn over the value boxes; Preferences › Pen & Touch turns it off.
 //!
 //! The model in the lens is the view's own picture painted again, larger, clipped to the lens (no
 //! second render of the scene); the sketch over it is the view layer's shapes, copied and scaled.
@@ -171,11 +171,13 @@ pub(crate) fn show(app: &SolveApp, painter: &Painter, view: Rect, scene: Option<
     let to_lens = TSTransform { scaling: zoom, translation: lens.center().to_vec2() - at.to_vec2() * zoom };
     let t = solidcraft_theme::Tokens::view();
     let radius = f32::from(t.radius_sm);
+    // Over the sketch's value boxes, which are areas above the view's own layer.
+    let layer = painter.layer_id();
+    let painter = &painter.clone().with_layer_id(egui::LayerId::new(egui::Order::Middle, egui::Id::unique("sc_finger_lens")));
     let clipped = painter.with_clip_rect(lens);
     painter.add(egui::epaint::RectShape::filled(lens.translate(vec2(0.0, 3.0)).expand(2.0), radius + 2.0, t.figure_shadow.gamma_multiply(0.35)));
     let fraction = ((at.y - view.top()) / view.height().max(1.0)).clamp(0.0, 1.0);
     painter.rect_filled(lens, radius, t.viewport_top.lerp_to_gamma(t.viewport_bottom, fraction));
-    let layer = painter.layer_id();
     let drawn_over: Vec<Shape> = painter.ctx().graphics(|g| {
         let Some(list) = g.get(layer) else { return Vec::new() };
         let from = scene.as_ref().map_or(list.next_idx().0, |s| s.after);

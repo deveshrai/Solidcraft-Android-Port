@@ -378,6 +378,7 @@ pub(crate) mod pattern_components;
 mod pattern_skip;
 pub mod pen_buttons;
 pub mod pen_detection;
+pub mod pen_key;
 pub mod pen_offer;
 pub(crate) mod pen_wheel;
 pub mod pencil;
@@ -1501,6 +1502,8 @@ pub struct SolveApp {
     pub(crate) pen_buttons: pen_buttons::State,
     /// Optional platform permission request for the pen descriptor.
     pub pen_detector: pen_detection::Detector,
+    /// SolidCraft (Android port), port issue #27: learning a pen's button.
+    pub pen_key: pen_key::Learner,
     /// Pen-tip release positions from the platform, for this frame and for a held click.
     pen_release: Option<egui::Pos2>,
     /// Touchscreen navigation as the last frame left it (`pencil::pen_turns_on_touch`).
@@ -1949,6 +1952,7 @@ impl SolveApp {
             control_click: control_click::ControlClick::default(),
             pointers: input_sources::Pointers::default(),
             pen_detector: pen_detection::Detector::default(),
+            pen_key: Default::default(),
             tip_pressing: None,
             click_dist_before_pen: None,
             pen_buttons: pen_buttons::State::default(),

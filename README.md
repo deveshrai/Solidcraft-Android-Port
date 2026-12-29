@@ -26,6 +26,8 @@ Everything else is upstream's, unchanged: the sketcher and solver, every feature
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
 
+**New in 0.77.0a:** upstream's 0.77.0: measure in a section, Rib and Web in a direction, Form Revolve, and many modelling fixes; and a pen's button can be learned. **Some saved sketches move when you open them, so keep a copy of a design first**, and see [what's new](docs/android-whats-new.md#0770a).
+
 **New in 0.76.0a:** upstream's 0.76.0: large designs show at once, Thicken with a changing wall, a 3D printing allowance for Hole, and many modelling fixes. **Keep a copy of a design before you save it in this version**, and see [what's new](docs/android-whats-new.md#0760a).
 
 **New in 0.75.0a:** upstream's 0.75.0: Press Pull moves a whole face, centre lines in drawings, packed STEP files, faster STEP import, and many modelling fixes. **Keep a copy of a design before you save it in this version**, and see [what's new](docs/android-whats-new.md#0750a).

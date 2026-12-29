@@ -159,6 +159,28 @@ pub fn pointer_details() -> Option<PointerDetails> {
     crate::platform_impl::pointer_details()
 }
 
+/// SolidCraft: tell winit the display's density in dpi, as the activity's `Configuration` has it: the scale
+/// factor follows it from then on.
+pub fn set_density(dpi: u32) {
+    crate::platform_impl::set_density(dpi)
+}
+
+/// SolidCraft: the key (key code, scan code) to take as a pen's barrel button besides the ones Android names,
+/// while a pen was just seen.
+pub fn set_pen_key(key: Option<(u32, u32)>) {
+    crate::platform_impl::set_pen_key(key)
+}
+
+/// SolidCraft: keep the keys that come for [`take_heard_key`] instead of delivering them.
+pub fn learn_pen_key(on: bool) {
+    crate::platform_impl::learn_pen_key(on)
+}
+
+/// SolidCraft: the key pressed since [`learn_pen_key`] was turned on, once.
+pub fn take_heard_key() -> Option<(u32, u32)> {
+    crate::platform_impl::take_heard_key()
+}
+
 /// Additional methods on [`WindowAttributes`] that are specific to Android.
 pub trait WindowAttributesExtAndroid {}
 

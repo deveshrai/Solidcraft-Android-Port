@@ -143,6 +143,8 @@ A pen draws, taps and turns the view as a finger does, and its button opens menu
   from it, and a tap on empty space ends the chain (upstream's pen drawing).
 - A pen that sends its button as a keyboard key (the OPPO AI Pen sends F21) works the same while
   the pen is above the screen, or up to 5 seconds after.
+- If the button does nothing, **Settings › Input › Pen & Touch › Learn pen button** listens for the key
+  it sends, and takes that key as the pen's button from then on, under the same rule.
 - A pen's second button middle-clicks.
 - With a tool open the pen draws and picks without turning the view; fingers still turn it.
 

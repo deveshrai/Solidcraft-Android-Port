@@ -520,6 +520,14 @@ impl Documents {
         top.unwrap_or(0)
     }
 
+    /// The display's density in dpi, which a new display size changes (0 when it can't be read).
+    pub fn density(&self) -> u32 {
+        let activity = &self.activity;
+        let dpi = JavaVM::singleton()
+            .and_then(|vm| vm.attach_current_thread(|env| env.call_method(activity, jni_str!("density"), jni_sig!("()I"), &[])?.i()));
+        dpi.map_or(0, |dpi| u32::try_from(dpi).unwrap_or(0))
+    }
+
     /// Put `text` on the system clipboard.
     pub fn copy_text(&self, text: &str) {
         let text = text.to_string();

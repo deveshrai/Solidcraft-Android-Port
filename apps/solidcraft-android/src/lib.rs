@@ -72,6 +72,8 @@ mod android {
         escape: bool,
         /// The caption-bar inset egui was last given, in points (a DeX window's title bar).
         caption: Option<f32>,
+        /// The display's density in dpi as the activity last read it; 0 before the first frame.
+        density: u32,
         /// Settings › MCP server.
         mcp: McpHost,
         /// The on-screen keyboard comes up for a tapped field, not for a window opening.
@@ -194,6 +196,20 @@ mod android {
             {
                 raw.safe_area_insets = Some(egui::SafeAreaInsets(egui::epaint::MarginF32 { top, ..Default::default() }));
             }
+            // A changed display size: the next frame draws at the new scale.
+            if let Some(d) = &self.documents {
+                let dpi = d.borrow().density();
+                if dpi > 0 && dpi != self.density {
+                    self.density = dpi;
+                    winit::platform::android::set_density(dpi);
+                    ctx.request_repaint();
+                }
+            }
+            // #27: a pen's button learned from the key it sends.
+            let heard = winit::platform::android::take_heard_key().map(|(key, scan)| solidcraft_ui_egui::pen_key::PenKey { key, scan });
+            solidcraft_ui_egui::pen_key::tick(&mut self.app, heard, ctx.input(|i| i.time));
+            winit::platform::android::set_pen_key(self.app.preferences.pen_key.map(|k| (k.key, k.scan)));
+            winit::platform::android::learn_pen_key(self.app.pen_key.learning());
             // #11: before Android 16 (or without predictive back) Back is a key, and the window's
             // input queue takes it before the activity's onBackPressed or back callback sees it.
             let back = |e: &egui::Event| matches!(e, egui::Event::Key { key: egui::Key::BrowserBack, .. });
@@ -364,6 +380,9 @@ mod android {
                 let (control, requests) = std::sync::mpsc::channel();
                 let mut app = SolveApp::new(Session::default(), services(documents.as_ref())).with_control(requests);
                 let stored_mcp = cc.storage.and_then(|s| s.get_string(crate::mcp_host::STORAGE_KEY));
+                app.pen_key.supported = true;
+                // The patched winit reads pens: Preferences asks for one instead of saying it can't.
+                app.desktop_pen_reader = true;
                 app.mcp_server = Some(Box::new(McpHost::page(stored_mcp)));
                 let checks = documents.clone();
                 let on_screen = Box::new(move || -> crate::mcp_http::Ready {
@@ -425,6 +444,7 @@ mod android {
                     documents,
                     escape: false,
                     caption: None,
+                    density: 0,
                     mcp,
                     keyboard: Default::default(),
                     pointers: Default::default(),

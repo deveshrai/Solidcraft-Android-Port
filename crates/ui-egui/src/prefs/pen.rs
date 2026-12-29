@@ -12,7 +12,10 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
             ui_kit::settings_section(ui, "pen_wheel", tr!(app, "prefs.pen.right_click_wheel"), |ui| wheel(app, ui));
         }
         ui_kit::settings_form(ui, FORM_LABEL_WIDTH, |ui| touch(app, ui));
-        ui_kit::settings_section(ui, "pen_buttons", tr!(app, "ui.3d_mouse_buttons"), |ui| buttons(app, ui));
+        ui_kit::settings_section(ui, "pen_buttons", tr!(app, "ui.3d_mouse_buttons"), |ui| {
+            buttons(app, ui);
+            learn(app, ui);
+        });
         reports(app, ui);
     });
 }
@@ -106,7 +109,10 @@ fn wheel(app: &mut SolveApp, ui: &mut egui::Ui) {
     let (_, jobs) = button_job_entries(app, false);
     let mut entries = vec![("selection".to_string(), tr!(app, "prefs.pen.wheel_selection").to_string())];
     entries.extend(jobs.into_iter().filter(|(value, _)| value.starts_with("cmd:")));
-    ui_kit::settings_form(ui, FORM_LABEL_WIDTH, |ui| {
+    // SolidCraft (Android port): the slots' short names leave a phone's narrow page room for the
+    // picker and its two arrows, which otherwise pushed the page past its right edge.
+    let label_width = FORM_LABEL_WIDTH.min(ui.available_width() * 0.25);
+    ui_kit::settings_form(ui, label_width, |ui| {
         hint_under_controls(ui, tr!(app, "prefs.pen.wheel_hint"), "pen_wheel_hint");
         for position in 0..crate::pen_wheel::EDITABLE_SLOTS {
             let name = tr!(app, "prefs.pen.wheel_slot", number = &(position + 1).to_string()).to_string();
@@ -353,6 +359,50 @@ fn buttons(app: &mut SolveApp, ui: &mut egui::Ui) {
                 }
             });
         });
+    }
+}
+
+/// SolidCraft (Android port), port issue #27: Learn, for a pen whose button comes as a key the app
+/// doesn't know, and Forget, back to the default.
+fn learn(app: &mut SolveApp, ui: &mut egui::Ui) {
+    use crate::pen_key::Outcome;
+    if !app.pen_key.supported {
+        return;
+    }
+    let learning = app.pen_key.learning();
+    // Full width, not the form's columns: a phone's are too narrow for the buttons.
+    ui.horizontal_wrapped(|ui| {
+        let label = if learning { solidcraft_ui_text::tr_label("Cancel") } else { tr!(app, "prefs.pen.learn_start") };
+        let response = ui_kit::button(ui, label, ui_kit::Button::Normal);
+        crate::scenario::publish_target("prefs:pen_learn", response.rect);
+        if response.clicked() {
+            if learning {
+                app.pen_key.cancel();
+            } else {
+                app.pen_key.start(ui.input(|i| i.time));
+            }
+        }
+        if !learning && app.preferences.pen_key.is_some() {
+            let forget = ui_kit::button(ui, tr!(app, "prefs.pen.learn_forget"), ui_kit::Button::Normal);
+            crate::scenario::publish_target("prefs:pen_forget", forget.rect);
+            if forget.clicked() {
+                app.preferences.pen_key = None;
+                app.pen_key.outcome = None;
+            }
+        }
+    });
+    let status = match app.pen_key.outcome {
+        _ if learning => tr!(app, "prefs.pen.learn_wait"),
+        Some(Outcome::Works) => tr!(app, "prefs.pen.learn_works"),
+        Some(Outcome::Refused) => tr!(app, "prefs.pen.learn_refused"),
+        Some(Outcome::Nothing) => tr!(app, "prefs.pen.learn_nothing"),
+        _ if app.preferences.pen_key.is_some() => tr!(app, "prefs.pen.learned"),
+        _ => tr!(app, "prefs.pen.learn_hint"),
+    };
+    ui_kit::text(ui, status, ui_kit::Text::Hint("pen_learn"));
+    if learning {
+        // The key wakes nothing by itself, and the wait ends.
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
     }
 }
 

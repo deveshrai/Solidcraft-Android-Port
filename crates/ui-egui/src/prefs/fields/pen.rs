@@ -12,6 +12,8 @@ macro_rules! pen_preferences {
             finger_hold: crate::finger_hold::FingerHold = crate::finger_hold::FingerHold::SelectOther, PAGE_PEN;
             /// SolidCraft (Android port), port issue #3: a lens above a finger in a sketch tool.
             finger_magnifier: bool = true, PAGE_PEN => check_id_help("prefs.finger_magnifier", "prefs.finger_magnifier_tip");
+            /// SolidCraft (Android port), port issue #27: the key learned as the pen's button.
+            pen_key: Option<crate::pen_key::PenKey> = None, PAGE_PEN;
             /// A pen's right-click in the view opens the pen wheel (on) or the menu a mouse gets (off).
             pen_wheel: bool = true, PAGE_PEN;
             /// Clockwise command overrides; all selection slots preserve the original wheel.
