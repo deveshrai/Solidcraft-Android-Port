@@ -82,8 +82,8 @@ The full list is upstream's **Known problems** for
 - **Split Body**: the largest piece keeps the body's name.
 - **Circular Pattern** refuses an angle that stacks every copy on the original.
 
-**On Android:** nothing new of the port's own. It was tested on the emulator, not yet on a real device
-([the test](android-0760a-test.md)).
+**On Android:** nothing new of the port's own. It was tested on the emulator and, after the release, on a
+Samsung foldable ([the test](android-0760a-test.md)).
 
 **Upstream 0.76.0**, the parts you will notice most:
 

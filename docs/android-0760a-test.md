@@ -1,9 +1,9 @@
-# 0.76.0a on the Android emulator
+# 0.76.0a on the Android emulator and a Samsung foldable
 
-What the port changed for upstream 0.76.0 and how it was tested. All of it was on the Android emulator
-(the `solidcraft` AVD, API 36, Apple M2), at a tablet's size (2560×1600) and at a phone's (2400×1080 at
-480 dpi, sideways and upright), with touches sent over adb. Nothing here was tried on a real device or
-with real fingers yet.
+What the port changed for upstream 0.76.0 and how it was tested: before the release on the Android
+emulator (the `solidcraft` AVD, API 36, Apple M2), at a tablet's size (2560×1600) and at a phone's
+(2400×1080 at 480 dpi, sideways and upright), with touches sent over adb; after it
+[on a real device](#on-a-real-device), with real fingers too.
 
 ## What changed in the port
 
@@ -52,6 +52,21 @@ timed batch and Undo work, and saving outside the agent's folder is refused.
 
 No crash and no "not responding" in the log.
 
+## On a real device
+
+A Samsung foldable (SM-F971B, Android 17), unfolded, on 29 December 2026, with the published release.
+First with touches sent over USB:
+
+- **Updating** over 0.75.0a kept the settings and layout.
+- **A sketch** with the lens, **an Extrude** dragged by its arrow, and **two- and three-finger taps** work.
+- **A new design** saved and opened again after a restart, and two older designs open and draw correctly.
+- **Turning a simple box** ran at 121 frames per second.
+- **Leaving the app and coming back** kept the open Extrude.
+
+Then by hand, with real fingers: the Extrude arrow, a long press, and repeated three-finger taps to undo.
+
+No crash in the log.
+
 ## Found
 
 When Android's display size setting changes while SolidCraft runs, the app keeps the size of text and
@@ -60,5 +75,5 @@ is the same in 0.75.0a. It is in [the known issues](android-known-issues.md#for-
 
 ## Not tried
 
-A real device, a pen, plugins and DeX. Cancel with an Undo waiting, and saving after a drag, were
+A design saved by 0.75.0a and the outer screen, on the real device; a pen, plugins and DeX anywhere. Cancel with an Undo waiting, and saving after a drag, were
 tried in [0.75.0a](android-0750a-test.md) and not again. Nor were upstream's new tools, one by one.
